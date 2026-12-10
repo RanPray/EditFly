@@ -1,8 +1,8 @@
 # Roadmap
 
-EditFly 1.0.0 is a native Rust app. Most of the prototype in `legacy/web` is now ported.
+EditFly 1.0.0 is a native Rust app.
 
-Done in Rust:
+Done:
 
 - Media picker and hardware video decoding (MediaCodec).
 - Timeline, trim, split, speed, animations, fades, filters, keyframes, canvas blur.

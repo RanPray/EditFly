@@ -15,11 +15,10 @@ Open an issue with:
 1. Read [docs/building.md](docs/building.md) and run the app on the desktop first.
 2. Keep changes small and focused. One fix or feature per pull request.
 3. Run `cargo check` for the desktop and for `aarch64-linux-android` before you open the pull request.
-4. Porting a feature from `legacy/web`? Mention the prototype file it comes from.
 
 ## Translations
 
-UI strings live in `rust/src/i18n.rs`. The source strings are Indonesian. Add a language by adding a table and a match on its locale code.
+UI strings are Indonesian in the code. Translations live in `rust/assets/i18n/<code>.txt`, one `source<TAB>translation` per line. Fix a translation by editing its line. To add a language, add a file, list it in `LANGS` and `FILES` in `rust/src/i18n.rs`, and run `cargo test`: the test fails until every string is translated.
 
 ## License
 

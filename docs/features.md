@@ -1,6 +1,6 @@
 # Features
 
-Everything here runs in the native Rust app. A few tools still exist only in the web prototype in `legacy/web`; they are listed at the end.
+What EditFly can do today.
 
 ## Interface
 
@@ -65,7 +65,3 @@ All AI runs on the phone, offline, with small open models on the CPU ([tract](ht
 - Rendering goes frame by frame, so no frame is skipped.
 - Videos go to `Movies/EditFly`, photos and Live Photos to `Pictures/EditFly`.
 - No watermark unless you switch on the optional EditFly mark.
-
-## Only in the prototype for now
-
-Masks, chroma key, speed curves, reverse, freeze frame, voiceover, beat sync, shape layers and the bezier easing editor. See the [roadmap](roadmap.md).

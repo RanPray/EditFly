@@ -52,13 +52,3 @@ Options: `--tab N`, `--scroll DP`, `--press`, `--size 393x852`, `--scale 3`, `--
 | `rust/src/atlas.rs` | Glyph and icon atlas |
 | `rust/src/i18n.rs` | UI strings |
 | `app/` | Android manifest and Gradle packaging |
-| `legacy/web/` | Editor prototype, reference for the port |
-
-## The editor prototype
-
-The prototype runs in a desktop browser:
-
-```sh
-cd legacy/web/assets && python3 -m http.server 8000
-# open http://localhost:8000
-```

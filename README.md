@@ -12,7 +12,7 @@
 
 **EditFly** is a free, open-source video and motion editor for Android, written in Rust. It covers what people use CapCut and Alight Motion for (keyframes, effects, velocity edits, templates, AI tools) without a premium tier, ads or a forced watermark.
 
-The interface is drawn natively on the GPU with [wgpu](https://wgpu.rs): no WebView, no Java. It uses Liquid Glass in the iOS 27 style: frosted glass that bends what is behind it at its edges, with a rim light and a darker inner edge so it never turns see-through. The app redraws only while something moves, so it stays light on RAM and battery.
+The interface is drawn natively on the GPU with [wgpu](https://wgpu.rs). It uses Liquid Glass in the iOS 27 style: frosted glass that bends what is behind it at its edges, with a rim light and a darker inner edge so it never turns see-through. The app redraws only while something moves, so it stays light on RAM and battery.
 
 <p align="center"><img src="docs/images/hero.jpg" alt="EditFly home, template and settings screens with the Liquid Glass tab bar" width="100%"></p>
 
@@ -67,9 +67,9 @@ EditFly adapts to tablets instead of stretching the phone layout.
 
 <p align="center"><img src="docs/images/tablet.jpg" alt="EditFly on a tablet: face blur in the AI side panel, and a text layer with the emoji picker" width="100%"></p>
 
-## Still in the prototype
+## Coming next
 
-The web prototype in [`legacy/web`](legacy/web) still has a few tools the Rust app does not have yet: masks, chroma key, speed curves, reverse, freeze frame, voiceover, beat sync, shape layers and a bezier easing editor. See the [roadmap](docs/roadmap.md).
+Sound for sped-up clips, voiceover, beat sync, reverse, freeze frame, chroma key, masks, speed curves and shape layers. See the [roadmap](docs/roadmap.md).
 
 ## Download
 
@@ -106,15 +106,6 @@ Every push builds the APK on GitHub Actions. Open **Actions → Build APK**, pic
 | [PP-HumanSeg](https://github.com/opencv/opencv_zoo/tree/main/models/human_segmentation_pphumanseg) | Apache-2.0 | Background removal |
 | [serde_json](https://github.com/serde-rs/json), [png](https://github.com/image-rs/image-png), [jpeg-encoder](https://github.com/vstroebel/jpeg-encoder) | MIT / Apache-2.0 | Files, presets and Live Photo |
 | [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass), [liquidglass](https://github.com/shayann07/liquidglass) | Apache-2.0 | Reference for the glass optics |
-
-**Editor prototype (`legacy/web`)**
-
-| Component | License | Used for |
-|---|---|---|
-| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe), Selfie Segmenter and BlazeFace models | Apache-2.0 | On-device AI |
-| [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | MIT | Writing MP4 |
-| [mp4box.js](https://github.com/gpac/mp4box.js) | BSD-3-Clause | Reading MP4 for frame-exact export |
-| Inter, Montserrat, Bebas Neue, Anton, Pacifico, Playfair Display, Permanent Marker, Space Grotesk ([Fontsource](https://fontsource.org)) | SIL OFL 1.1 | Text fonts |
 | [LibreCuts](https://github.com/tharunbirla/LibreCuts) | MIT | Feature ideas (no code copied) |
 
 ## License
