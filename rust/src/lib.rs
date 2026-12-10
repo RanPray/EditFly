@@ -183,6 +183,7 @@ impl ApplicationHandler for App {
     fn suspended(&mut self, _el: &ActiveEventLoop) {
         // Android destroys the native window when the app goes to the background.
         self.gfx = None;
+        self.ui.background();
         self.ui.save();
     }
 

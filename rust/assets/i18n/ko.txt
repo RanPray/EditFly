@@ -253,3 +253,35 @@ Deteksi wajah	얼굴 감지
 Hapus latar	배경 제거
 Video & ekspor	동영상 및 내보내기
 Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	파일 관리자에서 .preset, .efek 또는 노래 파일을 열고 EditFly를 선택하세요.
+Tambah teks	텍스트 추가
+Tambah audio	오디오 추가
+Belum ada keyframe	키프레임 없음
+Easing ke keyframe berikutnya	다음 키프레임까지 이징
+Halus	부드럽게
+Hapus audio	오디오 삭제
+Keluar pelan	이즈 아웃
+Lewat	오버슛
+Linear	선형
+Masuk pelan	이즈 인
+Mulai dari lagu	노래 시작 위치
+Mulai di video	영상 시작 위치
+Panjang	길이
+Posisi	위치
+Posisi X	위치 X
+Posisi Y	위치 Y
+Skala	크기
+Tahan	유지
+Tambah audio lain	다른 오디오 추가
+Audio ditambah — suara klip diganti audio saat ekspor	오디오 추가됨 — 내보낼 때 클립 소리를 대체합니다
+Tambah keyframe dulu	먼저 키프레임을 추가하세요
+Kustom	사용자 지정
+Klip	클립
+Lapisan	레이어
+Wiggle	흔들기
+Goyang posisi	위치 흔들기
+Goyang rotasi	회전 흔들기
+Kecepatan goyang	흔들기 속도
+Salin	복사
+Tempel	붙여넣기
+Keyframe disalin	키프레임 복사됨
+Keyframe ditempel	키프레임 붙여넣음

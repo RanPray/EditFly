@@ -253,3 +253,35 @@ Deteksi wajah	Pengesanan wajah
 Hapus latar	Buang latar
 Video & ekspor	Video & eksport
 Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	Buka fail .preset, .efek atau lagu dari pengurus fail, kemudian pilih EditFly.
+Tambah teks	Tambah teks
+Tambah audio	Tambah audio
+Belum ada keyframe	Belum ada keyframe
+Easing ke keyframe berikutnya	Easing ke keyframe seterusnya
+Halus	Lancar
+Hapus audio	Padam audio
+Keluar pelan	Keluar perlahan
+Lewat	Terlajak
+Linear	Linear
+Masuk pelan	Masuk perlahan
+Mulai dari lagu	Mula dari lagu
+Mulai di video	Mula dalam video
+Panjang	Panjang
+Posisi	Kedudukan
+Posisi X	Kedudukan X
+Posisi Y	Kedudukan Y
+Skala	Skala
+Tahan	Tahan
+Tambah audio lain	Tambah audio lain
+Audio ditambah — suara klip diganti audio saat ekspor	Audio ditambah — menggantikan bunyi klip semasa eksport
+Tambah keyframe dulu	Tambah keyframe dahulu
+Kustom	Tersuai
+Klip	Klip
+Lapisan	Lapisan
+Wiggle	Goyang
+Goyang posisi	Goyang kedudukan
+Goyang rotasi	Goyang putaran
+Kecepatan goyang	Kelajuan goyang
+Salin	Salin
+Tempel	Tampal
+Keyframe disalin	Keyframe disalin
+Keyframe ditempel	Keyframe ditampal

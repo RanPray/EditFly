@@ -222,6 +222,8 @@ pub struct Ui {
     pub tpls: Vec<(String, String, Project)>,
     pending_tpl: Option<Project>,
     /// Bottom sheet over Home: 0 none, then SHEET_LANG, SHEET_ABOUT, SHEET_PEOPLE, SHEET_CREDITS.
+    #[cfg(target_os = "android")]
+    audio: crate::android::PreviewAudio,
     sheet: u8,
     sheet_k: Spring,
     /// Messages from background jobs (saving presets), shown as toasts.
@@ -258,7 +260,9 @@ impl Ui {
             hits: Vec::new(), toast: None, time: 0.0,
             screen: Screen::Home, splash: 0.0, gallery: None, editor: None, thumbs: Thumbs::new(), uploads: Vec::new(), gpu: None,
             media: None, wake: None, exporting: None, projects: crate::project::load_all(), armed: None, ox: 0.0, primary: None,
-            tpls: all_templates(), pending_tpl: None, sheet: 0, sheet_k: Spring::new(0.0, 300.0, 27.0), bg: std::sync::mpsc::channel(), upd: std::sync::mpsc::channel(), update: None, update_told: false, checking: false,
+            tpls: all_templates(), pending_tpl: None, sheet: 0, sheet_k: Spring::new(0.0, 300.0, 27.0),
+            #[cfg(target_os = "android")]
+            audio: Default::default(), bg: std::sync::mpsc::channel(), upd: std::sync::mpsc::channel(), update: None, update_told: false, checking: false,
         }
     }
 
@@ -366,6 +370,13 @@ impl Ui {
     /// The app came back to the front (for example after the permission dialog).
     pub fn focus(&mut self) {
         if let (Some(g), Some(tx)) = (&self.gallery, self.tx()) { if g.no_perm || g.items.is_none() { let _ = tx.send(Req::List); } }
+    }
+
+    /// App went to the background: stop playback and free the sound players.
+    pub fn background(&mut self) {
+        if let Some(e) = &mut self.editor { e.playing = false; }
+        #[cfg(target_os = "android")]
+        self.audio.stop();
     }
 
     /// Android back: closes the top screen; false when there is nothing to close.
@@ -575,6 +586,11 @@ impl Ui {
         if self.splash < SPLASH { self.splash += dt; m = true; }
         if let Some(g) = &mut self.gallery { m |= g.update(dt); }
         if let Some(e) = &mut self.editor { m |= e.update(dt); }
+        #[cfg(target_os = "android")]
+        match &self.editor {
+            Some(e) => self.audio.tick(e.voices(), e.playing && matches!(self.screen, Screen::Editor), self.time),
+            None => self.audio.stop(),
+        }
         m |= self.lens.step(dt) | self.press.step(dt) | self.compact.step(dt) | self.fade.step(dt) | self.sheet_k.step(dt) | self.trans.step(dt);
         if self.sheet_k.target == 0.0 && self.sheet_k.x < 0.01 { self.sheet = 0; }
         for s in &mut self.scroll { m |= s.step(dt); }
@@ -975,7 +991,7 @@ impl Ui {
             let o = s as f32 * 10.0;
             d.rect(Layer::Scene, x2 + w2 * 0.2 + o, y2 + h2 * 0.16 + o, w2 * 0.6, h2 * 0.5, 14.0, rgba(0xFFFFFF, (0.14 + 0.06 * s as f32) * a));
         }
-        d.icon(Layer::Scene, if p.music.is_some() { "music" } else { "image" }, x2 + w2 / 2.0 - 12.0, y2 + h2 * 0.36, 24.0, rgba(0xFFFFFF, 0.9 * a));
+        d.icon(Layer::Scene, if !p.audios.is_empty() { "music" } else { "image" }, x2 + w2 / 2.0 - 12.0, y2 + h2 * 0.36, 24.0, rgba(0xFFFFFF, 0.9 * a));
         let len = fmt_len(p.duration());
         let lw = d.measure(11.0, FontW::Bold, &len) + 16.0;
         d.rect(Layer::Scene, x2 + 12.0, y2 + h2 - 30.0, lw, 20.0, 10.0, rgba(0x000000, 0.35 * a));
