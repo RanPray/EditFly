@@ -253,24 +253,3 @@ Deteksi wajah	人脸检测
 Hapus latar	去除背景
 Video & ekspor	视频与导出
 Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	在文件管理器中打开 .preset、.efek 或歌曲文件,然后选择 EditFly。
-Tambah teks	添加文字
-Tambah audio	添加音频
-Belum ada keyframe	还没有关键帧
-Easing ke keyframe berikutnya	到下一关键帧的缓动
-Halus	平滑
-Hapus audio	删除音频
-Keluar pelan	缓出
-Lewat	过冲
-Linear	线性
-Masuk pelan	缓入
-Mulai dari lagu	歌曲起点
-Mulai di video	视频中起点
-Panjang	长度
-Posisi	位置
-Posisi X	位置 X
-Posisi Y	位置 Y
-Skala	缩放
-Tahan	保持
-Tambah audio lain	添加其他音频
-Audio ditambah — suara klip diganti audio saat ekspor	已添加音频——导出时替换片段声音
-Tambah keyframe dulu	请先添加关键帧

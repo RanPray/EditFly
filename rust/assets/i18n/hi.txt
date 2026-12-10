@@ -253,24 +253,3 @@ Deteksi wajah	चेहरा पहचान
 Hapus latar	बैकग्राउंड हटाना
 Video & ekspor	वीडियो और एक्सपोर्ट
 Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	फ़ाइल मैनेजर से .preset, .efek या गाने की फ़ाइल खोलें, फिर EditFly चुनें।
-Tambah teks	टेक्स्ट जोड़ें
-Tambah audio	ऑडियो जोड़ें
-Belum ada keyframe	अभी कोई कीफ़्रेम नहीं
-Easing ke keyframe berikutnya	अगले कीफ़्रेम तक ईज़िंग
-Halus	स्मूथ
-Hapus audio	ऑडियो हटाएँ
-Keluar pelan	धीमे बाहर
-Lewat	ओवरशूट
-Linear	लीनियर
-Masuk pelan	धीमे अंदर
-Mulai dari lagu	गाने में शुरुआत
-Mulai di video	वीडियो में शुरुआत
-Panjang	लंबाई
-Posisi	स्थिति
-Posisi X	स्थिति X
-Posisi Y	स्थिति Y
-Skala	स्केल
-Tahan	होल्ड
-Tambah audio lain	दूसरा ऑडियो जोड़ें
-Audio ditambah — suara klip diganti audio saat ekspor	ऑडियो जोड़ा — एक्सपोर्ट में क्लिप की आवाज़ बदलेगा
-Tambah keyframe dulu	पहले कीफ़्रेम जोड़ें

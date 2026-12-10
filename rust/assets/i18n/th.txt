@@ -253,24 +253,3 @@ Deteksi wajah	ตรวจจับใบหน้า
 Hapus latar	ลบพื้นหลัง
 Video & ekspor	วิดีโอและการส่งออก
 Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	เปิดไฟล์ .preset, .efek หรือเพลงจากตัวจัดการไฟล์ แล้วเลือก EditFly
-Tambah teks	เพิ่มข้อความ
-Tambah audio	เพิ่มเสียง
-Belum ada keyframe	ยังไม่มีคีย์เฟรม
-Easing ke keyframe berikutnya	การเปลี่ยนไปคีย์เฟรมถัดไป
-Halus	นุ่มนวล
-Hapus audio	ลบเสียง
-Keluar pelan	ออกช้า
-Lewat	เลยเป้า
-Linear	เชิงเส้น
-Masuk pelan	เข้าช้า
-Mulai dari lagu	เริ่มจากเพลง
-Mulai di video	เริ่มในวิดีโอ
-Panjang	ความยาว
-Posisi	ตำแหน่ง
-Posisi X	ตำแหน่ง X
-Posisi Y	ตำแหน่ง Y
-Skala	ขนาด
-Tahan	ค้าง
-Tambah audio lain	เพิ่มเสียงอื่น
-Audio ditambah — suara klip diganti audio saat ekspor	เพิ่มเสียงแล้ว — แทนเสียงคลิปตอนส่งออก
-Tambah keyframe dulu	เพิ่มคีย์เฟรมก่อน

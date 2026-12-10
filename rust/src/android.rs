@@ -9,7 +9,7 @@ use ndk::media::image_reader::{AcquireResult, ImageFormat, ImageReader};
 use ndk::media::media_codec::{DequeuedInputBufferResult, DequeuedOutputBufferInfoResult, MediaCodec, MediaCodecDirection};
 use ndk::media::media_format::MediaFormat;
 use ndk_sys as ffi;
-use std::os::fd::{AsRawFd, FromRawFd, IntoRawFd, OwnedFd};
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -201,8 +201,6 @@ struct Decoder {
     rot: i32,
     last: Option<i64>,
     in_eos: bool,
-    /// The end-of-stream output came out: no more frames until the next seek.
-    done: bool,
     cache: Option<(i64, u32, Image)>,
 }
 
@@ -225,7 +223,7 @@ impl Decoder {
             None
         };
         codec.start().ok()?;
-        Some(Decoder { id: it.id, ex, codec, reader, rot, last: None, in_eos: false, done: false, cache: None })
+        Some(Decoder { id: it.id, ex, codec, reader, rot, last: None, in_eos: false, cache: None })
     }
 
     fn frame(&mut self, t: f64, max: u32) -> Option<Image> {
@@ -239,11 +237,8 @@ impl Decoder {
             self.ex.seek(target);
             let _ = self.codec.flush();
             self.in_eos = false;
-            self.done = false;
             self.last = None;
         }
-        // Past the last frame the decoder has nothing more to give: keep showing that frame.
-        if self.done { return self.cache.as_ref().map(|c| c.2.clone()); }
         let deadline = Instant::now() + Duration::from_secs(4);
         while Instant::now() < deadline {
             while !self.in_eos {
@@ -282,7 +277,6 @@ impl Decoder {
                                 return Some(img);
                             }
                         }
-                        if eos { self.done = true; }
                         return self.cache.as_ref().map(|c| c.2.clone());
                     }
                 }
@@ -443,8 +437,6 @@ impl Source for PhoneSource {
     }
 
     fn frame(&mut self, item: &Item, t: f64, max: u32) -> Option<Image> {
-        // The last frame starts up to one frame before the duration: never ask beyond it.
-        let t = t.min((item.dur - 0.1).max(0.0));
         if self.dec.as_ref().map(|d| d.id) != Some(item.id) {
             self.dec = None;
             self.dec = Decoder::open(item, !self.buffer_mode);
@@ -869,110 +861,6 @@ pub fn launch_file() -> Option<(String, Vec<u8>)> {
 /// Opens the system file picker (MainActivity.pickFile); the result arrives through launch_file on focus.
 pub fn pick_file() -> bool {
     with_env(|env, act| { env.call_method(act, jni_str!("pickFile"), jni_sig!("()V"), &[])?; Ok(()) }).is_some()
-}
-
-/// Editor preview sound: one prepared `android.media.MediaPlayer` per source file, so switching clips
-/// does not wait for a prepare. Channel 0 is the clip under the playhead, then one channel per audio track.
-/// With no surface set, MediaPlayer opens no video decoder, so it never competes with the preview.
-#[derive(Default)]
-pub struct PreviewAudio {
-    players: Vec<(String, jni::objects::Global<JObject<'static>>)>,
-    active: Vec<Option<usize>>,
-    sync: Vec<f64>,
-}
-
-/// One player per channel and file, so two tracks of the same song can sound at once.
-fn player_key(ch: usize, it: &Item) -> String { format!("{ch}|{}|{}", it.id, it.path.as_deref().unwrap_or("")) }
-
-impl PreviewAudio {
-    /// `want[ch]`: the source and its time in seconds that should sound now. `now` is a clock in seconds.
-    pub fn tick(&mut self, want: Vec<Option<(Item, f64)>>, playing: bool, now: f64) {
-        // Tracks removed since the last tick: silence their channels.
-        for ch in want.len()..self.active.len() { if let Some(i) = self.active[ch].take() { self.call(i, "pause"); } }
-        if self.active.len() < want.len() { self.active.resize(want.len(), None); self.sync.resize(want.len(), 0.0); }
-        for (ch, w) in want.into_iter().enumerate() {
-            let Some((item, at)) = w.filter(|_| playing) else {
-                if let Some(i) = self.active[ch].take() { self.call(i, "pause"); }
-                continue;
-            };
-            let k = player_key(ch, &item);
-            let i = match self.players.iter().position(|p| p.0 == k) {
-                Some(i) => i,
-                None => match new_player(&item) {
-                    Some(g) => { self.players.push((k, g)); self.players.len() - 1 }
-                    None => { self.active[ch] = None; continue; }
-                },
-            };
-            if self.active[ch] != Some(i) {
-                if let Some(o) = self.active[ch].take() { self.call(o, "pause"); }
-                self.start(i, at);
-                self.active[ch] = Some(i);
-                self.sync[ch] = now;
-            } else if now - self.sync[ch] > 0.5 {
-                // Keep the sound on the picture after scrubbing, trims and frame drops.
-                self.sync[ch] = now;
-                if self.position(i).is_some_and(|p| (p - at).abs() > 0.3) { self.start(i, at); }
-            }
-        }
-    }
-
-    /// Releases every player (editor closed or app in the background).
-    pub fn stop(&mut self) {
-        for (_, g) in self.players.drain(..) {
-            with_env(|env, _| { env.call_method(g.as_ref(), jni_str!("release"), jni_sig!("()V"), &[])?; Ok(()) });
-        }
-        self.active.clear();
-        self.sync.clear();
-    }
-
-    fn call(&self, i: usize, m: &str) {
-        let g = &self.players[i].1;
-        with_env(|env, _| {
-            let r = match m { "pause" => env.call_method(g.as_ref(), jni_str!("pause"), jni_sig!("()V"), &[]), _ => env.call_method(g.as_ref(), jni_str!("start"), jni_sig!("()V"), &[]) };
-            if r.is_err() { let _ = env.exception_clear(); }
-            Ok(())
-        });
-    }
-
-    fn start(&self, i: usize, at: f64) {
-        let g = &self.players[i].1;
-        with_env(|env, _| {
-            // SEEK_CLOSEST (3): land on the exact sample, not the previous sync frame.
-            let r = env.call_method(g.as_ref(), jni_str!("seekTo"), jni_sig!("(JI)V"), &[JValue::Long((at.max(0.0) * 1000.0) as i64), JValue::Int(3)])
-                .and_then(|_| env.call_method(g.as_ref(), jni_str!("start"), jni_sig!("()V"), &[]));
-            if r.is_err() { let _ = env.exception_clear(); }
-            Ok(())
-        });
-    }
-
-    fn position(&self, i: usize) -> Option<f64> {
-        let g = &self.players[i].1;
-        with_env(|env, _| Ok(env.call_method(g.as_ref(), jni_str!("getCurrentPosition"), jni_sig!("()I"), &[])?.i()? as f64 / 1000.0))
-    }
-}
-
-impl Drop for PreviewAudio { fn drop(&mut self) { self.stop(); } }
-
-/// A prepared MediaPlayer reading `it` (None when the file has no playable sound).
-fn new_player(it: &Item) -> Option<jni::objects::Global<JObject<'static>>> {
-    let fd = open_fd(it)?;
-    with_env(|env, _| {
-        let pfd = env.call_static_method(jni_str!("android/os/ParcelFileDescriptor"), jni_str!("adoptFd"), jni_sig!("(I)Landroid/os/ParcelFileDescriptor;"), &[JValue::Int(fd.into_raw_fd())])?.l()?;
-        let jfd = env.call_method(&pfd, jni_str!("getFileDescriptor"), jni_sig!("()Ljava/io/FileDescriptor;"), &[])?.l()?;
-        let mp = env.new_object(jni_str!("android/media/MediaPlayer"), jni_sig!("()V"), &[])?;
-        // MediaPlayer duplicates the descriptor, so ours closes right after.
-        let ok = env.call_method(&mp, jni_str!("setDataSource"), jni_sig!("(Ljava/io/FileDescriptor;)V"), &[JValue::Object(&jfd)])
-            .and_then(|_| env.call_method(&mp, jni_str!("prepare"), jni_sig!("()V"), &[]));
-        let _ = env.exception_clear();
-        let _ = env.call_method(&pfd, jni_str!("close"), jni_sig!("()V"), &[]);
-        let _ = env.exception_clear();
-        if ok.is_err() {
-            let _ = env.call_method(&mp, jni_str!("release"), jni_sig!("()V"), &[]);
-            let _ = env.exception_clear();
-            return Ok(None);
-        }
-        Ok(Some(env.new_global_ref(&mp)?))
-    }).flatten()
 }
 
 /// Height of the soft keyboard in pixels (0 when hidden).

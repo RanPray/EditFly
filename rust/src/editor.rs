@@ -290,22 +290,22 @@ impl Gallery {
 // ---------- Editor ----------
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker, Ai, Canvas, Music, Key }
+enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker, Ai, Canvas, Music }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
-    Back, Export, Play, Undo, Redo, Tool(Tool), Deselect, KeyToggle, KeyPrev, KeyNext, KeyProp(usize), Ease(u8), Clip(usize), Fade(usize), Add, CloseSheet,
+    Back, Export, Play, Undo, Redo, Tool(Tool), Clip(usize), Fade(usize), Add, CloseSheet,
     Speed(f32), Dur(f32), Anim(usize), Filter(usize), Ratio(usize), Res(usize), Fps(usize), Mark, StartExport, Cancel, Blank,
     Overlay(usize), FxGroup(usize), FxAdd(usize), FxStack(usize), FxEdit(usize), FxOpt(usize, usize), FxColor(usize, usize), FxRemove, FxSave,
     TextType, TextStyle(usize), TextColor(usize), TextBold, Emoji(usize), Sticker(usize),
-    AiFace(u8), AiCutout, AiEnhance, AiScenes, AiReframe, AiZoom, Canvas(usize), Kind(usize), Music(usize), MusicOff, Audio(usize),
+    AiFace(u8), AiCutout, AiEnhance, AiScenes, AiReframe, AiZoom, Canvas(usize), Kind(usize), Music(usize), MusicOff,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Tool { EditClip, Add, Ratio, Split, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot }
+enum Tool { Add, Ratio, Split, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum SliderId { Speed, Dur, Bright, Contrast, Sat, Warm, Vig, Fx(usize), TextSize, FaceAmt, Cover, MusicIn, MusicStart, MusicLen, Key(usize) }
+enum SliderId { Speed, Dur, Bright, Contrast, Sat, Warm, Vig, Fx(usize), TextSize, FaceAmt, Cover, MusicIn }
 
 enum Gesture {
     None,
@@ -348,13 +348,6 @@ pub struct Editor {
     redo: Vec<Project>,
     sheet: Option<Sheet>,
     sheet_open: Spring,
-    /// Tool row entrance after the selection changes (0 hidden, 1 in place); `tools_mode` 0 project, 1 clip, 2 layer.
-    tools_k: Spring,
-    tools_mode: u8,
-    /// Keyframe sheet tab: 0 position, 1 scale, 2 rotation, 3 opacity.
-    key_prop: usize,
-    /// Selected audio track.
-    asel: Option<usize>,
     stage_img: Option<(i64, f64, u32, u32)>,
     stills: Vec<(i64, Image, Option<Image>)>,
     /// Textures the compositor holds (from the renderer, last frame) and pictures to give it next frame.
@@ -398,7 +391,7 @@ impl Editor {
     pub fn new(p: Project) -> Self {
         Editor {
             p, t: 0.0, playing: false, sel: None, pps: 64.0, tl_vel: 0.0, undo: Vec::new(), redo: Vec::new(),
-            sheet: None, sheet_open: Spring::new(0.0, 380.0, 32.0), tools_k: Spring::new(1.0, 260.0, 24.0), tools_mode: 0, key_prop: 0, asel: None, stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), frame_req: None, still_req: None,
+            sheet: None, sheet_open: Spring::new(0.0, 380.0, 32.0), stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), frame_req: None, still_req: None,
             touches: Vec::new(), gesture: Gesture::None, tools_scroll: 0.0, stage: Rect::default(), tl: Rect::default(), tools: Rect::default(), sheet_r: Rect::default(),
             hits: Vec::new(), sliders: Vec::new(), pressed: None, scale: 1.0, clock: 0.0, res: 1, fps: 1, mark: false,
             export: ExportState { progress: 0.0, running: false }, out: Vec::new(), dirty: false,
@@ -429,16 +422,6 @@ impl Editor {
         if let Some(o) = self.sel_ov() { return Some(&mut self.p.overlays[o].keys); }
         let ci = self.sel_clip()?;
         Some(&mut self.p.clips[ci].keys)
-    }
-    /// Timeline start of the selected layer.
-    fn tgt_start(&self) -> Option<f64> {
-        if let Some(o) = self.sel_ov() { return Some(self.p.overlays[o].start); }
-        self.sel_clip().map(|ci| self.p.start_of(ci))
-    }
-    /// Index of the keyframe under the playhead, if any.
-    fn key_here(&self) -> Option<usize> {
-        let (keys, lt) = (self.tgt_keys()?, self.tgt_lt()?);
-        keys.iter().position(|q| (q.t - lt).abs() < 0.05)
     }
     fn tgt_fx(&mut self) -> Option<&mut Vec<crate::fx::Fx>> {
         if let Some(o) = self.sel_ov() { return Some(&mut self.p.overlays[o].fx); }
@@ -523,25 +506,9 @@ impl Editor {
 
     // ----- time -----
 
-    /// What the preview should sound like now, the same as export: the music track when there is one,
-    /// else the clip under the playhead if it is a video at normal speed. [clip, music], source seconds.
-    pub fn voices(&self) -> Vec<Option<(crate::media::Item, f64)>> {
-        let total = self.p.duration();
-        let clip = self.p.at(self.t).filter(|_| self.p.audios.is_empty()).and_then(|(i, local)| {
-            let c = &self.p.clips[i];
-            (c.item.video && (c.speed - 1.0).abs() < 1e-6).then(|| (c.item.clone(), c.src_time(local)))
-        });
-        let mut v = vec![clip];
-        for m in &self.p.audios {
-            let on = self.t >= m.start && self.t < m.start + m.len(total);
-            v.push(on.then(|| (m.item.clone(), m.src_in + self.t - m.start)));
-        }
-        v
-    }
-
     pub fn update(&mut self, dt: f32) -> bool {
         self.clock += dt as f64;
-        let mut m = self.sheet_open.step(dt) | self.tools_k.step(dt);
+        let mut m = self.sheet_open.step(dt);
         if self.playing {
             self.t += dt as f64;
             let d = self.p.duration();
@@ -751,34 +718,10 @@ impl Editor {
                 self.dirty = true;
                 return;
             }
-            SliderId::Key(prop) => {
-                let (Some(keys), Some(lt)) = (self.tgt_keys(), self.tgt_lt()) else { return };
-                let mut k = project::keyed_in(keys, lt);
-                match prop {
-                    0 => k.x = slider_value(r, x, -1.0, 1.0),
-                    1 => k.y = slider_value(r, x, -1.0, 1.0),
-                    2 => k.scale = (slider_value(r, x, 0.1, 4.0) * 100.0).round() / 100.0,
-                    3 => k.rot = slider_value(r, x, -180.0, 180.0).round().to_radians(),
-                    _ => k.op = (slider_value(r, x, 0.0, 1.0) * 100.0).round() / 100.0,
-                }
-                self.apply_key(k);
-                return;
-            }
             SliderId::TextSize => { if let Some(t) = self.tgt_text() { t.size = slider_value(r, x, 0.03, 0.3); } self.dirty = true; return; }
             SliderId::Cover => { self.cover = slider_value(r, x, 0.0, self.p.duration() as f32) as f64; self.t = self.cover; return; }
             SliderId::MusicIn => {
-                if let Some(m) = self.asel.and_then(|i| self.p.audios.get_mut(i)) { m.src_in = slider_value(r, x, 0.0, (m.item.dur as f32 - 1.0).max(0.0)) as f64; }
-                self.dirty = true;
-                return;
-            }
-            SliderId::MusicStart => {
-                let total = self.p.duration();
-                if let Some(m) = self.asel.and_then(|i| self.p.audios.get_mut(i)) { m.start = (slider_value(r, x, 0.0, (total as f32 - 0.1).max(0.0)) as f64 * 10.0).round() / 10.0; self.t = m.start; }
-                self.dirty = true;
-                return;
-            }
-            SliderId::MusicLen => {
-                if let Some(m) = self.asel.and_then(|i| self.p.audios.get_mut(i)) { m.dur = (slider_value(r, x, 0.5, (m.item.dur - m.src_in).max(0.6) as f32) as f64 * 10.0).round() / 10.0; }
+                if let Some(m) = &mut self.p.music { m.src_in = slider_value(r, x, 0.0, (m.item.dur as f32 - 1.0).max(0.0)) as f64; }
                 self.dirty = true;
                 return;
             }
@@ -898,14 +841,10 @@ impl Editor {
             Act::Kind(i) => self.kind = i,
             Act::Music(i) => if let Some((it, _)) = self.music_list.as_ref().and_then(|l| l.get(i)).cloned() {
                 self.snap();
-                // CapCut: a new audio track starts at the playhead; several can play together.
-                let start = if self.t < self.p.duration() - 0.1 { (self.t * 10.0).round() / 10.0 } else { 0.0 };
-                self.p.audios.push(project::Music { item: it, src_in: 0.0, start, dur: 0.0 });
-                self.asel = Some(self.p.audios.len() - 1);
-                self.out.push(Out::Toast("Audio ditambah — suara klip diganti audio saat ekspor".into()));
+                self.p.music = Some(project::Music { item: it, src_in: 0.0, start: 0.0 });
+                self.out.push(Out::Toast("Musik dipasang — suara klip diganti musik saat ekspor".into()));
             },
-            Act::MusicOff => if let Some(i) = self.asel.filter(|&i| i < self.p.audios.len()) { self.snap(); self.p.audios.remove(i); self.asel = None; },
-            Act::Audio(i) => { self.asel = Some(i); self.sel = None; self.osel = None; self.open_sheet(Sheet::Music); }
+            Act::MusicOff => { self.snap(); self.p.music = None; }
             Act::Fade(i) => {
                 if i + 1 < self.p.clips.len() {
                     self.snap();
@@ -943,53 +882,22 @@ impl Editor {
             }
             Act::Cancel => self.out.push(Out::Cancel),
             Act::Blank => {}
-            Act::Deselect => { self.sel = None; self.osel = None; }
-            Act::KeyToggle => {
-                let lt = self.tgt_lt();
-                if let (Some(lt), Some(_)) = (lt, self.tgt_keys()) {
-                    self.snap();
-                    let added = self.tgt_keys_mut().map(|k| project::toggle_key_in(k, lt.max(0.0))).unwrap_or(false);
-                    self.dirty = true;
-                    self.out.push(Out::Toast(if added { "Keyframe ditambah — geser/cubit preview untuk menganimasikan".into() } else { "Keyframe dihapus".into() }));
-                }
-            }
-            Act::KeyPrev | Act::KeyNext => {
-                if let (Some(keys), Some(lt), Some(st)) = (self.tgt_keys(), self.tgt_lt(), self.tgt_start()) {
-                    let next = a == Act::KeyNext;
-                    let t = if next { keys.iter().map(|k| k.t).find(|&t| t > lt + 0.02) } else { keys.iter().rev().map(|k| k.t).find(|&t| t < lt - 0.02) };
-                    if let Some(t) = t { self.playing = false; self.t = st + t; self.clamp_t(); }
-                }
-            }
-            Act::KeyProp(i) => self.key_prop = i,
-            Act::Ease(e) => {
-                let Some(lt) = self.tgt_lt() else { return };
-                self.snap();
-                if let Some(keys) = self.tgt_keys_mut() {
-                    // The segment under the playhead: from the last key at or before it.
-                    match keys.iter().rposition(|k| k.t <= lt + 0.05) {
-                        Some(i) => keys[i].ease = e,
-                        None => if let Some(k) = keys.first_mut() { k.ease = e },
-                    }
-                    if keys.is_empty() { self.out.push(Out::Toast("Tambah keyframe dulu".into())); }
-                }
-                self.dirty = true;
-            }
         }
     }
 
     fn tool(&mut self, t: Tool) {
-        let mut ci = self.sel_clip();
-        // CapCut: clip tools from the main bar work on the clip under the playhead.
-        if ci.is_none() && self.sel_ov().is_none() && matches!(t, Tool::EditClip | Tool::Effects | Tool::Filter | Tool::Anim | Tool::Speed | Tool::Key) {
-            if let Some((i, _)) = self.p.at(self.t) { self.sel = Some(i); ci = Some(i); }
-        }
-        if t == Tool::EditClip { return; }
+        let ci = self.sel_clip();
         let need = |s: &mut Self| { s.out.push(Out::Toast("Pilih klip di timeline dulu".into())); };
         if let Some(o) = self.sel_ov() {
             match t {
                 Tool::Delete => { self.snap(); self.p.overlays.remove(o); self.osel = None; }
-                Tool::Copy => { self.snap(); let mut c = self.p.overlays[o].clone(); c.keys.iter_mut().for_each(|k| k.y += 0.08); if c.keys.is_empty() { c.keys.push(Key { t: 0.0, x: 0.0, y: 0.08, scale: 1.0, rot: 0.0, op: 1.0, ease: 3 }); } self.p.overlays.push(c); self.osel = Some(self.p.overlays.len() - 1); }
-                Tool::Key => { let _ = o; self.open_sheet(Sheet::Key); }
+                Tool::Copy => { self.snap(); let mut c = self.p.overlays[o].clone(); c.keys.iter_mut().for_each(|k| k.y += 0.08); if c.keys.is_empty() { c.keys.push(Key { t: 0.0, x: 0.0, y: 0.08, scale: 1.0, rot: 0.0 }); } self.p.overlays.push(c); self.osel = Some(self.p.overlays.len() - 1); }
+                Tool::Key => {
+                    self.snap();
+                    let lt = (self.t - self.p.overlays[o].start).clamp(0.0, self.p.overlays[o].dur);
+                    let added = project::toggle_key_in(&mut self.p.overlays[o].keys, lt);
+                    self.out.push(Out::Toast(if added { "Keyframe ditambah — geser/cubit preview untuk menganimasikan".into() } else { "Keyframe dihapus".into() }));
+                }
                 Tool::Effects => self.open_sheet(Sheet::Effects),
                 Tool::Anim => self.open_sheet(Sheet::Anim),
                 Tool::EditText => { self.open_sheet(Sheet::Text); }
@@ -998,7 +906,6 @@ impl Editor {
             return;
         }
         match t {
-            Tool::EditClip => {}
             Tool::Effects => if ci.is_some() { self.open_sheet(Sheet::Effects) } else { need(self) },
             Tool::Ai => if ci.is_some() { self.open_sheet(Sheet::Ai) } else { need(self) },
             Tool::Text | Tool::EditText => {
@@ -1049,7 +956,15 @@ impl Editor {
             Tool::Speed => if ci.is_some() { self.open_sheet(Sheet::Speed) } else { need(self) },
             Tool::Anim => if ci.is_some() { self.open_sheet(Sheet::Anim) } else { need(self) },
             Tool::Filter => if ci.is_some() { self.open_sheet(Sheet::Filter) } else { need(self) },
-            Tool::Key => if ci.is_some() { self.open_sheet(Sheet::Key) } else { need(self) },
+            Tool::Key => match ci {
+                Some(i) => {
+                    self.snap();
+                    let lt = (self.t - self.p.start_of(i)).clamp(0.0, self.p.clips[i].dur());
+                    let added = project::toggle_key(&mut self.p.clips[i], lt);
+                    self.out.push(Out::Toast(if added { "Keyframe ditambah — geser/cubit preview untuk menganimasikan".into() } else { "Keyframe dihapus".into() }));
+                }
+                None => need(self),
+            },
             Tool::Fade => match ci {
                 Some(i) => {
                     self.snap();
@@ -1115,7 +1030,7 @@ impl Editor {
             let (fw, fh) = (iw * k * scale, ih * k * scale);
             let mx = ((fw - sw) / 2.0).max(0.0) / sw;
             let my = ((fh - sh) / 2.0).max(0.0) / sh;
-            Key { t: lt, x: (-(f[0] - 0.5) * fw / sw).clamp(-mx, mx), y: (-(f[1] - 0.5) * fh / sh).clamp(-my, my), scale, rot: 0.0, op: 1.0, ease: 3 }
+            Key { t: lt, x: (-(f[0] - 0.5) * fw / sw).clamp(-mx, mx), y: (-(f[1] - 0.5) * fh / sh).clamp(-my, my), scale, rot: 0.0 }
         };
         let face_on = c.ai.face;
         c.ai.face = 1; // face_at needs it on; restored below
@@ -1123,7 +1038,7 @@ impl Editor {
         let d = c.dur();
         if zoom {
             let end = d.min(3.0);
-            c.keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3 });
+            c.keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0 });
             if let Some(f) = at(c, end) { c.keys.push(key(end, cover.max(1.0) * 1.6, f)); }
         } else {
             let mut t = 0.0;
@@ -1213,15 +1128,10 @@ impl Editor {
         d.f.comp = self.comp_job();
         if d.f.comp.is_some() { d.pic(Layer::Scene, s.x, s.y, s.w, s.h, 0.0, [0.0, 0.0, 1.0, 1.0], 5.0, [0.0, 0.0, 0.0, 1.0], [0.0; 4]); }
         // Everything outside the stage is painted over, so zoomed clips never spill onto the controls.
-        // The preview sits in a black band like CapCut; the app background frames it.
-        let black = rgba(0x000000, 1.0);
-        d.rect(Layer::Scene, 0.0, 0.0, w, s.y, 0.0, black);
-        d.rect(Layer::Scene, 0.0, s.y + s.h, w, h - s.y - s.h, 0.0, black);
-        d.rect(Layer::Scene, 0.0, s.y, s.x, s.h, 0.0, black);
-        d.rect(Layer::Scene, s.x + s.w, s.y, w - s.x - s.w, s.h, 0.0, black);
-        d.rect(Layer::Scene, 0.0, 0.0, w, head - 6.0, 0.0, rgba(BG, 1.0));
-        let band_end = (area.y + area.h + 6.0).max(s.y + s.h + 6.0);
-        d.rect(Layer::Scene, 0.0, band_end, w, h - band_end, 0.0, rgba(BG, 1.0));
+        d.rect(Layer::Scene, 0.0, 0.0, w, s.y, 0.0, rgba(BG, 1.0));
+        d.rect(Layer::Scene, 0.0, s.y + s.h, w, h - s.y - s.h, 0.0, rgba(BG, 1.0));
+        d.rect(Layer::Scene, 0.0, s.y, s.x, s.h, 0.0, rgba(BG, 1.0));
+        d.rect(Layer::Scene, s.x + s.w, s.y, w - s.x - s.w, s.h, 0.0, rgba(BG, 1.0));
         if let Some(ci) = self.sel_clip() {
             if let Some((cj, lt)) = self.p.at(self.t) {
                 if cj == ci {
@@ -1271,18 +1181,9 @@ impl Editor {
         let time = format!("{} / {}", fmt_time(self.t), fmt_time(total));
         d.text(Layer::Over, 18.0, cy + 15.0, 13.0, FontW::Bold, white, &time);
         let pcx = (w - panel_w) / 2.0;
-        let pk = if self.pressed == Some(Act::Play) { 1.08 } else { 1.0 };
-        d.glass(pcx - 22.0 * pk, cy + 24.0 - 22.0 * pk, 44.0 * pk, 44.0 * pk, 22.0 * pk, GlassStyle::bar());
+        d.glass(pcx - 22.0, cy + 2.0, 44.0, 44.0, 22.0, GlassStyle::bar());
         d.icon(Layer::Over, if self.playing { "pause" } else { "play" }, pcx - 10.0, cy + 14.0, 20.0, white);
         self.hits.push((Rect::new(pcx - 28.0, cy - 2.0, 56.0, 52.0), Act::Play));
-        // CapCut: keyframe diamond beside play while a clip or layer is selected; lime when on a keyframe.
-        if self.tgt_keys().is_some() {
-            let on = self.key_here().is_some();
-            let kx = pcx + 40.0;
-            if on { d.rect(Layer::Over, kx, cy + 8.0, 32.0, 32.0, 16.0, rgba(LIME, 0.2)); }
-            d.icon(Layer::Over, "diamond", kx + 6.0, cy + 14.0, 20.0, if on { rgba(LIME, 1.0) } else { white });
-            self.hits.push((Rect::new(kx - 4.0, cy, 40.0, 48.0), Act::KeyToggle));
-        }
         for (i, (ic, act, on)) in [("redo-2", Act::Redo, !self.redo.is_empty()), ("undo-2", Act::Undo, !self.undo.is_empty())].iter().enumerate() {
             let bx = w - panel_w - 16.0 - 40.0 - i as f32 * 46.0;
             d.icon(Layer::Over, ic, bx + 9.0, cy + 13.0, 22.0, rgba(0xFFFFFF, if *on { 0.95 } else { 0.3 }));
@@ -1360,11 +1261,10 @@ impl Editor {
                     d.rect(Layer::Scene, hx, sy - 1.0, 12.0, shh + 2.0, 4.0, rgba(LIME, 1.0));
                     d.rect(Layer::Scene, hx + 5.0, sy + shh / 2.0 - 8.0, 2.0, 16.0, 1.0, rgba(INK, 1.0));
                 }
-            }
-            // Keyframes stay visible on every clip (Alight Motion), bright on the selected one.
-            for k in &c.keys {
-                let kx = x + k.t as f32 * self.pps;
-                d.icon(Layer::Scene, "diamond", kx - 7.0, sy - 16.0, 14.0, rgba(LIME, if self.sel == Some(i) { 1.0 } else { 0.5 }));
+                for k in &c.keys {
+                    let kx = x + k.t as f32 * self.pps;
+                    d.icon(Layer::Scene, "diamond", kx - 7.0, sy - 16.0, 14.0, rgba(LIME, 1.0));
+                }
             }
             self.hits.push((Rect::new(x, sy, cw, shh), Act::Clip(i)));
             if i + 1 < n {
@@ -1395,15 +1295,11 @@ impl Editor {
             }
             self.hits.push((Rect::new(ox, oy, ow, 26.0), Act::Overlay(i)));
         }
-        let total = self.p.duration();
-        for (ai, m) in self.p.audios.iter().enumerate() {
+        if let Some(m) = &self.p.music {
             let mx = cx + ((m.start - self.t) as f32) * self.pps;
-            let mw = (m.len(total) as f32 * self.pps).max(6.0);
-            let on = self.asel == Some(ai);
-            d.rect(Layer::Scene, mx, oy + 32.0, mw, 24.0, 7.0, rgba(0x2ED1B0, if on { 0.95 } else { 0.7 }));
-            if on { d.ring(Layer::Scene, mx - 1.0, oy + 31.0, mw + 2.0, 26.0, 8.0, 2.0, rgba(LIME, 1.0)); }
-            d.icon(Layer::Scene, "music", mx + 6.0, oy + 37.0, 14.0, rgba(INK, 1.0));
-            self.hits.push((Rect::new(mx, oy + 30.0, mw, 28.0), Act::Audio(ai)));
+            let mw = ((self.p.duration() - m.start).max(0.0) as f32) * self.pps;
+            d.rect(Layer::Scene, mx, oy + 32.0, mw, 6.0, 3.0, rgba(LIME, 0.85));
+            d.icon(Layer::Scene, "music", mx.max(r.x + 2.0), oy + 27.0, 14.0, rgba(LIME, 1.0));
         }
         // Add button after the last clip.
         let end = cx + ((self.p.duration() - self.t) as f32) * self.pps + 12.0;
@@ -1416,19 +1312,8 @@ impl Editor {
         d.shadow(Layer::Scene, cx - 1.0, r.y + 14.0, 2.0, shh + 34.0, 1.0, 4.0, rgba(0x000000, 0.6));
         d.rect(Layer::Scene, cx - 1.0, r.y + 14.0, 2.0, shh + 34.0, 1.0, white);
         d.rect(Layer::Scene, cx - 5.0, r.y + 12.0, 10.0, 6.0, 3.0, white);
-        // Empty lanes under the video, like CapCut: tap to add text or a song.
-        let lx = (cx - self.t as f32 * self.pps).max(r.x + 8.0);
-        let lanes = [(self.p.overlays.is_empty(), oy, "type", "Tambah teks", Tool::Text), (self.p.audios.is_empty(), oy + 32.0, "music", "Tambah audio", Tool::Music)];
-        for (show, ly, ic, label, tool) in lanes {
-            if !show || n == 0 { continue; }
-            let label = crate::i18n::tr(label);
-            let lw = d.measure(11.0, FontW::Bold, label) + 46.0;
-            let a = if self.pressed == Some(Act::Tool(tool)) { 0.14 } else { 0.07 };
-            d.rect(Layer::Scene, lx, ly, lw, 26.0, 7.0, rgba(0xFFFFFF, a));
-            d.icon(Layer::Scene, "plus", lx + 7.0, ly + 6.0, 14.0, rgba(0xFFFFFF, 0.8));
-            d.icon(Layer::Scene, ic, lx + 23.0, ly + 6.0, 14.0, rgba(MUTED, 1.0));
-            d.text(Layer::Scene, lx + 41.0, ly + 6.0, 11.0, FontW::Bold, rgba(MUTED, 1.0), label);
-            self.hits.push((Rect::new(lx, ly, lw, 26.0), Act::Tool(tool)));
+        if self.sel.is_none() && self.osel.is_none() && n > 0 && self.p.overlays.is_empty() && self.p.music.is_none() {
+            d.text_center(Layer::Scene, cx, sy + shh + 16.0, 11.0, FontW::Medium, rgba(MUTED, 1.0), "Ketuk klip untuk mengedit · cubit untuk zoom");
         }
     }
 
@@ -1436,21 +1321,20 @@ impl Editor {
         if let Some(o) = self.sel_ov() {
             let mut v = vec![];
             if matches!(self.p.overlays[o].kind, project::OKind::Text(_)) { v.push(("type", "Edit teks", Tool::EditText)); }
-            v.extend([("diamond", "Keyframe", Tool::Key), ("zap", "Animasi", Tool::Anim), ("wand-sparkles", "Efek", Tool::Effects), ("copy", "Duplikat", Tool::Copy), ("trash-2", "Hapus", Tool::Delete)]);
+            v.extend([("wand-sparkles", "Efek", Tool::Effects), ("zap", "Animasi", Tool::Anim), ("diamond", "Keyframe", Tool::Key), ("copy", "Duplikat", Tool::Copy), ("trash-2", "Hapus", Tool::Delete)]);
             return v;
         }
         if let Some(ci) = self.sel_clip() {
             let photo = !self.p.clips[ci].item.video;
             vec![
-                ("scissors", "Potong", Tool::Split), ("gauge", if photo { "Durasi" } else { "Kecepatan" }, Tool::Speed), ("zap", "Animasi", Tool::Anim), ("diamond", "Keyframe", Tool::Key),
-                ("wand-sparkles", "Efek", Tool::Effects), ("palette", "Filter", Tool::Filter), ("scan-face", "AI", Tool::Ai), ("blend", "Fade", Tool::Fade),
-                ("copy", "Duplikat", Tool::Copy), ("layout-template", "Slot", Tool::Slot), ("rotate-cw", "Reset", Tool::Reset), ("trash-2", "Hapus", Tool::Delete),
+                ("scissors", "Potong", Tool::Split), ("wand-sparkles", "Efek", Tool::Effects), ("scan-face", "AI", Tool::Ai), ("gauge", if photo { "Durasi" } else { "Kecepatan" }, Tool::Speed),
+                ("zap", "Animasi", Tool::Anim), ("palette", "Filter", Tool::Filter), ("diamond", "Keyframe", Tool::Key), ("blend", "Fade", Tool::Fade),
+                ("layout-template", "Slot", Tool::Slot), ("copy", "Duplikat", Tool::Copy), ("rotate-cw", "Reset", Tool::Reset), ("trash-2", "Hapus", Tool::Delete),
             ]
         } else {
             vec![
-                ("scissors", "Edit", Tool::EditClip), ("music", "Audio", Tool::Music), ("type", "Teks", Tool::Text), ("smile", "Stiker", Tool::Sticker),
-                ("wand-sparkles", "Efek", Tool::Effects), ("palette", "Filter", Tool::Filter), ("proportions", "Rasio", Tool::Ratio), ("layers", "Kanvas", Tool::Canvas),
-                ("plus", "Tambah", Tool::Add), ("save", "Simpan .preset", Tool::Preset),
+                ("plus", "Tambah", Tool::Add), ("type", "Teks", Tool::Text), ("smile", "Stiker", Tool::Sticker), ("music", "Musik", Tool::Music),
+                ("layers", "Kanvas", Tool::Canvas), ("proportions", "Rasio", Tool::Ratio), ("save", "Simpan .preset", Tool::Preset), ("scissors", "Potong", Tool::Split),
             ]
         }
     }
@@ -1459,44 +1343,20 @@ impl Editor {
         let r = self.tools;
         d.shadow(Layer::Under, 8.0, r.y + 4.0, w - 16.0, r.h - 10.0, 26.0, 14.0, rgba(0x000000, 0.4));
         d.glass(8.0, r.y, w - 16.0, r.h - 8.0, 26.0, GlassStyle::bar());
-        let mode = if self.sel_ov().is_some() { 2 } else if self.sel_clip().is_some() { 1 } else { 0 };
-        if mode != self.tools_mode {
-            self.tools_mode = mode;
-            self.tools_k.x = 0.0;
-            self.tools_k.v = 0.0;
-            self.tools_k.target = 1.0;
-            self.tools_scroll = 0.0;
-        }
-        let k = self.tools_k.x;
-        // CapCut: a selected clip or layer gets its own tool set with a fixed back button on the left.
-        let lead = if mode != 0 {
-            let a = k.clamp(0.0, 1.0);
-            let pa = if self.pressed == Some(Act::Deselect) { 0.6 } else { 1.0 };
-            d.icon(Layer::Over, "chevron-left", 22.0 - (1.0 - a) * 10.0, r.y + 21.0, 24.0, rgba(0xFFFFFF, a * pa));
-            d.rect(Layer::Over, 58.0, r.y + 16.0, 1.0, r.h - 40.0, 0.0, rgba(0xFFFFFF, 0.15 * a));
-            self.hits.push((Rect::new(8.0, r.y, 52.0, r.h - 8.0), Act::Deselect));
-            52.0
-        } else { 0.0 };
         let tools = self.tools();
         let bw = 68.0;
         let content = tools.len() as f32 * bw;
-        let max = (content - (w - 32.0 - lead)).max(0.0);
+        let max = (content - (w - 32.0)).max(0.0);
         self.tools_scroll = self.tools_scroll.clamp(0.0, max);
-        let x0 = if max == 0.0 { lead + (w - lead - content) / 2.0 } else { 16.0 + lead - self.tools_scroll };
+        let x0 = if max == 0.0 { (w - content) / 2.0 } else { 16.0 - self.tools_scroll };
         for (i, (ic, label, t)) in tools.iter().enumerate() {
             let x = x0 + i as f32 * bw;
-            if x + bw < 8.0 + lead || x > w - 8.0 { continue; }
-            // Staggered entrance: each tool rises a little later than the one before.
-            let ki = ((k - i.min(8) as f32 * 0.05) / 0.6).clamp(0.0, 1.0);
-            let e = 1.0 - (1.0 - ki) * (1.0 - ki);
-            let lift = (1.0 - e) * 14.0;
+            if x + bw < 8.0 || x > w - 8.0 { continue; }
             let pressed = self.pressed == Some(Act::Tool(*t));
-            let a = e * if pressed { 0.55 } else { 1.0 };
-            let dip = if pressed { 1.5 } else { 0.0 };
+            let a = if pressed { 0.6 } else { 1.0 };
             let col = if *t == Tool::Delete { rgba(0xFF6B6B, a) } else { rgba(0xFFFFFF, a) };
-            if pressed { d.rect(Layer::Over, x + 6.0, r.y + 6.0, bw - 12.0, r.h - 20.0, 14.0, rgba(0xFFFFFF, 0.08)); }
-            d.icon(Layer::Over, ic, x + bw / 2.0 - 11.0, r.y + 12.0 + lift + dip, 22.0, col);
-            d.text_center(Layer::Over, x + bw / 2.0, r.y + 40.0 + lift + dip, 11.0, FontW::Bold, rgba(0xFFFFFF, 0.8 * a), label);
+            d.icon(Layer::Over, ic, x + bw / 2.0 - 11.0, r.y + 12.0, 22.0, col);
+            d.text_center(Layer::Over, x + bw / 2.0, r.y + 40.0, 11.0, FontW::Bold, rgba(0xFFFFFF, 0.8 * a), label);
             self.hits.push((Rect::new(x, r.y, bw, r.h - 8.0), Act::Tool(*t)));
         }
     }
@@ -1543,7 +1403,7 @@ impl Editor {
         let fx_name = self.tgt_fx().and_then(|l| l.get(fe).map(|f| f.spec().name)).unwrap_or("Efek");
         let title = match sheet {
             Sheet::Speed => "Kecepatan", Sheet::Anim => "Animasi", Sheet::Filter => "Filter", Sheet::Ratio => "Rasio", Sheet::Export => "Ekspor",
-            Sheet::Effects => "Efek", Sheet::FxEdit => fx_name, Sheet::Text => "Teks", Sheet::Sticker => "Stiker", Sheet::Ai => "AI di HP", Sheet::Canvas => "Kanvas", Sheet::Music => "Musik", Sheet::Key => "Keyframe",
+            Sheet::Effects => "Efek", Sheet::FxEdit => fx_name, Sheet::Text => "Teks", Sheet::Sticker => "Stiker", Sheet::Ai => "AI di HP", Sheet::Canvas => "Kanvas", Sheet::Music => "Musik",
         };
         let title = crate::i18n::tr(title);
         let photo = self.sel_clip().map(|i| !self.p.clips[i].item.video).unwrap_or(false);
@@ -1764,92 +1624,20 @@ impl Editor {
                 y = chips(d, &mut self.hits, y, items);
                 d.text(Layer::Over, x0, y + 4.0, 11.5, FontW::Medium, rgba(MUTED, a), crate::i18n::tr("Mengisi ruang kosong di sekitar klip dengan versi blur-nya."));
             }
-            Sheet::Key => {
-                let (keys, lt) = (self.tgt_keys().cloned().unwrap_or_default(), self.tgt_lt().unwrap_or(0.0));
-                let k = project::keyed_in(&keys, lt);
-                let here = self.key_here();
-                // Navigation: previous, add/remove here, next (Alight Motion / After Effects).
-                let nav = [("chevron-left", Act::KeyPrev), ("diamond", Act::KeyToggle), ("chevron-right", Act::KeyNext)];
-                for (j, (ic, act)) in nav.into_iter().enumerate() {
-                    let bx = x0 + j as f32 * 50.0;
-                    let on = j == 1 && here.is_some();
-                    let pa = if self.pressed == Some(act) { 0.6 } else { 1.0 };
-                    d.rect(Layer::Over, bx, y - 6.0, 42.0, 42.0, 21.0, if on { rgba(LIME, a) } else { rgba(0xFFFFFF, 0.1 * a * pa) });
-                    d.icon(Layer::Over, ic, bx + 11.0, y + 5.0, 20.0, if on { rgba(INK, a) } else { rgba(0xFFFFFF, a * pa) });
-                    self.hits.push((Rect::new(bx, y - 8.0, 46.0, 46.0), act));
-                }
-                let info = match here {
-                    Some(i) => format!("{} {}/{} · {:.2}s", crate::i18n::tr("Keyframe"), i + 1, keys.len(), lt),
-                    None if keys.is_empty() => crate::i18n::tr("Belum ada keyframe").to_string(),
-                    None => format!("{} · {:.2}s", keys.len(), lt),
-                };
-                let tw = d.measure(12.5, FontW::Bold, &info);
-                d.text(Layer::Over, x0 + iw - tw, y + 7.0, 12.5, FontW::Bold, rgba(MUTED, a), &info);
-                y += 50.0;
-                let props = ["Posisi", "Skala", "Rotasi", "Opasitas"];
-                let items = props.iter().enumerate().map(|(i, l)| (crate::i18n::tr(l).to_string(), self.key_prop == i, Act::KeyProp(i))).collect();
-                y = chips(d, &mut self.hits, y, items) + 2.0;
-                let rows: Vec<(&str, String, f32, f32, f32, Option<f32>, usize)> = match self.key_prop {
-                    0 => vec![("Posisi X", format!("{:+.2}", k.x), k.x, -1.0, 1.0, Some(0.0), 0), ("Posisi Y", format!("{:+.2}", k.y), k.y, -1.0, 1.0, Some(0.0), 1)],
-                    1 => vec![("Skala", format!("{:.2}x", k.scale), k.scale, 0.1, 4.0, Some(1.0), 2)],
-                    2 => vec![("Rotasi", format!("{:.0}°", k.rot.to_degrees()), k.rot.to_degrees(), -180.0, 180.0, Some(0.0), 3)],
-                    _ => vec![("Opasitas", format!("{:.0}%", k.op * 100.0), k.op, 0.0, 1.0, None, 4)],
-                };
-                for (label, val, v, lo, hi, mid, id) in rows {
-                    let sr = Rect::new(x0, y, iw, 40.0);
-                    slider(d, sr, crate::i18n::tr(label), &val, v, lo, hi, mid, a);
-                    self.sliders.push((Rect::new(sr.x, sr.y + 10.0, sr.w, 36.0), SliderId::Key(id)));
-                    y += 56.0;
-                }
-                if self.key_prop != 0 { y += 56.0; }
-                // Easing of the segment under the playhead, each preset drawn as its curve.
-                let seg = keys.iter().rposition(|q| q.t <= lt + 0.05).or(if keys.is_empty() { None } else { Some(0) });
-                let cur = seg.map(|i| keys[i].ease).unwrap_or(3);
-                d.text(Layer::Over, x0, y, 12.0, FontW::Bold, rgba(MUTED, a), crate::i18n::tr("Easing ke keyframe berikutnya"));
-                let nm = crate::i18n::tr(project::EASES[cur as usize % project::EASES.len()]).to_string();
-                let nw = d.measure(12.0, FontW::Bold, &nm);
-                d.text(Layer::Over, x0 + iw - nw, y, 12.0, FontW::Bold, rgba(LIME, a), &nm);
-                y += 22.0;
-                let n = project::EASES.len();
-                let tw = (iw - (n - 1) as f32 * 6.0) / n as f32;
-                for e in 0..n {
-                    let tx0 = x0 + e as f32 * (tw + 6.0);
-                    let on = cur as usize == e;
-                    d.rect(Layer::Over, tx0, y, tw, 44.0, 12.0, if on { rgba(LIME, 0.18 * a) } else { rgba(0xFFFFFF, 0.07 * a) });
-                    if on { d.ring(Layer::Over, tx0, y, tw, 44.0, 12.0, 1.5, rgba(LIME, a)); }
-                    let (gx, gy, gw, gh) = (tx0 + 7.0, y + 9.0, tw - 14.0, 26.0);
-                    for q in 0..=18 {
-                        let u = q as f32 / 18.0;
-                        let v = project::ease_curve(e as u8, u).clamp(-0.25, 1.25);
-                        d.rect(Layer::Over, gx + u * gw - 1.25, gy + gh * (1.0 - v) - 1.25, 2.5, 2.5, 1.25, if on { rgba(LIME, a) } else { rgba(0xFFFFFF, 0.75 * a) });
-                    }
-                    self.hits.push((Rect::new(tx0, y - 2.0, tw, 48.0), Act::Ease(e as u8)));
-                }
-            }
             Sheet::Music => {
-                if let Some(m) = self.asel.and_then(|i| self.p.audios.get(i)).cloned() {
-                    let total = self.p.duration();
-                    let rows = [
-                        ("Mulai di video", m.start, 0.0, (total - 0.1).max(0.01), SliderId::MusicStart),
-                        ("Mulai dari lagu", m.src_in, 0.0, (m.item.dur - 1.0).max(0.01), SliderId::MusicIn),
-                        ("Panjang", m.len(total), 0.5, (m.item.dur - m.src_in).max(0.6), SliderId::MusicLen),
-                    ];
-                    for (label, v, lo, hi, id) in rows {
-                        let sr = Rect::new(x0, y, iw, 40.0);
-                        slider(d, sr, crate::i18n::tr(label), &fmt_time(v), v as f32, lo as f32, hi as f32, None, a);
-                        self.sliders.push((Rect::new(sr.x, sr.y + 10.0, sr.w, 36.0), id));
-                        y += 50.0;
-                    }
-                    let items = vec![(crate::i18n::tr("Hapus audio").to_string(), false, Act::MusicOff)];
+                if let Some(m) = self.p.music.clone() {
+                    let sr = Rect::new(x0, y, iw, 40.0);
+                    slider(d, sr, crate::i18n::tr("Mulai dari"), &fmt_time(m.src_in), m.src_in as f32, 0.0, (m.item.dur as f32 - 1.0).max(0.01), None, a);
+                    self.sliders.push((Rect::new(sr.x, sr.y + 10.0, sr.w, 36.0), SliderId::MusicIn));
+                    y += 54.0;
+                    let items = vec![(crate::i18n::tr("Lepas musik").to_string(), false, Act::MusicOff)];
                     y = chips(d, &mut self.hits, y, items);
-                    d.text(Layer::Over, x0, y, 12.0, FontW::Bold, rgba(MUTED, a), crate::i18n::tr("Tambah audio lain"));
-                    y += 22.0;
                 }
                 match &self.music_list {
                     None => { d.text(Layer::Over, x0, y, 13.0, FontW::Medium, rgba(MUTED, a), crate::i18n::tr("Memuat lagu…")); }
                     Some(l) if l.is_empty() => { d.text(Layer::Over, x0, y, 13.0, FontW::Medium, rgba(MUTED, a), crate::i18n::tr("Tidak ada lagu di HP")); }
                     Some(l) => {
-                        let cur = self.asel.and_then(|i| self.p.audios.get(i)).map(|m| m.item.id);
+                        let cur = self.p.music.as_ref().map(|m| m.item.id);
                         for (i, (it, name)) in l.iter().enumerate() {
                             let ry = y + i as f32 * 44.0;
                             if ry + 40.0 > r.y + r.h - 6.0 { break; }

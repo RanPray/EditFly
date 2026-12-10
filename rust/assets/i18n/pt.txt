@@ -253,24 +253,3 @@ Deteksi wajah	Detecção de rosto
 Hapus latar	Remover fundo
 Video & ekspor	Vídeo e exportação
 Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	Abra um arquivo .preset, .efek ou uma música no gerenciador de arquivos e escolha EditFly.
-Tambah teks	Adicionar texto
-Tambah audio	Adicionar áudio
-Belum ada keyframe	Ainda sem keyframes
-Easing ke keyframe berikutnya	Suavização até o próximo
-Halus	Suave
-Hapus audio	Excluir áudio
-Keluar pelan	Saída suave
-Lewat	Ultrapassar
-Linear	Linear
-Masuk pelan	Entrada suave
-Mulai dari lagu	Começar da música
-Mulai di video	Começar no vídeo
-Panjang	Duração
-Posisi	Posição
-Posisi X	Posição X
-Posisi Y	Posição Y
-Skala	Escala
-Tahan	Manter
-Tambah audio lain	Adicionar outro áudio
-Audio ditambah — suara klip diganti audio saat ekspor	Áudio adicionado — substitui o som do clipe ao exportar
-Tambah keyframe dulu	Adicione um keyframe primeiro
