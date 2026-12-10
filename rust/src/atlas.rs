@@ -1,0 +1,154 @@
+//! One R8 texture holding every glyph and icon drawn so far, rasterised on demand at the exact pixel size.
+use ab_glyph::{Font, FontArc, PxScale, ScaleFont};
+use std::collections::HashMap;
+
+pub const SIZE: u32 = 2048;
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Glyph {
+    pub uv: [f32; 4],
+    pub w: f32,
+    pub h: f32,
+    pub ox: f32, // offset from pen position (x) and baseline (y) to the bitmap's top-left
+    pub oy: f32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub enum FontW { Medium = 0, Bold = 1, Black = 2 }
+
+pub struct Atlas {
+    pub data: Vec<u8>,
+    pub dirty: bool,
+    x: u32,
+    y: u32,
+    row_h: u32,
+    fonts: [FontArc; 3],
+    glyphs: HashMap<(u8, u16, u32), Glyph>,
+    icons: HashMap<(&'static str, u32), Glyph>,
+}
+
+macro_rules! icon_src {
+    ($($name:literal),*) => {
+        fn icon_svg(name: &str) -> Option<&'static str> {
+            match name { $($name => Some(include_str!(concat!("../assets/icons/", $name, ".svg"))),)* _ => None }
+        }
+    };
+}
+icon_src!("plus", "layout-template", "settings", "book-open", "square-pen", "file-up", "rectangle-vertical", "languages", "info", "star", "chevron-right", "sparkles", "scissors", "film", "mark");
+
+impl Atlas {
+    pub fn new() -> Self {
+        let f = |b: &'static [u8]| FontArc::try_from_slice(b).expect("bundled font");
+        Atlas {
+            data: vec![0; (SIZE * SIZE) as usize],
+            dirty: true,
+            x: 1,
+            y: 1,
+            row_h: 0,
+            fonts: [
+                f(include_bytes!("../assets/fonts/Inter-500.ttf")),
+                f(include_bytes!("../assets/fonts/Inter-700.ttf")),
+                f(include_bytes!("../assets/fonts/Inter-800.ttf")),
+            ],
+            glyphs: HashMap::new(),
+            icons: HashMap::new(),
+        }
+    }
+
+    // Shelf packing; when full, start over (everything is re-rasterised next frame).
+    fn alloc(&mut self, w: u32, h: u32) -> (u32, u32) {
+        if self.x + w + 1 > SIZE { self.x = 1; self.y += self.row_h + 1; self.row_h = 0; }
+        if self.y + h + 1 > SIZE {
+            self.glyphs.clear(); self.icons.clear();
+            self.data.fill(0);
+            self.x = 1; self.y = 1; self.row_h = 0;
+        }
+        let at = (self.x, self.y);
+        self.x += w + 1;
+        self.row_h = self.row_h.max(h);
+        at
+    }
+
+    fn uv(x: u32, y: u32, w: u32, h: u32) -> [f32; 4] {
+        let s = SIZE as f32;
+        [x as f32 / s, y as f32 / s, (x + w) as f32 / s, (y + h) as f32 / s]
+    }
+
+    pub fn ascent(&self, f: FontW, px: f32) -> f32 { self.fonts[f as usize].as_scaled(PxScale::from(px)).ascent() }
+
+    pub fn measure(&self, f: FontW, px: f32, text: &str) -> f32 {
+        let sf = self.fonts[f as usize].as_scaled(PxScale::from(px));
+        let mut w = 0.0;
+        let mut prev = None;
+        for c in text.chars() {
+            let id = sf.glyph_id(c);
+            if let Some(p) = prev { w += sf.kern(p, id); }
+            w += sf.h_advance(id);
+            prev = Some(id);
+        }
+        w
+    }
+
+    /// Glyphs of `text` at pen position (x, baseline) in pixels.
+    pub fn layout(&mut self, f: FontW, px: f32, text: &str, x: f32, base: f32, out: &mut Vec<(f32, f32, Glyph)>) -> f32 {
+        let font = self.fonts[f as usize].clone();
+        let sf = font.as_scaled(PxScale::from(px));
+        let key_px = (px * 4.0).round() as u32;
+        let mut pen = x;
+        let mut prev = None;
+        for c in text.chars() {
+            let id = sf.glyph_id(c);
+            if let Some(p) = prev { pen += sf.kern(p, id); }
+            prev = Some(id);
+            let key = (f as u8, id.0, key_px);
+            let g = match self.glyphs.get(&key) {
+                Some(g) => *g,
+                None => {
+                    let gl = id.with_scale_and_position(PxScale::from(px), ab_glyph::point(0.0, 0.0));
+                    let g = if let Some(o) = font.outline_glyph(gl) {
+                        let b = o.px_bounds();
+                        let (w, h) = (b.width().ceil() as u32 + 1, b.height().ceil() as u32 + 1);
+                        let (ax, ay) = self.alloc(w, h);
+                        o.draw(|gx, gy, cov| {
+                            let i = ((ay + gy) * SIZE + ax + gx) as usize;
+                            if let Some(d) = self.data.get_mut(i) { *d = (cov * 255.0).round() as u8; }
+                        });
+                        self.dirty = true;
+                        Glyph { uv: Self::uv(ax, ay, w, h), w: w as f32, h: h as f32, ox: b.min.x, oy: b.min.y }
+                    } else {
+                        Glyph::default()
+                    };
+                    self.glyphs.insert(key, g);
+                    g
+                }
+            };
+            if g.w > 0.0 { out.push((pen.round(), base.round(), g)); }
+            pen += sf.h_advance(id);
+        }
+        pen - x
+    }
+
+    /// A Lucide icon (or the EditFly mark) rendered as an alpha mask, `px` pixels square.
+    pub fn icon(&mut self, name: &'static str, px: f32) -> Glyph {
+        let size = px.round().max(4.0) as u32;
+        if let Some(g) = self.icons.get(&(name, size)) { return *g; }
+        let Some(svg) = icon_svg(name) else { return Glyph::default() };
+        let opt = resvg::usvg::Options::default();
+        let Ok(tree) = resvg::usvg::Tree::from_str(svg, &opt) else { return Glyph::default() };
+        let Some(mut pix) = resvg::tiny_skia::Pixmap::new(size, size) else { return Glyph::default() };
+        let s = tree.size();
+        let tf = resvg::tiny_skia::Transform::from_scale(size as f32 / s.width(), size as f32 / s.height());
+        resvg::render(&tree, tf, &mut pix.as_mut());
+        let (ax, ay) = self.alloc(size, size);
+        for y in 0..size {
+            for x in 0..size {
+                let a = pix.data()[((y * size + x) * 4 + 3) as usize];
+                self.data[((ay + y) * SIZE + ax + x) as usize] = a;
+            }
+        }
+        self.dirty = true;
+        let g = Glyph { uv: Self::uv(ax, ay, size, size), w: size as f32, h: size as f32, ox: 0.0, oy: 0.0 };
+        self.icons.insert((name, size), g);
+        g
+    }
+}

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Builds app/src/main/assets/i18n/<lang>.js from tools/i18n/<lang>.txt (lines "N|text",
+"""Builds legacy/web/assets/i18n/<lang>.js from tools/i18n/<lang>.txt (lines "N|text",
 N = line number in tools/i18n-keys.txt). Fails on placeholder/markup mismatches."""
 import json, re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 keys = [k for k in (root / 'tools/i18n-keys.txt').read_text(encoding='utf-8').split('\n') if k]
-out_dir = root / 'app/src/main/assets/i18n'
+out_dir = root / 'assets/i18n'
 out_dir.mkdir(exist_ok=True)
 bad = 0
 for f in sorted((root / 'tools/i18n').glob('*.txt')):

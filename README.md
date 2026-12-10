@@ -1,72 +1,67 @@
-# EditFly
+<p align="center">
+  <img src="docs/images/banner.svg" alt="EditFly — open-source video and motion editor for Android" width="100%">
+</p>
 
-Open-source video and motion editor for Android. Free, no premium tier, no watermark.
+<p align="center">
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-C8FF2E?style=flat-square&labelColor=1A1A1F"></a>
+  <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-C8FF2E?style=flat-square&labelColor=1A1A1F">
+  <img alt="Written in Rust" src="https://img.shields.io/badge/Rust-wgpu-C8FF2E?style=flat-square&labelColor=1A1A1F">
+  <img alt="No watermark" src="https://img.shields.io/badge/watermark-none-C8FF2E?style=flat-square&labelColor=1A1A1F">
+</p>
 
-- Multi-track timeline: video, photo, text, shape and audio layers, magnetic main track, trim, split, drag between tracks, pinch to zoom.
-- Keyframes on position, scale, rotation, opacity and blur, with an easing graph editor (cubic-bezier) and presets: Smooth, Snap, Punch, Overshoot.
-- Effects (35+): velocity, squash (normal to flat over a few seconds, ping-pong or springy), shake, swing, bounce, pulse, spin, flicker, motion/zoom/directional blur, glow, gradient overlay, HD sharpen, soft skin, stroke, RGB split, glitch, VHS, grain, light leak, pixelate, mirror, invert, flash, strobe, vignette, shadow, border, beat zoom. Filters and colour adjustments.
-- Your own effects: stack effects, save them as a named effect under **Efek → Efek saya**, share them as `.efek` files and import them in the editor or under **Pengaturan → Impor file .efek**. Ten ready-made combos are included.
-- On-device AI (offline, phone GPU first with CPU fallback): background removal without a green screen, auto reframe that follows the face, face blur or mosaic, auto enhance (light, contrast, colour, white balance), automatic scene split, and one-tap edits: slow squash, zoom to the face, Ken Burns.
-- In/out animation presets: velocity punch, zoom, pop, slide, spin, blur and more.
-- Speed: constant 0.1x–10x and speed curves (Montage, Hero, Bullet, Jump Cut, Flash In/Out, Velocity). Audio follows the speed.
-- Transitions between clips: fade, slide, push, zoom, spin, blur, flash, glitch, wipe, circle.
-- Masks: linear, mirror, circle, rectangle, with feather, rotation and invert.
-- Clip tools: freeze frame, reverse, crop with ratio presets, flip and 90° rotation, green screen / chroma key (green/blue or eyedropper, edge softness, spill removal), blurred canvas background, copy and paste style.
-- Audio: fade in/out, extract audio from a video to its own track, voiceover recording.
-- Stickers (emoji) and one-tap text styles: outline, box, highlight, shadow, neon, pop.
-- Beat detection on music: beat markers, snapping to beats, and one-tap beat sync of the main track.
-- Templates: photos fill the slots of a template and keep all keyframes and effects.
-- `.preset` files: save any project as a `.preset`, share it, and import it under **Pengaturan → Impor .preset**. Imported presets appear in the **Template** tab.
-- Export MP4 (H.264) at 480p up to 4K, 24 to 60 fps. Video clips are decoded frame by frame with the phone's hardware decoder (WebCodecs), so every frame is exact and none repeat; a slow phone only takes longer.
-- The frame follows the first photo or video: 9:16, 16:9, 1:1, 4:5, 3:4, 4:3, 3:2, 2:3, 21:9, or its exact shape. Clips of another shape are shown whole instead of cropped.
-- Export a **Live Photo** (Google Motion Photo: one `.jpg` with the video inside, any length, pick the cover frame) or a still JPG frame. Both go to `Pictures/EditFly`.
-- Liquid Glass interface: refracting glass panels, a draggable tab bar with spring motion that shrinks on scroll, sheets that grow out of the button that opened them, and settings for glass strength, reduced transparency and reduced motion.
-- 16 languages, following the phone language by default: Bahasa Indonesia, English, Español, Português, Français, Deutsch, Русский, Türkçe, Tiếng Việt, ไทย, हिन्दी, Bahasa Melayu, Filipino, 日本語, 한국어, 简体中文.
+**EditFly** is a free, open-source video and motion editor for Android, written in Rust. It covers what people use CapCut and Alight Motion for (keyframes, effects, velocity edits, templates, AI tools) without a premium tier, ads or a forced watermark.
+
+The interface is drawn natively on the GPU with [wgpu](https://wgpu.rs): no WebView, no Java. It uses Liquid Glass in the iOS 27 style: frosted glass that bends what is behind it at its edges, with a rim light and a darker inner edge so it never turns see-through. The app redraws only while something moves, so it stays light on RAM and battery.
+
+<p align="center"><img src="docs/images/hero.jpg" alt="EditFly home, template and settings screens with the Liquid Glass tab bar" width="100%"></p>
+
+## Status
+
+Version **1.0.0**. The native Rust app is the new base of EditFly.
+
+- **In the Rust app now:**
+  - GPU renderer with real Liquid Glass: backdrop blur, edge refraction, chromatic rim, rim light.
+  - Draggable glass tab bar with spring physics that shrinks while you scroll.
+  - Momentum scrolling with rubber-band edges.
+  - Home, Template and Settings screens.
+  - English or Indonesian, following the phone language.
+- **Being ported to Rust:** the editor itself. It already works as a prototype in [`legacy/web`](legacy/web) and moves over piece by piece. See the [roadmap](docs/roadmap.md).
+
+## Editor features
+
+All of these work in the prototype today. Each one is being rebuilt in Rust.
+
+- **Timeline:** video, photo, text, shape and audio layers, magnetic main track, trim, split, drag between tracks.
+- **Keyframes:** position, scale, rotation, opacity and blur, with a bezier easing editor and presets.
+- **35+ effects:** velocity, squash, shake, swing, motion and zoom blur, glow, gradient, HD sharpen, soft skin, RGB split, glitch, VHS, grain, light leak, mirror and more.
+- **Your own effects:** stack effects, save them as a `.efek` file, share it, import it, reuse it on any clip.
+- **On-device AI:** offline, phone GPU first with a CPU fallback.
+  - Background removal without a green screen
+  - Face blur or pixelate
+  - Auto reframe that follows the face, and zoom to face
+  - Auto enhance and automatic scene split
+- **Speed:** 0.1x to 10x, and speed curves such as Montage, Hero, Bullet, Flash In/Out and Velocity.
+- **More tools:** transitions, masks, chroma key, freeze frame, reverse, crop, blurred canvas, beat sync, voiceover.
+- **Templates:** `.preset` files whose photo slots you fill with your own pictures.
+- **Export:** MP4 from 480p to 4K at up to 60 fps, Live Photo (Motion Photo) or a still JPG. Rendering goes frame by frame, so no frame is dropped. No watermark unless you switch on the optional EditFly mark.
+
+<p align="center"><img src="docs/images/ai-tools.jpg" alt="On-device AI tools: face censor and automatic background removal on a portrait" width="100%"></p>
+<p align="center"><img src="docs/images/editor-effects-export.jpg" alt="Editor timeline, effects library, custom effects and export settings" width="100%"></p>
+
+<sub>The AI screenshots use the public-domain NASA portrait of astronaut Eileen Collins.</sub>
 
 ## Download
 
-Each push builds the APK on GitHub Actions. Open the **Actions** tab, pick the latest **Build APK** run and download the `EditFly-apk` artifact. Pushing a tag such as `v1.0.0` also attaches the APK to a GitHub Release.
+Every push builds the APK on GitHub Actions. Open **Actions → Build APK**, pick the latest run, and download the `EditFly-apk` artifact. It needs Android 8.0 or newer with Vulkan or OpenGL ES 3.0.
 
-Requires Android 8.0 (API 26) or newer with an up-to-date Android System WebView. 4K export needs a phone whose hardware encoder supports 4K; unsupported resolutions are greyed out in the export sheet.
+## Documentation
 
-## How it is built
-
-The editor is a web app in `app/src/main/assets` (HTML, CSS, plain JavaScript, no build step) running in an Android `WebView`. `MainActivity.java` adds a small bridge to save exports to the gallery (`Movies/EditFly`), save `.preset` files (`Download/EditFly`) and open the share sheet.
-
-| File | Role |
-| --- | --- |
-| `js/core.js` | Data model, easing, keyframes, effects, the frame renderer |
-| `js/editor.js` | Editor screen: preview gestures, timeline, tool panels |
-| `js/export.js` | Offline render, WebCodecs H.264/AAC encode, MP4 mux |
-| `js/templates.js` | `.preset` format and built-in templates |
-| `js/app.js` | Home, templates, settings, tutorial |
-| `js/glass.js` | Liquid Glass lens filter, springs, press feedback, system-bar insets |
-| `js/i18n.js` | Language detection and in-place UI translation |
-
-## Translations
-
-UI strings are written in Indonesian in the code; `tools/i18n-keys.txt` lists them. Each language is `tools/i18n/<lang>.txt` with lines `N|translation`, where `N` is the line number of the key. After editing, run `python3 tools/build-i18n.py`; it writes `app/src/main/assets/i18n/<lang>.js` and fails if a placeholder such as `{n}` or a `<kbd>` tag is missing. To add a language, add its file and its name to `EF.LANGS` in `js/i18n.js`.
-
-Run it in a desktop browser for development:
-
-```sh
-cd app/src/main/assets && python3 -m http.server 8000
-# open http://localhost:8000
-```
-
-Build the APK locally with Android SDK installed:
-
-```sh
-./gradlew assembleDebug
-```
-
-## `.preset` format
-
-JSON with `"format": "editfly.preset"`, `"version": 1`, a `project` (layers, keyframes, effects) and optional embedded `media` (base64). Image or video layers with `"slot": true` are replaced by the user's photos. Imported files are validated and every field is clamped before use.
-
-## `.efek` format
-
-JSON with `"kind": "editfly-effect"`, `"v": 1`, a `name`, an `effects` list (`{ "type": "glow", ...params }`) and optional `filter` and `adjust`. Imported files are capped at 256 KB and 24 effects; unknown effects are dropped and every number is clamped.
+- [Getting started](docs/getting-started.md)
+- [Features](docs/features.md)
+- [File formats](docs/file-formats.md): `.preset` and `.efek`
+- [Building from source](docs/building.md)
+- [Roadmap](docs/roadmap.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## Credits
 
@@ -75,23 +70,28 @@ JSON with `"kind": "editfly-effect"`, `"v": 1`, a `name`, an `effects` list (`{ 
 - [RanPray](https://github.com/RanPray): creator and maintainer
 - Claude (Anthropic): code, design and translations, through Claude Code
 
-**Open-source components**
+**Rust app**
 
-| Component | Author | License | Used for |
-|---|---|---|---|
-| [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) | Kyant | Apache-2.0 | Liquid Glass lens shape and optics |
-| [liquidglass](https://github.com/shayann07/liquidglass) | shayann07 | Apache-2.0 | `<liquid-glass>` element on buttons and bars |
-| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Google | Apache-2.0 | On-device AI runtime |
-| Selfie Segmenter model | Google | Apache-2.0 | Background removal |
-| BlazeFace short-range model | Google | Apache-2.0 | Face reframe, face blur, zoom to face |
-| [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | Vanilagy | MIT | Writing MP4 files |
-| [mp4box.js](https://github.com/gpac/mp4box.js) | GPAC | BSD-3-Clause | Reading MP4 files for frame-exact export |
-| [Lucide](https://lucide.dev) | Lucide contributors | ISC | Icons |
-| Inter, Montserrat, Bebas Neue, Anton, Pacifico, Playfair Display, Permanent Marker, Space Grotesk (via [Fontsource](https://fontsource.org)) | their designers | SIL OFL 1.1 | Text fonts |
-| [LibreCuts](https://github.com/tharunbirla/LibreCuts) | tharunbirla | MIT | Feature ideas (no code copied) |
+| Component | License | Used for |
+|---|---|---|
+| [wgpu](https://github.com/gfx-rs/wgpu) | MIT / Apache-2.0 | GPU rendering (Vulkan, OpenGL ES) |
+| [winit](https://github.com/rust-windowing/winit) and [android-activity](https://github.com/rust-mobile/android-activity) | Apache-2.0 / MIT | Window, touch and Android lifecycle |
+| [ab_glyph](https://github.com/alexheretic/ab-glyph) | Apache-2.0 | Text rendering |
+| [resvg](https://github.com/linebender/resvg) | Apache-2.0 / MIT | Icon rendering |
+| [Inter](https://rsms.me/inter/) | SIL OFL 1.1 | UI font |
+| [Lucide](https://lucide.dev) | ISC | Icons |
+| [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass), [liquidglass](https://github.com/shayann07/liquidglass) | Apache-2.0 | Reference for the glass optics |
 
-Each component's license text ships next to it in `app/src/main/assets/js/vendor/` or `app/src/main/assets/fonts/`.
+**Editor prototype (`legacy/web`)**
+
+| Component | License | Used for |
+|---|---|---|
+| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe), Selfie Segmenter and BlazeFace models | Apache-2.0 | On-device AI |
+| [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | MIT | Writing MP4 |
+| [mp4box.js](https://github.com/gpac/mp4box.js) | BSD-3-Clause | Reading MP4 for frame-exact export |
+| Inter, Montserrat, Bebas Neue, Anton, Pacifico, Playfair Display, Permanent Marker, Space Grotesk ([Fontsource](https://fontsource.org)) | SIL OFL 1.1 | Text fonts |
+| [LibreCuts](https://github.com/tharunbirla/LibreCuts) | MIT | Feature ideas (no code copied) |
 
 ## License
 
-EditFly is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation. See [LICENSE](LICENSE).
+EditFly is free software under the GNU General Public License version 3. See [LICENSE](LICENSE).
