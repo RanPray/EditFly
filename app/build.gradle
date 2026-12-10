@@ -26,7 +26,8 @@ android {
         }
     }
 
-    packaging { jniLibs { useLegacyPackaging false } }
+    // Compressed native libs: about half the download size; Android unpacks them once at install.
+    packaging { jniLibs { useLegacyPackaging true } }
 
     lint {
         checkReleaseBuilds false
