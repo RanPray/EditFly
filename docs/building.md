@@ -1,6 +1,6 @@
 # Building from source
 
-EditFly is a Rust library (`rust/`) loaded by Android's `NativeActivity`. Gradle only packages it into an APK; there is no Java or Kotlin code.
+EditFly is a Rust library (`rust/`) loaded by Android's `NativeActivity`. Gradle packages it into an APK. The only Java is `MainActivity.java` (about 30 lines): it hands files picked with Import, or opened with EditFly, to Rust.
 
 ## Requirements
 

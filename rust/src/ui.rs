@@ -174,7 +174,7 @@ impl Scroll {
 // ---------- App state ----------
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Action { Tab(usize), NewProject, Soon, Open(usize), Delete(usize), Template(usize), Import, Lang, SetLang(usize), Update }
+pub enum Action { Tab(usize), NewProject, Soon, Open(usize), Delete(usize), Template(usize), Import, SetLang(usize), Update, Sheet(u8), CloseSheet, Link(u8) }
 
 struct Hit { x: f32, y: f32, w: f32, h: f32, a: Action }
 
@@ -190,6 +190,11 @@ pub struct Ui {
     press: Spring,
     compact: Spring,
     fade: Spring,
+    /// Screen push/pop: 0 just switched, 1 settled; `trans_dir` +1 deeper (zoom in), -1 back.
+    trans: Spring,
+    trans_dir: f32,
+    /// Tab switch direction for the horizontal slide (+1 to the right).
+    tab_dir: f32,
     pub scroll: [Scroll; 3],
     drag: Drag,
     down: Option<(f32, f32, f64)>,
@@ -216,7 +221,9 @@ pub struct Ui {
     /// Templates: built in, then imported `.preset` files (name, subtitle, project).
     pub tpls: Vec<(String, String, Project)>,
     pending_tpl: Option<Project>,
-    lang_open: bool,
+    /// Bottom sheet over Home: 0 none, then SHEET_LANG, SHEET_ABOUT, SHEET_PEOPLE, SHEET_CREDITS.
+    sheet: u8,
+    sheet_k: Spring,
     /// Messages from background jobs (saving presets), shown as toasts.
     bg: (Sender<String>, Receiver<String>),
     /// Update check results: (asked by the user, outcome).
@@ -243,12 +250,15 @@ impl Ui {
             press: Spring::new(0.0, 500.0, 34.0),
             compact: Spring::new(0.0, 260.0, 28.0),
             fade: Spring::new(1.0, 200.0, 26.0),
+            trans: Spring::new(1.0, 230.0, 27.0),
+            trans_dir: 1.0,
+            tab_dir: 0.0,
             scroll: [Scroll::default(); 3],
             drag: Drag::None, down: None, last_move: (0.0, 0.0), pressed: None,
             hits: Vec::new(), toast: None, time: 0.0,
             screen: Screen::Home, splash: 0.0, gallery: None, editor: None, thumbs: Thumbs::new(), uploads: Vec::new(), gpu: None,
             media: None, wake: None, exporting: None, projects: crate::project::load_all(), armed: None, ox: 0.0, primary: None,
-            tpls: all_templates(), pending_tpl: None, lang_open: false, bg: std::sync::mpsc::channel(), upd: std::sync::mpsc::channel(), update: None, update_told: false, checking: false,
+            tpls: all_templates(), pending_tpl: None, sheet: 0, sheet_k: Spring::new(0.0, 300.0, 27.0), bg: std::sync::mpsc::channel(), upd: std::sync::mpsc::channel(), update: None, update_told: false, checking: false,
         }
     }
 
@@ -361,16 +371,23 @@ impl Ui {
     /// Android back: closes the top screen; false when there is nothing to close.
     pub fn back(&mut self) -> bool {
         match self.screen {
-            Screen::Home => if self.tab != 0 { self.set_tab(0); true } else { false },
+            Screen::Home => if self.sheet != 0 && self.sheet_k.target > 0.0 { self.sheet_k.target = 0.0; true } else if self.tab != 0 { self.set_tab(0); true } else { false },
             Screen::Gallery => { self.close_gallery(); true }
-            Screen::Editor => { if !self.editor.as_ref().is_some_and(|e| e.export.running) { self.close_editor(); } true }
+            Screen::Editor => { if !self.editor.as_mut().is_some_and(|e| e.back()) { self.close_editor(); } true }
         }
     }
 
     /// Saves the open project (called when leaving the editor and when the app goes to the background).
     pub fn save(&mut self) {
+        // Remember the open project so a restart (Android may kill the app in the background) returns to it.
+        let session = crate::data_dir().join("session");
+        match &self.editor {
+            Some(e) if !e.p.clips.is_empty() => { let _ = std::fs::write(&session, e.p.id.to_string()); }
+            _ => { let _ = std::fs::remove_file(&session); }
+        }
+        let known: Vec<u64> = self.projects.iter().map(|q| q.id).collect();
         if let Some(e) = &mut self.editor {
-            if e.dirty && !e.p.clips.is_empty() {
+            if (e.dirty || !known.contains(&e.p.id)) && !e.p.clips.is_empty() {
                 crate::project::save(&e.p);
                 e.dirty = false;
                 let p = e.p.clone();
@@ -381,6 +398,11 @@ impl Ui {
     }
 
     fn go(&mut self, s: Screen) {
+        let depth = |s: &Screen| match s { Screen::Home => 0, Screen::Gallery => 1, Screen::Editor => 2 };
+        self.trans_dir = if depth(&s) >= depth(&self.screen) { 1.0 } else { -1.0 };
+        self.trans.x = 0.0;
+        self.trans.v = 0.0;
+        self.trans.target = 1.0;
         self.screen = s;
         self.fade.x = 0.0;
         self.fade.v = 0.0;
@@ -405,7 +427,17 @@ impl Ui {
     fn close_editor(&mut self) {
         self.save();
         self.editor = None;
+        let _ = std::fs::remove_file(crate::data_dir().join("session"));
         self.go(Screen::Home);
+    }
+
+    /// Reopens the project that was in the editor when the app was last closed by the system.
+    pub fn restore_session(&mut self) {
+        let Ok(id) = std::fs::read_to_string(crate::data_dir().join("session")) else { return };
+        if let Some(p) = id.trim().parse::<u64>().ok().and_then(|id| self.projects.iter().find(|p| p.id == id).cloned()) {
+            self.skip_splash();
+            self.open_editor(p);
+        }
     }
 
     fn open_editor(&mut self, p: Project) {
@@ -543,7 +575,8 @@ impl Ui {
         if self.splash < SPLASH { self.splash += dt; m = true; }
         if let Some(g) = &mut self.gallery { m |= g.update(dt); }
         if let Some(e) = &mut self.editor { m |= e.update(dt); }
-        m |= self.lens.step(dt) | self.press.step(dt) | self.compact.step(dt) | self.fade.step(dt);
+        m |= self.lens.step(dt) | self.press.step(dt) | self.compact.step(dt) | self.fade.step(dt) | self.sheet_k.step(dt) | self.trans.step(dt);
+        if self.sheet_k.target == 0.0 && self.sheet_k.x < 0.01 { self.sheet = 0; }
         for s in &mut self.scroll { m |= s.step(dt); }
         if let Some((_, t)) = &mut self.toast { *t -= dt; m = true; if *t <= 0.0 { self.toast = None; } }
         m
@@ -559,7 +592,7 @@ impl Ui {
     }
 
     pub fn set_tab(&mut self, i: usize) {
-        if i != self.tab { self.fade.x = 0.0; self.fade.v = 0.0; self.fade.target = 1.0; }
+        if i != self.tab { self.fade.x = 0.0; self.fade.v = 0.0; self.fade.target = 1.0; self.tab_dir = if i > self.tab { 1.0 } else { -1.0 }; }
         self.tab = i;
         self.lens.target = i as f32;
         self.compact.target = 0.0;
@@ -572,6 +605,7 @@ impl Ui {
     pub fn pointer_down(&mut self, x: f32, y: f32) {
         self.down = Some((x, y, self.time));
         self.last_move = (y, self.time);
+        if self.sheet != 0 { self.drag = Drag::None; self.pressed = self.hit(x, y); return; }
         let (bx, by, bw, bh) = self.bar_rect();
         if x >= bx && x <= bx + bw && y >= by - 6.0 && y <= by + bh + 6.0 {
             let slot = bw / 3.0;
@@ -638,7 +672,7 @@ impl Ui {
                     if let Some(a) = self.hit(x, y) { self.act(a); }
                 }
             }
-            Drag::None => {}
+            Drag::None => if tap { if let Some(a) = self.hit(x, y) { self.act(a); } },
         }
         self.pressed = None;
     }
@@ -654,13 +688,25 @@ impl Ui {
             Action::Tab(i) => self.set_tab(i),
             Action::NewProject => self.open_gallery(false),
             Action::Soon => self.toast("Segera hadir"),
-            Action::Import => self.toast("Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka)."),
-            Action::Lang => self.lang_open = !self.lang_open,
+            Action::Import => {
+                #[cfg(target_os = "android")]
+                if crate::android::pick_file() { return; }
+                self.toast("Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.");
+            }
+            Action::Sheet(k) => { self.sheet = k; self.sheet_k.target = 1.0; }
+            Action::CloseSheet => self.sheet_k.target = 0.0,
+            Action::Link(i) => {
+                let url = LINKS[i as usize % LINKS.len()];
+                #[cfg(target_os = "android")]
+                crate::android::open_url(url);
+                #[cfg(not(target_os = "android"))]
+                log::info!("open {url}");
+            }
             Action::Update => match &self.update {
                 Some((_, url)) => { #[cfg(target_os = "android")] crate::android::open_url(url); #[cfg(not(target_os = "android"))] log::info!("open {url}"); }
                 None => self.check_update(true),
             },
-            Action::SetLang(i) => { crate::i18n::set(i); crate::i18n::save(); self.lang_open = false; }
+            Action::SetLang(i) => { crate::i18n::set(i); crate::i18n::save(); self.sheet_k.target = 0.0; }
             Action::Template(i) => if let Some((_, _, t)) = self.tpls.get(i).cloned() {
                 let slots = t.clips.iter().filter(|c| c.slot).count();
                 if slots == 0 { self.open_editor(crate::preset::instantiate(&t, now_id())); if let Some(e) = &mut self.editor { e.dirty = true; } }
@@ -696,10 +742,26 @@ impl Ui {
                 e.build(d, &mut self.thumbs, &tx, self.w, self.h, self.top, self.bottom);
             },
         }
+        self.screen_transition(d);
         self.draw_toast(d);
         if self.splash < SPLASH { self.draw_splash(d); }
         d.f.uploads.append(&mut self.thumbs.uploads);
         d.f.uploads.append(&mut self.uploads);
+    }
+
+    /// Push/pop between Home, gallery and editor: the new screen zooms from 92% (deeper) or 106% (back)
+    /// and rises out of the background colour, so screens never swap in one hard frame.
+    fn screen_transition(&mut self, d: &mut Draw) {
+        let t = self.trans.x;
+        if (t - 1.0).abs() < 0.002 && self.trans.v.abs() < 0.01 { return; }
+        let z = if self.trans_dir > 0.0 { 0.92 + 0.08 * t } else { 1.06 - 0.06 * t };
+        let dy = (1.0 - t) * 28.0 * self.trans_dir * d.s;
+        let (cx, cy) = (self.w * d.s / 2.0, self.h * d.s / 2.0);
+        let tf = |r: &mut [f32; 4]| { r[0] = cx + (r[0] - cx) * z; r[1] = cy + (r[1] - cy) * z + dy; r[2] *= z; r[3] *= z; };
+        for q in d.f.scene.iter_mut().chain(d.f.under.iter_mut()).chain(d.f.over.iter_mut()) { tf(&mut q.rect); q.params[0] *= z; }
+        for g in d.f.glass.iter_mut() { tf(&mut g.rect); g.params[0] *= z; }
+        let a = (1.0 - t.clamp(0.0, 1.0)).powf(1.6);
+        d.rect(Layer::Over, -d.ox, 0.0, self.w, self.h, 0.0, rgba(BG, a));
     }
 
     fn draw_toast(&mut self, d: &mut Draw) {
@@ -755,7 +817,10 @@ impl Ui {
         d.ox = self.ox;
         self.w = col;
         let fade = self.fade.x.clamp(0.0, 1.0);
-        let slide = (1.0 - fade) * 18.0;
+        // New tab slides in from the side it was picked on, with a little rise.
+        let slide = (1.0 - fade) * 10.0;
+        self.ox += (1.0 - self.fade.x) * 44.0 * self.tab_dir;
+        d.ox = self.ox;
         let sy = self.scroll[self.tab].y;
         let content_h = match self.tab {
             0 => self.home(d, self.top - sy + slide, fade),
@@ -770,7 +835,7 @@ impl Ui {
         self.ox = 0.0;
         // Status bar area: content fades out under it instead of colliding with the clock and battery.
         d.grad(Layer::Over, 0.0, 0.0, self.w, self.top + 18.0, 0.0, rgba(BG, 1.0), rgba(BG, 0.0));
-        self.tab_bar(d);
+        if self.sheet == 0 { self.tab_bar(d); } else { self.draw_sheet(d); }
     }
 
     fn push_hit(&mut self, x: f32, y: f32, w: f32, h: f32, a: Action) { self.hits.push(Hit { x: x + self.ox, y, w, h, a }); }
@@ -945,9 +1010,9 @@ impl Ui {
         d.text(Layer::Scene, p, y0 + 18.0, 34.0, FontW::Black, white, "Pengaturan");
         let lang = crate::i18n::name().to_string();
         let groups: [(&str, Vec<(&'static str, &str, String, Action)>); 3] = [
-            ("Tampilan", vec![("languages", "Bahasa", lang, Action::Lang)]),
+            ("Tampilan", vec![("languages", "Bahasa", lang, Action::Sheet(SHEET_LANG))]),
             ("File", vec![("file-up", "Impor .preset / .efek / lagu", String::new(), Action::Import), ("layout-template", "Template tersimpan", format!("{}", self.tpls.len()), Action::Tab(1))]),
-            ("Tentang", vec![("info", "EditFly", format!("{} · GPL-3.0", crate::update::VERSION), Action::Soon), ("star", "Kontributor", "RanPray · Claude".into(), Action::Soon), ("sparkles", "Dibuat dengan", "Rust + wgpu".into(), Action::Soon),
+            ("Tentang", vec![("info", "EditFly", format!("{} · GPL-3.0", crate::update::VERSION), Action::Sheet(SHEET_ABOUT)), ("star", "Kontributor", "RanPray · Claude".into(), Action::Sheet(SHEET_PEOPLE)), ("sparkles", "Dibuat dengan", "Rust + wgpu".into(), Action::Sheet(SHEET_CREDITS)),
                 ("rotate-cw", if self.update.is_some() { "Unduh update" } else { "Periksa update" }, match &self.update { Some((v, _)) => format!("{v} {}", crate::i18n::tr("tersedia")), None if self.checking => crate::i18n::tr("Memeriksa…").to_string(), None => crate::update::VERSION.to_string() }, Action::Update)]),
         ];
         let mut y = y0 + 76.0;
@@ -958,6 +1023,10 @@ impl Ui {
             d.rect(Layer::Scene, p, y, w - 2.0 * p, gh, 20.0, rgba(CARD, a));
             for (i, (ic, label, value, act)) in rows.iter().enumerate() {
                 let ry = y + i as f32 * 56.0;
+                if self.pressed == Some(*act) {
+                    let r = if rows.len() == 1 { 20.0 } else { 0.0 };
+                    d.rect(Layer::Scene, p, ry, w - 2.0 * p, 56.0, r, rgba(0xFFFFFF, 0.06 * a));
+                }
                 if i > 0 { d.rect(Layer::Scene, p + 52.0, ry, w - 2.0 * p - 52.0, 1.0, 0.0, rgba(0xFFFFFF, 0.06 * a)); }
                 d.icon(Layer::Scene, ic, p + 16.0, ry + 17.0, 22.0, rgba(LIME, a));
                 d.text(Layer::Scene, p + 52.0, ry + 18.0, 15.0, FontW::Bold, white, label);
@@ -967,20 +1036,119 @@ impl Ui {
                 self.push_hit(p, ry, w - 2.0 * p, 56.0, *act);
             }
             y += gh + 26.0;
-            if rows.iter().any(|r| r.3 == Action::Lang) && self.lang_open {
-                let lh = crate::i18n::LANGS.len() as f32 * 48.0;
-                d.rect(Layer::Scene, p, y - 16.0, w - 2.0 * p, lh, 20.0, rgba(CARD, a));
-                for (k, (_, nm)) in crate::i18n::LANGS.iter().enumerate() {
-                    let ry = y - 16.0 + k as f32 * 48.0;
-                    let on = crate::i18n::current() == k;
-                    d.text(Layer::Scene, p + 20.0, ry + 15.0, 15.0, FontW::Bold, if on { rgba(LIME, a) } else { white }, nm);
-                    if on { d.icon(Layer::Scene, "check", w - p - 36.0, ry + 14.0, 20.0, rgba(LIME, a)); }
-                    self.push_hit(p, ry, w - 2.0 * p, 48.0, Action::SetLang(k));
-                }
-                y += lh + 10.0;
-            }
         }
         y - y0 + self.top
+    }
+}
+
+const SHEET_LANG: u8 = 1;
+const SHEET_ABOUT: u8 = 2;
+const SHEET_PEOPLE: u8 = 3;
+const SHEET_CREDITS: u8 = 4;
+const LINKS: [&str; 4] = ["https://github.com/RanPray/EditFly", "https://github.com/RanPray", "https://claude.ai", "https://github.com/RanPray/EditFly/graphs/contributors"];
+/// "Made with": name and what it does in EditFly.
+const CREDITS: [(&str, &str); 9] = [
+    ("Rust", "Seluruh aplikasi"), ("wgpu", "Grafis GPU"), ("winit", "Layar & sentuhan"), ("ab_glyph · Inter", "Teks"),
+    ("resvg · Lucide", "Ikon"), ("tract", "AI di HP"), ("YuNet", "Deteksi wajah"), ("PP-HumanSeg", "Hapus latar"), ("MediaCodec", "Video & ekspor"),
+];
+
+impl Ui {
+    /// Liquid Glass bottom sheet over Home: language picker, About, contributors and credits.
+    fn draw_sheet(&mut self, d: &mut Draw) {
+        let k = self.sheet_k.x.max(0.0);
+        let a = k.min(1.0);
+        let (w, h) = (self.w, self.h);
+        d.ox = 0.0;
+        d.rect(Layer::Under, 0.0, 0.0, w, h, 0.0, rgba(0x000000, 0.5 * a));
+        self.push_hit(0.0, 0.0, w, h, Action::CloseSheet);
+        let sw = (w - 16.0).min(560.0);
+        let sx = (w - sw) / 2.0;
+        let p = 20.0;
+        let iw = sw - 2.0 * p;
+        let body = match self.sheet {
+            SHEET_LANG => crate::i18n::LANGS.len().div_ceil(2) as f32 * 56.0,
+            SHEET_ABOUT => 230.0,
+            SHEET_PEOPLE => 3.0 * 78.0,
+            _ => CREDITS.len() as f32 * 44.0,
+        };
+        let sh = 74.0 + body + 16.0;
+        let y = h - (sh + self.bottom + 8.0) * k;
+        // Extra height below the screen so the spring overshoot never shows a gap.
+        d.glass(sx, y, sw, sh + self.bottom + 60.0, 30.0, GlassStyle { tint: rgba(0x141418, 0.84), ..GlassStyle::bar() });
+        self.push_hit(sx, y, sw, h - y, Action::Sheet(self.sheet));
+        let white = rgba(0xFFFFFF, a);
+        d.rect(Layer::Over, w / 2.0 - 18.0, y + 8.0, 36.0, 5.0, 2.5, rgba(0xFFFFFF, 0.28 * a));
+        let title = match self.sheet { SHEET_LANG => "Bahasa", SHEET_ABOUT => "Tentang", SHEET_PEOPLE => "Kontributor", _ => "Dibuat dengan" };
+        d.text(Layer::Over, sx + p, y + 28.0, 22.0, FontW::Black, white, title);
+        let x0 = sx + p;
+        let y0 = y + 74.0;
+        match self.sheet {
+            SHEET_LANG => {
+                let cw = (iw - 10.0) / 2.0;
+                for (i, (_, nm)) in crate::i18n::LANGS.iter().enumerate() {
+                    let (cx, cy) = (x0 + (i % 2) as f32 * (cw + 10.0), y0 + (i / 2) as f32 * 56.0);
+                    let on = crate::i18n::current() == i;
+                    let sc = self.press_scale(Action::SetLang(i));
+                    let (bw, bh) = (cw * sc, 46.0 * sc);
+                    let (bx, by) = (cx + (cw - bw) / 2.0, cy + (46.0 - bh) / 2.0);
+                    d.rect(Layer::Over, bx, by, bw, bh, 16.0, if on { rgba(LIME, 0.16 * a) } else { rgba(0xFFFFFF, 0.07 * a) });
+                    if on { d.ring(Layer::Over, bx, by, bw, bh, 16.0, 1.5, rgba(LIME, 0.9 * a)); }
+                    d.text(Layer::Over, bx + 14.0, by + 14.0, 14.5, FontW::Bold, if on { rgba(LIME, a) } else { white }, nm);
+                    if on { d.icon(Layer::Over, "check", bx + bw - 32.0, by + 13.0, 20.0, rgba(LIME, a)); }
+                    self.push_hit(cx, cy, cw, 46.0, Action::SetLang(i));
+                }
+            }
+            SHEET_ABOUT => {
+                let cx = sx + sw / 2.0;
+                d.shadow(Layer::Over, cx - 36.0, y0 + 6.0, 72.0, 72.0, 20.0, 18.0, rgba(LIME, 0.25 * a));
+                d.grad(Layer::Over, cx - 36.0, y0, 72.0, 72.0, 20.0, rgba(0xD8FF5C, a), rgba(0xB4EE10, a));
+                d.icon(Layer::Over, "mark", cx - 24.0, y0 + 12.0, 48.0, rgba(INK, a));
+                d.text_center(Layer::Over, cx, y0 + 86.0, 24.0, FontW::Black, white, "EditFly");
+                let v = format!("{} {} · GPL-3.0", crate::i18n::tr("Versi"), crate::update::VERSION);
+                d.text_center(Layer::Over, cx, y0 + 118.0, 13.5, FontW::Medium, rgba(MUTED, a), &v);
+                d.text_center(Layer::Over, cx, y0 + 138.0, 13.5, FontW::Medium, rgba(MUTED, a), "Editor video & motion open-source");
+                let bw = (iw - 10.0) / 2.0;
+                for (j, (ic, label, act)) in [("github", "GitHub", Action::Link(0)), ("rotate-cw", "Periksa update", Action::Update)].into_iter().enumerate() {
+                    let bx = x0 + j as f32 * (bw + 10.0);
+                    let by = y0 + 174.0;
+                    let sc = self.press_scale(act);
+                    d.rect(Layer::Over, bx + bw * (1.0 - sc) / 2.0, by, bw * sc, 48.0, 24.0, if j == 0 { rgba(LIME, a) } else { rgba(0xFFFFFF, 0.1 * a) });
+                    let col = if j == 0 { rgba(INK, a) } else { white };
+                    let tw = d.measure(14.5, FontW::Bold, label) + 28.0;
+                    let lx = bx + (bw - tw) / 2.0;
+                    d.icon(Layer::Over, ic, lx, by + 14.0, 20.0, col);
+                    d.text(Layer::Over, lx + 28.0, by + 15.0, 14.5, FontW::Bold, col, label);
+                    self.push_hit(bx, by, bw, 48.0, act);
+                }
+            }
+            SHEET_PEOPLE => {
+                let rows = [("RanPray", "Pembuat & pemilik proyek", "R", Action::Link(1)), ("Claude", "Asisten AI dari Anthropic: kode, desain, terjemahan", "C", Action::Link(2)), ("GitHub", "Semua kontributor", "+", Action::Link(3))];
+                for (i, (name, role, init, act)) in rows.into_iter().enumerate() {
+                    let ry = y0 + i as f32 * 78.0;
+                    d.rect(Layer::Over, x0, ry, iw, 68.0, 18.0, rgba(0xFFFFFF, if self.pressed == Some(act) { 0.12 } else { 0.07 } * a));
+                    let ac = [LIME, 0xD97757, 0x8E8E99][i];
+                    d.rect(Layer::Over, x0 + 12.0, ry + 16.0, 36.0, 36.0, 18.0, rgba(ac, a));
+                    d.text_center(Layer::Over, x0 + 30.0, ry + 25.0, 15.0, FontW::Black, rgba(INK, a), init);
+                    d.text(Layer::Over, x0 + 60.0, ry + 11.0, 15.0, FontW::Bold, white, name);
+                    let role = crate::i18n::tr(role).to_string();
+                    for (j, l) in d.wrap(12.5, FontW::Medium, &role, iw - 100.0).iter().take(2).enumerate() {
+                        d.text(Layer::Over, x0 + 60.0, ry + 31.0 + 16.0 * j as f32, 12.5, FontW::Medium, rgba(MUTED, a), l);
+                    }
+                    d.icon(Layer::Over, "external-link", x0 + iw - 32.0, ry + 25.0, 18.0, rgba(MUTED, a));
+                    self.push_hit(x0, ry, iw, 68.0, act);
+                }
+            }
+            _ => {
+                for (i, (name, what)) in CREDITS.iter().enumerate() {
+                    let ry = y0 + i as f32 * 44.0;
+                    if i > 0 { d.rect(Layer::Over, x0, ry, iw, 1.0, 0.0, rgba(0xFFFFFF, 0.07 * a)); }
+                    d.text(Layer::Over, x0, ry + 13.0, 15.0, FontW::Bold, white, name);
+                    let t = crate::i18n::tr(what).to_string();
+                    let tw = d.measure(13.5, FontW::Medium, &t);
+                    d.text(Layer::Over, x0 + iw - tw, ry + 14.0, 13.5, FontW::Medium, rgba(MUTED, a), &t);
+                }
+            }
+        }
     }
 }
 

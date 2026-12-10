@@ -1060,6 +1060,15 @@ impl Editor {
         }
     }
     pub fn type_back(&mut self) { if let Some(t) = self.tgt_text() { t.text.pop(); self.dirty = true; } }
+    /// Android back inside the editor: closes the keyboard, then a sheet, then the selection. False when nothing was open.
+    pub fn back(&mut self) -> bool {
+        if self.export.running { return true; }
+        if self.typing { self.type_done(); return true; }
+        if self.sheet.is_some() && self.sheet_open.target > 0.0 { self.sheet_open.target = 0.0; return true; }
+        if self.sel.is_some() || self.osel.is_some() { self.sel = None; self.osel = None; return true; }
+        false
+    }
+
     pub fn type_done(&mut self) {
         self.typing = false;
         if let Some(o) = self.sel_ov() {

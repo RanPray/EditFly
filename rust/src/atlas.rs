@@ -55,7 +55,7 @@ macro_rules! icon_src {
         }
     };
 }
-icon_src!("plus", "layout-template", "settings", "book-open", "square-pen", "file-up", "rectangle-vertical", "languages", "info", "star", "chevron-right", "sparkles", "scissors", "film", "mark", "x", "play", "pause", "undo-2", "redo-2", "trash-2", "copy", "gauge", "wand-sparkles", "sliders-horizontal", "diamond", "rotate-cw", "proportions", "blend", "check", "image", "upload", "chevron-left", "move", "sun", "palette", "clapperboard", "stamp", "folder-open", "circle", "type", "smile", "music", "scan-face", "layers", "zap", "download", "save");
+icon_src!("plus", "layout-template", "settings", "book-open", "square-pen", "file-up", "rectangle-vertical", "languages", "info", "star", "chevron-right", "sparkles", "scissors", "film", "mark", "x", "play", "pause", "undo-2", "redo-2", "trash-2", "copy", "gauge", "wand-sparkles", "sliders-horizontal", "diamond", "rotate-cw", "proportions", "blend", "check", "image", "upload", "chevron-left", "move", "sun", "palette", "clapperboard", "stamp", "folder-open", "circle", "type", "smile", "music", "scan-face", "layers", "zap", "download", "save", "github", "external-link");
 
 impl Atlas {
     pub fn new() -> Self {

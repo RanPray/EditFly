@@ -173,7 +173,6 @@ Lagu diimpor — pilih di Musik saat edit	Đã nhập bài hát — chọn trong
 Tidak bisa menyimpan media	Không thể lưu tệp
 Disimpan ke	Đã lưu vào
 Menyimpan .preset…	Đang lưu .preset…
-Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Mở tệp .preset, .efek hoặc bài hát từ trình quản lý tệp rồi chọn EditFly (đóng EditFly trước nếu đang mở).
 Tutorial	Hướng dẫn
 Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Nhấn một mẫu, chọn ảnh, xong. Nhập .preset qua trình quản lý tệp.
 File	Tệp
@@ -242,3 +241,15 @@ EditFly sudah versi terbaru	EditFly đã là bản mới nhất
 Tidak bisa memeriksa update	Không thể kiểm tra cập nhật
 Update EditFly tersedia:	Có bản cập nhật EditFly:
 buka Pengaturan untuk mengunduh	mở Cài đặt để tải về
+Versi	Phiên bản
+Pembuat & pemilik proyek	Người tạo & chủ dự án
+Asisten AI dari Anthropic: kode, desain, terjemahan	Trợ lý AI của Anthropic: mã, thiết kế, bản dịch
+Semua kontributor	Tất cả người đóng góp
+Seluruh aplikasi	Toàn bộ ứng dụng
+Grafis GPU	Đồ họa GPU
+Layar & sentuhan	Màn hình & cảm ứng
+Ikon	Biểu tượng
+Deteksi wajah	Nhận diện khuôn mặt
+Hapus latar	Xóa nền
+Video & ekspor	Video & xuất
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	Mở tệp .preset, .efek hoặc bài hát từ trình quản lý tệp, rồi chọn EditFly.

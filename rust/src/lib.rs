@@ -228,7 +228,12 @@ impl ApplicationHandler for App {
                 self.ui.touch(0, if self.mouse_down { 0 } else { 2 }, self.cursor.0, self.cursor.1);
                 self.wake();
             }
-            WindowEvent::Focused(true) => { self.ui.focus(); self.wake(); }
+            WindowEvent::Focused(true) => {
+                #[cfg(target_os = "android")]
+                if let Some((name, bytes)) = android::launch_file() { self.ui.import(&name, bytes); }
+                self.ui.focus();
+                self.wake();
+            }
             WindowEvent::KeyboardInput { event, .. } => {
                 use winit::keyboard::{Key, NamedKey};
                 let back = matches!(event.logical_key, Key::Named(NamedKey::GoBack | NamedKey::BrowserBack | NamedKey::Escape));
@@ -282,6 +287,7 @@ pub fn run(event_loop: EventLoop<()>, #[cfg(target_os = "android")] android: win
     app.ui.set_media(tx, rx, wake);
     #[cfg(target_os = "android")]
     if let Some((name, bytes)) = android::launch_file() { app.ui.import(&name, bytes); }
+    app.ui.restore_session();
     app.ui.check_update(false);
     event_loop.run_app(&mut app).expect("event loop");
 }

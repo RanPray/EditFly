@@ -173,7 +173,6 @@ Lagu diimpor — pilih di Musik saat edit	गाना आयात हुआ �
 Tidak bisa menyimpan media	मीडिया सहेजा नहीं जा सका
 Disimpan ke	यहाँ सहेजा गया:
 Menyimpan .preset…	.preset सहेजा जा रहा है…
-Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	फ़ाइल मैनेजर से .preset, .efek या गाने की फ़ाइल खोलें, फिर EditFly चुनें (अगर EditFly खुला है तो पहले बंद करें)।
 Tutorial	ट्यूटोरियल
 Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	टेम्पलेट टैप करें, फ़ोटो चुनें, हो गया। .preset फ़ाइल मैनेजर से आयात करें।
 File	फ़ाइलें
@@ -242,3 +241,15 @@ EditFly sudah versi terbaru	EditFly अप टू डेट है
 Tidak bisa memeriksa update	अपडेट जाँचे नहीं जा सके
 Update EditFly tersedia:	EditFly अपडेट उपलब्ध:
 buka Pengaturan untuk mengunduh	डाउनलोड के लिए सेटिंग्स खोलें
+Versi	संस्करण
+Pembuat & pemilik proyek	निर्माता और प्रोजेक्ट मालिक
+Asisten AI dari Anthropic: kode, desain, terjemahan	Anthropic का AI सहायक: कोड, डिज़ाइन, अनुवाद
+Semua kontributor	सभी योगदानकर्ता
+Seluruh aplikasi	पूरा ऐप
+Grafis GPU	GPU ग्राफ़िक्स
+Layar & sentuhan	स्क्रीन और टच
+Ikon	आइकन
+Deteksi wajah	चेहरा पहचान
+Hapus latar	बैकग्राउंड हटाना
+Video & ekspor	वीडियो और एक्सपोर्ट
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	फ़ाइल मैनेजर से .preset, .efek या गाने की फ़ाइल खोलें, फिर EditFly चुनें।

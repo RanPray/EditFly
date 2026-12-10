@@ -195,7 +195,9 @@ struct Decoder {
     id: i64,
     ex: Extractor,
     codec: MediaCodec,
-    reader: ImageReader,
+    /// Surface mode: frames land in an ImageReader. None = buffer mode, YUV read from the codec's output buffers
+    /// (fallback for decoders that cannot render into a YUV_420_888 ImageReader).
+    reader: Option<ImageReader>,
     rot: i32,
     last: Option<i64>,
     in_eos: bool,
@@ -203,16 +205,23 @@ struct Decoder {
 }
 
 impl Decoder {
-    fn open(it: &Item) -> Option<Self> {
+    fn open(it: &Item, surface: bool) -> Option<Self> {
         let ex = Extractor::open(open_fd(it)?)?;
         let (_, mut fmt) = ex.track("video/")?;
         let mime = fmt.str("mime")?.to_string();
         let (w, h) = (fmt.i32("width")?, fmt.i32("height")?);
         let rot = fmt.i32("rotation-degrees").unwrap_or(0);
-        let reader = ImageReader::new(w, h, ImageFormat::YUV_420_888, 3).ok()?;
         let codec = MediaCodec::from_decoder_type(&mime)?;
-        let win = reader.window().ok()?;
-        codec.configure(&fmt, Some(&win), MediaCodecDirection::Decoder).ok()?;
+        let reader = if surface {
+            let reader = ImageReader::new(w, h, ImageFormat::YUV_420_888, 3).ok()?;
+            let win = reader.window().ok()?;
+            codec.configure(&fmt, Some(&win), MediaCodecDirection::Decoder).ok()?;
+            Some(reader)
+        } else {
+            fmt.set_i32("color-format", 0x7F42_0888); // COLOR_FormatYUV420Flexible
+            codec.configure(&fmt, None, MediaCodecDirection::Decoder).ok()?;
+            None
+        };
         codec.start().ok()?;
         Some(Decoder { id: it.id, ex, codec, reader, rot, last: None, in_eos: false, cache: None })
     }
@@ -253,11 +262,17 @@ impl Decoder {
                     let eos = ob.info().flags() & ffi::AMEDIACODEC_BUFFER_FLAG_END_OF_STREAM as u32 != 0;
                     let empty = ob.info().size() <= 0;
                     let want = pts >= target - 20_000 || eos;
-                    let _ = self.codec.release_output_buffer(ob, want && !empty);
+                    let mut img = None;
+                    if want && !empty && self.reader.is_none() {
+                        let off = ob.info().offset().max(0) as usize;
+                        img = self.convert(ob.buffer().get(off..).unwrap_or(&[]), max);
+                    }
+                    let _ = self.codec.release_output_buffer(ob, want && !empty && self.reader.is_some());
                     if !empty { self.last = Some(pts); }
                     if want {
                         if !empty {
-                            if let Some(img) = self.grab(max) {
+                            if self.reader.is_some() { img = self.grab(max); }
+                            if let Some(img) = img {
                                 self.cache = Some((target, max, img.clone()));
                                 return Some(img);
                             }
@@ -272,9 +287,36 @@ impl Decoder {
         None
     }
 
+    /// Buffer mode: one decoded frame as NV12 (semi-planar) or I420 (planar), laid out as the output format says.
+    fn convert(&self, d: &[u8], max: u32) -> Option<Image> {
+        let f = self.codec.output_format();
+        let (w, h) = (f.i32("width")?, f.i32("height")?);
+        let stride = f.i32("stride").filter(|s| *s >= w).unwrap_or(w) as usize;
+        let slice = f.i32("slice-height").filter(|s| *s >= h).unwrap_or(h) as usize;
+        let (l, t) = (f.i32("crop-left").unwrap_or(0).max(0) as usize, f.i32("crop-top").unwrap_or(0).max(0) as usize);
+        let cw = (f.i32("crop-right").unwrap_or(w - 1) + 1 - l as i32).max(2) as u32;
+        let ch = (f.i32("crop-bottom").unwrap_or(h - 1) + 1 - t as i32).max(2) as u32;
+        let planar = matches!(f.i32("color-format"), Some(19) | Some(20));
+        let y = d.get(t * stride + l..)?;
+        let base = stride * slice;
+        if planar {
+            let cs = stride / 2;
+            let co = (t / 2) * cs + l / 2;
+            let u = d.get(base + co..)?;
+            let v = d.get(base + cs * (slice / 2) + co..)?;
+            Some(media::yuv_to_rgba((y, stride), (u, cs, 1), (v, cs, 1), cw, ch, self.rot, max))
+        } else {
+            let co = (t / 2) * stride + (l / 2) * 2;
+            let u = d.get(base + co..)?;
+            let v = d.get(base + co + 1..)?;
+            Some(media::yuv_to_rgba((y, stride), (u, stride, 2), (v, stride, 2), cw, ch, self.rot, max))
+        }
+    }
+
     fn grab(&self, max: u32) -> Option<Image> {
-        for _ in 0..60 {
-            match self.reader.acquire_latest_image() {
+        let reader = self.reader.as_ref()?;
+        for _ in 0..100 {
+            match reader.acquire_latest_image() {
                 Ok(AcquireResult::Image(img)) => {
                     let crop = img.crop_rect().ok()?;
                     let (l, t) = (crop.left.max(0) as usize, crop.top.max(0) as usize);
@@ -299,10 +341,10 @@ impl Drop for Decoder {
     fn drop(&mut self) { let _ = self.codec.stop(); }
 }
 
-pub struct PhoneSource { dec: Option<Decoder> }
+pub struct PhoneSource { dec: Option<Decoder>, buffer_mode: bool }
 
 impl PhoneSource {
-    pub fn new() -> Self { PhoneSource { dec: None } }
+    pub fn new() -> Self { PhoneSource { dec: None, buffer_mode: false } }
 }
 
 impl Source for PhoneSource {
@@ -397,10 +439,21 @@ impl Source for PhoneSource {
     fn frame(&mut self, item: &Item, t: f64, max: u32) -> Option<Image> {
         if self.dec.as_ref().map(|d| d.id) != Some(item.id) {
             self.dec = None;
-            self.dec = Decoder::open(item);
+            self.dec = Decoder::open(item, !self.buffer_mode);
         }
-        let img = self.dec.as_mut()?.frame(t, max);
-        if img.is_none() { self.dec = None; }
+        let img = self.dec.as_mut().and_then(|d| d.frame(t, max));
+        if img.is_none() {
+            self.dec = None;
+            if !self.buffer_mode {
+                // This phone's decoder could not fill the ImageReader: read its output buffers instead, from now on.
+                log::warn!("video: surface decode gave no frame, switching to buffer mode");
+                self.buffer_mode = true;
+                self.dec = Decoder::open(item, false);
+                let img = self.dec.as_mut().and_then(|d| d.frame(t, max));
+                if img.is_none() { self.dec = None; }
+                return img;
+            }
+        }
         img
     }
 }
@@ -774,8 +827,8 @@ pub fn read_item(it: &Item) -> Option<Vec<u8>> {
     Some(v)
 }
 
-/// The file EditFly was opened with ("Open with" / "Share"), read once at start: `.preset`,
-/// `.efek` or a song. The intent is cleared so it is not imported twice.
+/// The file EditFly was opened with ("Open with", "Share" or the Import picker), read at start and
+/// on every window focus: `.preset`, `.efek` or a song. The intent is cleared so it is not imported twice.
 pub fn launch_file() -> Option<(String, Vec<u8>)> {
     use std::io::Read;
     let r = with_env(|env, act| {
@@ -803,6 +856,11 @@ pub fn launch_file() -> Option<(String, Vec<u8>)> {
     // shortcut: whole file in memory (presets are capped at ~200 MB of media), stream it if that hurts.
     f.by_ref().take(260 * 1024 * 1024).read_to_end(&mut v).ok()?;
     Some((r.0, v))
+}
+
+/// Opens the system file picker (MainActivity.pickFile); the result arrives through launch_file on focus.
+pub fn pick_file() -> bool {
+    with_env(|env, act| { env.call_method(act, jni_str!("pickFile"), jni_sig!("()V"), &[])?; Ok(()) }).is_some()
 }
 
 /// Height of the soft keyboard in pixels (0 when hidden).

@@ -173,7 +173,6 @@ Lagu diimpor — pilih di Musik saat edit	Na-import ang kanta — piliin sa Musi
 Tidak bisa menyimpan media	Hindi ma-save ang media
 Disimpan ke	Na-save sa
 Menyimpan .preset…	Sine-save ang .preset…
-Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Buksan ang .preset, .efek o kanta mula sa file manager, saka piliin ang EditFly (isara muna ang EditFly kung bukas).
 Tutorial	Tutorial
 Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	I-tap ang template, piliin ang larawan, tapos na. Mag-import ng .preset mula sa file manager.
 File	Mga file
@@ -242,3 +241,15 @@ EditFly sudah versi terbaru	Updated na ang EditFly
 Tidak bisa memeriksa update	Hindi masuri ang update
 Update EditFly tersedia:	May update ang EditFly:
 buka Pengaturan untuk mengunduh	buksan ang Settings para i-download
+Versi	Bersyon
+Pembuat & pemilik proyek	Gumawa at may-ari ng proyekto
+Asisten AI dari Anthropic: kode, desain, terjemahan	AI assistant ng Anthropic: code, disenyo, salin
+Semua kontributor	Lahat ng contributor
+Seluruh aplikasi	Buong app
+Grafis GPU	GPU graphics
+Layar & sentuhan	Screen at touch
+Ikon	Mga icon
+Deteksi wajah	Face detection
+Hapus latar	Pag-alis ng background
+Video & ekspor	Video at export
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	Buksan ang .preset, .efek o kanta mula sa file manager, saka piliin ang EditFly.

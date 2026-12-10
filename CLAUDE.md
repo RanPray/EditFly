@@ -13,7 +13,7 @@ Open-source Android video and motion editor (package `com.editfly`). CapCut-styl
 
 ## Native Rust app (`rust/`)
 
-- Rust `cdylib` loaded by `android.app.NativeActivity` (`hasCode=false`, lib name `editfly`). No Java. winit 0.30 + wgpu 31, ab_glyph text, resvg icons.
+- Rust `cdylib` loaded by `com.editfly.MainActivity`, a ~30-line `NativeActivity` subclass whose only job is passing picked/opened files to Rust via `setIntent` (read on window focus by `android::launch_file`). Lib name `editfly`. winit 0.30 + wgpu 31, ab_glyph text, resvg icons.
 - `lib.rs`: app, input, lifecycle, `android_main` (locale from `app.config().language()`, insets from `content_rect()`). Redraws only while animating.
 - `gfx.rs` + `shaders/`: scene pass, quarter downsample, 2x separable blur, glass pass (`glass.wgsl`: refraction, chromatic rim, rim light, dark inner edge), present.
 - `ui.rs`: `Draw` builder (Scene/Under/Over layers), springs, scroll, splash, screens (Home/Gallery/Editor), glass tab bar, home projects. `i18n.rs`: Indonesian source strings; translations in `assets/i18n/<code>.txt` as `source<TAB>text`, 15 files. Add every new UI string to all of them (test `every_language_covers_every_string`). `Draw::text` translates for you; `Draw::wrap` breaks long lines.

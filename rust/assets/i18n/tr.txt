@@ -173,7 +173,6 @@ Lagu diimpor — pilih di Musik saat edit	Şarkı içe aktarıldı — düzenler
 Tidak bisa menyimpan media	Medya kaydedilemiyor
 Disimpan ke	Kaydedildi:
 Menyimpan .preset…	.preset kaydediliyor…
-Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Dosya yöneticisinden bir .preset, .efek veya şarkı dosyası açıp EditFly’ı seçin (açıksa önce EditFly’ı kapatın).
 Tutorial	Rehber
 Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Bir şablona dokunun, fotoğraflarınızı seçin, hazır. .preset dosyalarını dosya yöneticisinden içe aktarın.
 File	Dosyalar
@@ -242,3 +241,15 @@ EditFly sudah versi terbaru	EditFly güncel
 Tidak bisa memeriksa update	Güncellemeler denetlenemedi
 Update EditFly tersedia:	EditFly güncellemesi mevcut:
 buka Pengaturan untuk mengunduh	indirmek için Ayarlar’ı açın
+Versi	Sürüm
+Pembuat & pemilik proyek	Yapımcı ve proje sahibi
+Asisten AI dari Anthropic: kode, desain, terjemahan	Anthropic’in yapay zekâ asistanı: kod, tasarım, çeviri
+Semua kontributor	Tüm katkıda bulunanlar
+Seluruh aplikasi	Uygulamanın tamamı
+Grafis GPU	GPU grafikleri
+Layar & sentuhan	Ekran ve dokunma
+Ikon	Simgeler
+Deteksi wajah	Yüz algılama
+Hapus latar	Arka plan silme
+Video & ekspor	Video ve dışa aktarma
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	Dosya yöneticisinden bir .preset, .efek veya şarkı dosyası açıp EditFly’ı seçin.

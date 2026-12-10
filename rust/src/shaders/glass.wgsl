@@ -1,5 +1,6 @@
 // Liquid Glass: frosted backdrop, lens refraction near the rim, chromatic edge, rim light and the
-// darker inner edge iOS 27 added so glass never looks see-through.
+// darker inner edge iOS 27 added so glass never looks see-through. Rim band, colour split, inner glow
+// and vibrancy follow nikdelvin/liquid-glass (MIT): strong bending in a narrow band, calm middle.
 struct Globals { size: vec2<f32>, srgb: f32, scale: f32 };
 @group(0) @binding(0) var<uniform> g: Globals;
 @group(0) @binding(1) var blurred: texture_2d<f32>;
@@ -68,15 +69,15 @@ fn fs(v: VOut) -> @location(0) vec4<f32> {
   let inside = -d;
 
   // Lens: the rim bends the backdrop inward; the zoom factor magnifies the middle (pressed lens).
-  let edge = max(4.0, min(v.half.x, v.half.y) * 0.9);
+  let edge = clamp(min(v.half.x, v.half.y) * 0.9, 4.0, 24.0 * g.scale);
   let k = 1.0 - clamp(inside / edge, 0.0, 1.0);
-  let bend = k * k * k;
-  let shift = -n * bend * edge * 0.75 * v.params.y;
+  let bend = k * k;
+  let shift = -n * bend * 26.0 * g.scale * v.params.y;
   let zoomed = v.local / max(v.extra.w, 0.01) - v.local;
   let base = v.pos.xy + shift + zoomed;
   let px = 1.0 / g.size;
   // Slight colour fringing on the rim, like real glass.
-  let ca = n * bend * 2.5 * g.scale * v.params.y;
+  let ca = n * bend * 4.0 * g.scale * v.params.y;
   let rr = backdrop((base + ca) * px, v.params.z).r;
   let gg = backdrop(base * px, v.params.z).g;
   let bb = backdrop((base - ca) * px, v.params.z).b;
@@ -84,7 +85,7 @@ fn fs(v: VOut) -> @location(0) vec4<f32> {
 
   // Vibrancy: a little brighter and more saturated than what is behind.
   let l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = mix(vec3(l), col, 1.15) * 1.04 + 0.015;
+  col = mix(vec3(l), col, 1.5) * 1.1 + 0.01;
   col = mix(col, v.tint.rgb, v.tint.a);
 
   // Gloss on the upper half.
@@ -98,6 +99,9 @@ fn fs(v: VOut) -> @location(0) vec4<f32> {
   let light = 0.35 + 0.65 * max(0.0, dot(n, normalize(vec2(-0.55, -0.85))));
   let light2 = 0.25 * max(0.0, dot(n, normalize(vec2(0.55, 0.85))));
   col = col + vec3(rim * (light + light2) * v.extra.x);
+  // Inset white glow, about 4 dp deep.
+  let glow = exp(-inside / (2.0 * g.scale));
+  col = mix(col, vec3(1.0), glow * 0.5 * v.extra.x);
 
   let a = aa * v.params.w;
   return vec4(clamp(col, vec3(0.0), vec3(1.0)) * a, a);

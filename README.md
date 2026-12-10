@@ -106,6 +106,7 @@ Every push builds the APK on GitHub Actions. Open **Actions → Build APK**, pic
 | [PP-HumanSeg](https://github.com/opencv/opencv_zoo/tree/main/models/human_segmentation_pphumanseg) | Apache-2.0 | Background removal |
 | [serde_json](https://github.com/serde-rs/json), [png](https://github.com/image-rs/image-png), [jpeg-encoder](https://github.com/vstroebel/jpeg-encoder) | MIT / Apache-2.0 | Files, presets and Live Photo |
 | [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass), [liquidglass](https://github.com/shayann07/liquidglass) | Apache-2.0 | Reference for the glass optics |
+| [nikdelvin/liquid-glass](https://github.com/nikdelvin/liquid-glass) | MIT | Rim refraction, colour split and inner glow of the glass |
 | [LibreCuts](https://github.com/tharunbirla/LibreCuts) | MIT | Feature ideas (no code copied) |
 
 ## License

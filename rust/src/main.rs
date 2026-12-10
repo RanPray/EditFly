@@ -94,6 +94,8 @@ fn shot(args: &[String], out: &str) {
                     u.touch(2, 2, b.0, b.1); u.touch(1, 2, a.0, a.1);
                     run(&mut u, &mut atlas, &mut r, &mut frame, 0.3);
                 }
+                // Tap without settling, to capture animation frames with a following "wait".
+                "tapq" => { u.touch(1, 0, n[0], n[1]); frame(&mut u, &mut atlas, &mut r); u.touch(1, 2, n[0], n[1]); }
                 "wait" => run(&mut u, &mut atlas, &mut r, &mut frame, n.first().copied().unwrap_or(0.5)),
                 "type" => { u.type_text(rest); run(&mut u, &mut atlas, &mut r, &mut frame, 0.2); }
                 "enter" => { u.type_done(); run(&mut u, &mut atlas, &mut r, &mut frame, 0.3); }

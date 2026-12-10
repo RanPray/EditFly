@@ -173,7 +173,6 @@ Lagu diimpor — pilih di Musik saat edit	Трек импортирован — 
 Tidak bisa menyimpan media	Не удаётся сохранить медиа
 Disimpan ke	Сохранено в
 Menyimpan .preset…	Сохранение .preset…
-Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Откройте файл .preset, .efek или трек в файловом менеджере и выберите EditFly (сначала закройте EditFly, если он открыт).
 Tutorial	Обучение
 Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Нажмите на шаблон, выберите фото — готово. Импортируйте .preset через файловый менеджер.
 File	Файлы
@@ -242,3 +241,15 @@ EditFly sudah versi terbaru	У вас последняя версия EditFly
 Tidak bisa memeriksa update	Не удалось проверить обновления
 Update EditFly tersedia:	Доступно обновление EditFly:
 buka Pengaturan untuk mengunduh	откройте Настройки, чтобы скачать
+Versi	Версия
+Pembuat & pemilik proyek	Автор и владелец проекта
+Asisten AI dari Anthropic: kode, desain, terjemahan	ИИ-ассистент Anthropic: код, дизайн, переводы
+Semua kontributor	Все участники
+Seluruh aplikasi	Всё приложение
+Grafis GPU	Графика GPU
+Layar & sentuhan	Экран и касания
+Ikon	Иконки
+Deteksi wajah	Распознавание лиц
+Hapus latar	Удаление фона
+Video & ekspor	Видео и экспорт
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	Откройте файл .preset, .efek или песню в файловом менеджере и выберите EditFly.

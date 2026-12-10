@@ -173,7 +173,6 @@ Lagu diimpor — pilih di Musik saat edit	已导入歌曲 — 编辑时在“音
 Tidak bisa menyimpan media	无法保存媒体
 Disimpan ke	已保存到
 Menyimpan .preset…	正在保存 .preset…
-Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	在文件管理器中打开 .preset、.efek 或歌曲文件，然后选择 EditFly（若 EditFly 已打开，请先关闭）。
 Tutorial	教程
 Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	点按模板，选好照片即可完成。通过文件管理器导入 .preset。
 File	文件
@@ -242,3 +241,15 @@ EditFly sudah versi terbaru	EditFly 已是最新版本
 Tidak bisa memeriksa update	无法检查更新
 Update EditFly tersedia:	EditFly 有更新：
 buka Pengaturan untuk mengunduh	打开设置即可下载
+Versi	版本
+Pembuat & pemilik proyek	作者与项目所有者
+Asisten AI dari Anthropic: kode, desain, terjemahan	Anthropic 的 AI 助手:代码、设计、翻译
+Semua kontributor	所有贡献者
+Seluruh aplikasi	整个应用
+Grafis GPU	GPU 图形
+Layar & sentuhan	屏幕与触控
+Ikon	图标
+Deteksi wajah	人脸检测
+Hapus latar	去除背景
+Video & ekspor	视频与导出
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	在文件管理器中打开 .preset、.efek 或歌曲文件,然后选择 EditFly。
