@@ -81,7 +81,8 @@ pub fn ease_curve(k: u8, t: f32) -> f32 {
 
 /// AI settings of a clip. `faces` is the tracked face box over source time (layer uv: cx, cy, w, h).
 #[derive(Clone, Debug, PartialEq, Default)]
-pub struct Ai { pub face: u8, pub face_amt: f32, pub cutout: bool, pub faces: Vec<(f32, [f32; 4])> }
+pub struct Ai { pub face: u8, pub face_amt: f32, pub cutout: bool, pub faces: Vec<(f32, [f32; 4])>, /// AI upscale (4x) when exporting.
+    pub upscale: bool }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Clip {
@@ -101,6 +102,10 @@ pub struct Clip {
     /// Template photo slot: the user's own photo replaces this clip.
     pub slot: bool,
     pub ai: Ai,
+    /// Crop insets as fractions of the picture: left, top, right, bottom (CapCut's free crop).
+    pub crop: [f32; 4],
+    /// Mirror: bit 0 horizontal, bit 1 vertical.
+    pub flip: u8,
 }
 
 impl Clip {
@@ -108,11 +113,24 @@ impl Clip {
         let out = if item.video { item.dur.max(0.1) } else { 0.0 };
         Clip {
             item, src_in: 0.0, src_out: out, photo_dur: 3.0, speed: 1.0, anim: Anim::None, filter: Filter::default(), keys: Vec::new(),
-            fade_in: false, fade_out: false, fx: Vec::new(), slot: false, ai: Ai { face_amt: 0.6, ..Default::default() },
+            fade_in: false, fade_out: false, fx: Vec::new(), slot: false, ai: Ai { face_amt: 0.6, ..Default::default() }, crop: [0.0; 4], flip: 0,
         }
     }
     pub fn dur(&self) -> f64 { if self.item.video { (self.src_out - self.src_in) / self.speed } else { self.photo_dur } }
     /// Source time (seconds) for a local timeline time.
+    /// Picture size after the crop.
+    pub fn size(&self) -> (f32, f32) {
+        let [l, t, r, b] = self.crop;
+        (self.item.w as f32 * (1.0 - l - r).max(0.05), self.item.h as f32 * (1.0 - t - b).max(0.05))
+    }
+    /// Texture window for the compositor: x, y, w, h in picture uv; a negative size mirrors.
+    pub fn uv_window(&self) -> [f32; 4] {
+        let [l, t, r, b] = self.crop;
+        let (w, h) = ((1.0 - l - r).max(0.05), (1.0 - t - b).max(0.05));
+        let (x, w) = if self.flip & 1 != 0 { (l + w, -w) } else { (l, w) };
+        let (y, h) = if self.flip & 2 != 0 { (t + h, -h) } else { (t, h) };
+        [x, y, w, h]
+    }
     pub fn src_time(&self, local: f64) -> f64 { (self.src_in + local * self.speed).min(self.src_out) }
     /// Tracked face box at source time `st`, if face censor is on.
     pub fn face_at(&self, st: f32) -> Option<[f32; 4]> {
@@ -311,7 +329,7 @@ impl Project {
     /// Width / height of the stage.
     pub fn aspect(&self) -> f32 {
         match self.ratio {
-            Ratio::Original => self.clips.first().filter(|c| !c.slot || c.item.id != 0).map(|c| c.item.w as f32 / c.item.h.max(1) as f32).unwrap_or(9.0 / 16.0).clamp(0.4, 2.5),
+            Ratio::Original => self.clips.first().filter(|c| !c.slot || c.item.id != 0).map(|c| c.size().0 / c.size().1.max(1.0)).unwrap_or(9.0 / 16.0).clamp(0.4, 2.5),
             Ratio::R9x16 => 9.0 / 16.0, Ratio::R16x9 => 16.0 / 9.0, Ratio::R1x1 => 1.0, Ratio::R4x5 => 0.8, Ratio::R3x4 => 0.75,
         }
     }
@@ -364,8 +382,8 @@ impl Project {
                     "item": item_json(&c.item),
                     "src_in": c.src_in, "src_out": c.src_out, "photo_dur": c.photo_dur, "speed": c.speed, "anim": anim(c.anim),
                     "filter": [f.bright, f.contrast, f.sat, f.warm, f.vig], "fade_in": c.fade_in, "fade_out": c.fade_out,
-                    "keys": keys(&c.keys), "fx": fxs(&c.fx), "slot": c.slot,
-                    "ai": { "face": c.ai.face, "face_amt": c.ai.face_amt, "cutout": c.ai.cutout, "faces": c.ai.faces.iter().map(|(t, b)| json!([t, b[0], b[1], b[2], b[3]])).collect::<Vec<_>>() },
+                    "keys": keys(&c.keys), "fx": fxs(&c.fx), "slot": c.slot, "crop": c.crop, "flip": c.flip,
+                    "ai": { "face": c.ai.face, "face_amt": c.ai.face_amt, "cutout": c.ai.cutout, "upscale": c.ai.upscale, "faces": c.ai.faces.iter().map(|(t, b)| json!([t, b[0], b[1], b[2], b[3]])).collect::<Vec<_>>() },
                 })
             }).collect::<Vec<_>>(),
             "overlays": self.overlays.iter().map(|o| {
@@ -419,7 +437,9 @@ impl Project {
                 src_in: num(c, "src_in", 0.0, 0.0, (src_out - 0.05).max(0.0)), src_out, photo_dur: num(c, "photo_dur", 3.0, 0.2, 60.0), speed: num(c, "speed", 1.0, 0.25, 4.0),
                 anim: anim(c), filter: Filter { bright: fv(0, -0.5, 0.5), contrast: fv(1, -0.8, 0.8), sat: fv(2, -1.0, 1.0), warm: fv(3, -1.0, 1.0), vig: fv(4, 0.0, 1.0) },
                 keys: keys(c), fade_in: flag(c, "fade_in"), fade_out: flag(c, "fade_out"), fx: fxs(c), slot: flag(c, "slot"),
-                ai: Ai { face: num(&ai, "face", 0.0, 0.0, 2.0) as u8, face_amt: num(&ai, "face_amt", 0.6, 0.1, 1.0) as f32, cutout: flag(&ai, "cutout"), faces },
+                crop: { let g = |i: usize| c.get("crop").and_then(|v| v.get(i)).and_then(Value::as_f64).filter(|x| x.is_finite()).map_or(0.0, |x| x.clamp(0.0, 0.9) as f32); let mut k = [g(0), g(1), g(2), g(3)]; if k[0] + k[2] > 0.95 { k[0] = 0.0; k[2] = 0.0; } if k[1] + k[3] > 0.95 { k[1] = 0.0; k[3] = 0.0; } k },
+                flip: num(c, "flip", 0.0, 0.0, 3.0) as u8,
+                ai: Ai { face: num(&ai, "face", 0.0, 0.0, 2.0) as u8, face_amt: num(&ai, "face_amt", 0.6, 0.1, 1.0) as f32, cutout: flag(&ai, "cutout"), upscale: flag(&ai, "upscale"), faces },
                 item,
             });
         }
@@ -483,6 +503,16 @@ mod tests {
         c.clips[0].keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 7, bz: [0.1, 0.9, 0.2, 1.1], wig: [0.05, 10.0, 3.0] });
         let q = Project::from_json(&c.to_json()).expect("loads");
         assert_eq!((q.clips[0].keys[0].bz, q.clips[0].keys[0].wig), ([0.1, 0.9, 0.2, 1.1], [0.05, 10.0, 3.0]), "curve and wiggle survive save");
+        let mut c = Project::new(1, vec![photo(1)]);
+        c.clips[0].item.w = 1000; c.clips[0].item.h = 500;
+        c.clips[0].crop = [0.1, 0.0, 0.3, 0.2];
+        c.clips[0].flip = 1;
+        let q = Project::from_json(&c.to_json()).expect("loads");
+        assert_eq!((q.clips[0].crop, q.clips[0].flip), ([0.1, 0.0, 0.3, 0.2], 1), "crop and flip survive save");
+        let (sw, sh) = q.clips[0].size();
+        assert!((sw - 600.0).abs() < 0.01 && (sh - 400.0).abs() < 0.01, "cropped size");
+        let w = q.clips[0].uv_window();
+        assert!((w[0] - 0.7).abs() < 1e-5 && (w[2] + 0.6).abs() < 1e-5, "mirrored window starts at the right edge");
     }
 
     #[test]

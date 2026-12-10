@@ -285,3 +285,14 @@ Salin	Kopyahin
 Tempel	I-paste
 Keyframe disalin	Nakopya ang mga keyframe
 Keyframe ditempel	Na-paste ang mga keyframe
+Pangkas	I-crop
+Bebas	Malaya
+Kiri	Kaliwa
+Atas	Itaas
+Kanan	Kanan
+Bawah	Ibaba
+Balik horizontal	I-flip pahalang
+Balik vertikal	I-flip patayo
+AI Upscale 4K (saat ekspor)	AI Upscale 4K (sa pag-export)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	Tatakbo ang AI Upscale sa export — mas matagal ang video
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	AI Upscale sa export — piliin ang 4K sa Export

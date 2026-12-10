@@ -289,23 +289,25 @@ impl Gallery {
 
 // ---------- Editor ----------
 
+/// Crop presets: label and ratio (0 = free, whole picture).
+const CROP_RATIOS: [(&str, f32, f32); 7] = [("Bebas", 0.0, 0.0), ("9:16", 9.0, 16.0), ("16:9", 16.0, 9.0), ("1:1", 1.0, 1.0), ("4:5", 4.0, 5.0), ("3:4", 3.0, 4.0), ("4:3", 4.0, 3.0)];
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker, Ai, Canvas, Music, Key }
+enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker, Ai, Canvas, Music, Key, Crop }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
-    Back, Export, Play, Undo, Redo, Tool(Tool), Deselect, KeyToggle, KeyPrev, KeyNext, KeyProp(usize), Ease(u8), KeyCopy, KeyPaste, Clip(usize), Fade(usize), Add, CloseSheet,
+    Back, Export, Play, Undo, Redo, Tool(Tool), Deselect, KeyToggle, KeyPrev, KeyNext, KeyProp(usize), Ease(u8), KeyCopy, KeyPaste, CropRatio(usize), Flip(u8), Clip(usize), Fade(usize), Add, CloseSheet,
     Speed(f32), Dur(f32), Anim(usize), Filter(usize), Ratio(usize), Res(usize), Fps(usize), Mark, StartExport, Cancel, Blank,
     Overlay(usize), FxGroup(usize), FxAdd(usize), FxStack(usize), FxEdit(usize), FxOpt(usize, usize), FxColor(usize, usize), FxRemove, FxSave,
     TextType, TextStyle(usize), TextColor(usize), TextBold, Emoji(usize), Sticker(usize),
-    AiFace(u8), AiCutout, AiEnhance, AiScenes, AiReframe, AiZoom, Canvas(usize), Kind(usize), Music(usize), MusicOff, Audio(usize),
+    AiFace(u8), AiCutout, AiUpscale, AiEnhance, AiScenes, AiReframe, AiZoom, Canvas(usize), Kind(usize), Music(usize), MusicOff, Audio(usize),
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Tool { EditClip, Add, Ratio, Split, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot }
+enum Tool { EditClip, Add, Ratio, Split, Crop, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum SliderId { Speed, Dur, Bright, Contrast, Sat, Warm, Vig, Fx(usize), TextSize, FaceAmt, Cover, MusicIn, MusicStart, MusicLen, Key(usize), Bez(usize) }
+enum SliderId { Speed, Dur, Bright, Contrast, Sat, Warm, Vig, Fx(usize), TextSize, FaceAmt, Cover, MusicIn, MusicStart, MusicLen, Key(usize), Bez(usize), Crop(usize) }
 
 enum Gesture {
     None,
@@ -747,6 +749,16 @@ impl Editor {
 
     fn slide(&mut self, id: SliderId, r: Rect, x: f32, y: f32) {
         match id {
+            SliderId::Crop(side) => {
+                // One inset; the opposite side is limited so at least 5% of the picture stays.
+                if let Some(ci) = self.sel_clip() {
+                    let c = &mut self.p.clips[ci];
+                    let other = c.crop[(side + 2) % 4];
+                    c.crop[side] = (slider_value(r, x, 0.0, 0.9).min(0.95 - other) * 100.0).round() / 100.0;
+                }
+                self.dirty = true;
+                return;
+            }
             SliderId::Bez(h) => {
                 // Graph editor: drag a handle; time stays 0..1, value may overshoot like After Effects.
                 let b = self.bz_box;
@@ -911,6 +923,14 @@ impl Editor {
                 if c.ai.cutout && self.p.bg_blur == 0.0 { self.out.push(Out::Toast("Latar dihapus — pilih Kanvas untuk latar blur".into())); }
             },
             Act::AiEnhance => if let Some(ci) = self.sel_clip() { self.ai_job(ci, crate::media::AiJob::Enhance, a); },
+            Act::AiUpscale => if let Some(ci) = self.sel_clip() {
+                self.snap();
+                let c = &mut self.p.clips[ci];
+                c.ai.upscale = !c.ai.upscale;
+                if c.ai.upscale {
+                    self.out.push(Out::Toast(if c.item.video { "AI Upscale aktif saat ekspor — video jadi jauh lebih lama" } else { "AI Upscale aktif saat ekspor — pilih 4K di Ekspor" }.into()));
+                }
+            },
             Act::AiScenes => if let Some(ci) = self.sel_clip() {
                 if !self.p.clips[ci].item.video { self.out.push(Out::Toast("Pisah adegan hanya untuk video".into())); return; }
                 self.ai_job(ci, crate::media::AiJob::Scenes, a);
@@ -985,6 +1005,20 @@ impl Editor {
                 }
             }
             Act::KeyProp(i) => self.key_prop = i,
+            Act::CropRatio(k) => if let Some(ci) = self.sel_clip() {
+                self.snap();
+                let c = &mut self.p.clips[ci];
+                c.crop = [0.0; 4];
+                // Free = whole picture; otherwise the largest centred window of that ratio.
+                if let Some(&(_, rw, rh)) = CROP_RATIOS.get(k).filter(|q| q.1 > 0.0) {
+                    let (iw, ih) = (c.item.w.max(1) as f32, c.item.h.max(1) as f32);
+                    let want = rw / rh;
+                    if iw / ih > want { let e = (1.0 - want * ih / iw) / 2.0; c.crop[0] = e; c.crop[2] = e; }
+                    else { let e = (1.0 - iw / (want * ih)) / 2.0; c.crop[1] = e; c.crop[3] = e; }
+                }
+                self.dirty = true;
+            },
+            Act::Flip(b) => if let Some(ci) = self.sel_clip() { self.snap(); self.p.clips[ci].flip ^= b; self.dirty = true; },
             Act::KeyCopy => match self.tgt_keys() {
                 Some(k) if !k.is_empty() => { self.key_copy = k.clone(); self.out.push(Out::Toast("Keyframe disalin".into())); }
                 _ => self.out.push(Out::Toast("Tambah keyframe dulu".into())),
@@ -1086,6 +1120,7 @@ impl Editor {
             },
             Tool::Speed => if ci.is_some() { self.open_sheet(Sheet::Speed) } else { need(self) },
             Tool::Anim => if ci.is_some() { self.open_sheet(Sheet::Anim) } else { need(self) },
+            Tool::Crop => if ci.is_some() { self.open_sheet(Sheet::Crop) } else { need(self) },
             Tool::Filter => if ci.is_some() { self.open_sheet(Sheet::Filter) } else { need(self) },
             Tool::Key => if ci.is_some() { self.open_sheet(Sheet::Key) } else { need(self) },
             Tool::Fade => match ci {
@@ -1144,7 +1179,7 @@ impl Editor {
     fn face_keys(&mut self, ci: usize, zoom: bool) {
         let aspect = self.p.aspect();
         let c = &mut self.p.clips[ci];
-        let (iw, ih) = (c.item.w as f32, c.item.h as f32);
+        let (iw, ih) = c.size();
         let (sw, sh) = (aspect, 1.0f32);
         let k = (sw / iw).min(sh / ih);
         let cover = (sw / iw).max(sh / ih) / k;
@@ -1235,7 +1270,7 @@ impl Editor {
         // Phones: an open sheet pushes the preview up (CapCut style) instead of covering it.
         let open = if tablet || self.sheet.is_none() { 0.0 } else { self.sheet_open.x.clamp(0.0, 1.0) };
         // The keyframe sheet holds the graph editor, so it gets more room.
-        let sheet_h = if matches!(self.sheet, Some(Sheet::Key)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
+        let sheet_h = if matches!(self.sheet, Some(Sheet::Key | Sheet::Crop)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
         let sheet_top = h - bottom - 8.0 - sheet_h;
         let area_bottom = (self.tl.y - ctl_h - 4.0) * (1.0 - open) + (sheet_top - 10.0) * open;
         let area = Rect::new(16.0, head, w - panel_w - 32.0, area_bottom - head);
@@ -1264,7 +1299,7 @@ impl Editor {
         if let Some(ci) = self.sel_clip() {
             if let Some((cj, lt)) = self.p.at(self.t) {
                 if cj == ci {
-                    let (iw, ih) = (self.p.clips[ci].item.w, self.p.clips[ci].item.h);
+                    let (iw, ih) = self.p.clips[ci].size();
                     let xf = project::transform(&self.p.clips[ci], lt, self.p.aspect());
                     if xf.rot.abs() < 0.02 {
                         let (cx, cy, fw, fh) = project::place(iw as f32, ih as f32, s.w, s.h, &xf);
@@ -1481,7 +1516,7 @@ impl Editor {
         if let Some(ci) = self.sel_clip() {
             let photo = !self.p.clips[ci].item.video;
             vec![
-                ("scissors", "Potong", Tool::Split), ("gauge", if photo { "Durasi" } else { "Kecepatan" }, Tool::Speed), ("zap", "Animasi", Tool::Anim), ("diamond", "Keyframe", Tool::Key),
+                ("scissors", "Potong", Tool::Split), ("crop", "Pangkas", Tool::Crop), ("gauge", if photo { "Durasi" } else { "Kecepatan" }, Tool::Speed), ("zap", "Animasi", Tool::Anim), ("diamond", "Keyframe", Tool::Key),
                 ("wand-sparkles", "Efek", Tool::Effects), ("palette", "Filter", Tool::Filter), ("scan-face", "AI", Tool::Ai), ("blend", "Fade", Tool::Fade),
                 ("copy", "Duplikat", Tool::Copy), ("layout-template", "Slot", Tool::Slot), ("rotate-cw", "Reset", Tool::Reset), ("trash-2", "Hapus", Tool::Delete),
             ]
@@ -1589,7 +1624,7 @@ impl Editor {
         let fx_name = self.tgt_fx().and_then(|l| l.get(fe).map(|f| f.spec().name)).unwrap_or("Efek");
         let title = match sheet {
             Sheet::Speed => "Kecepatan", Sheet::Anim => "Animasi", Sheet::Filter => "Filter", Sheet::Ratio => "Rasio", Sheet::Export => "Ekspor",
-            Sheet::Effects => "Efek", Sheet::FxEdit => fx_name, Sheet::Text => "Teks", Sheet::Sticker => "Stiker", Sheet::Ai => "AI di HP", Sheet::Canvas => "Kanvas", Sheet::Music => "Musik", Sheet::Key => "Keyframe",
+            Sheet::Effects => "Efek", Sheet::FxEdit => fx_name, Sheet::Text => "Teks", Sheet::Sticker => "Stiker", Sheet::Ai => "AI di HP", Sheet::Canvas => "Kanvas", Sheet::Music => "Musik", Sheet::Key => "Keyframe", Sheet::Crop => "Pangkas",
         };
         let title = crate::i18n::tr(title);
         let photo = self.sel_clip().map(|i| !self.p.clips[i].item.video).unwrap_or(false);
@@ -1789,8 +1824,9 @@ impl Editor {
                     self.sliders.push((Rect::new(sr.x, sr.y + 10.0, sr.w, 36.0), SliderId::FaceAmt));
                     y += 54.0;
                 }
-                let rows: [(&str, &str, Act, bool); 5] = [
+                let rows: [(&str, &str, Act, bool); 6] = [
                     ("scan-face", "Hapus latar (tanpa green screen)", Act::AiCutout, c.ai.cutout),
+                    ("image", "AI Upscale 4K (saat ekspor)", Act::AiUpscale, c.ai.upscale),
                     ("sparkles", "Perbaiki warna otomatis", Act::AiEnhance, false),
                     ("proportions", "Reframe ikuti wajah", Act::AiReframe, false),
                     ("move", "Zoom pelan ke wajah", Act::AiZoom, false),
@@ -1810,6 +1846,23 @@ impl Editor {
                 y = chips(d, &mut self.hits, y, items);
                 d.text(Layer::Over, x0, y + 4.0, 11.5, FontW::Medium, rgba(MUTED, a), crate::i18n::tr("Mengisi ruang kosong di sekitar klip dengan versi blur-nya."));
             }
+            Sheet::Crop => if let Some(ci) = self.sel_clip() {
+                let c = self.p.clips[ci].clone();
+                let items = CROP_RATIOS.iter().enumerate().map(|(k, (l, _, _))| (crate::i18n::tr(l).to_string(), false, Act::CropRatio(k))).collect();
+                y = chips(d, &mut self.hits, y, items) + 2.0;
+                for (side, label) in ["Kiri", "Atas", "Kanan", "Bawah"].iter().enumerate() {
+                    let sr = Rect::new(x0, y, iw, 40.0);
+                    let v = c.crop[side];
+                    slider(d, sr, crate::i18n::tr(label), &format!("{:.0}%", v * 100.0), v, 0.0, 0.9, None, a);
+                    self.sliders.push((Rect::new(sr.x, sr.y + 10.0, sr.w, 36.0), SliderId::Crop(side)));
+                    y += 50.0;
+                }
+                let items = vec![
+                    (crate::i18n::tr("Balik horizontal").to_string(), c.flip & 1 != 0, Act::Flip(1)),
+                    (crate::i18n::tr("Balik vertikal").to_string(), c.flip & 2 != 0, Act::Flip(2)),
+                ];
+                chips(d, &mut self.hits, y, items);
+            },
             Sheet::Key => {
                 let (keys, lt) = (self.tgt_keys().cloned().unwrap_or_default(), self.tgt_lt().unwrap_or(0.0));
                 let k = project::keyed_in(&keys, lt);

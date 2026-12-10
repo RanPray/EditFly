@@ -19,8 +19,10 @@ pub struct Uni {
     pub face: [f32; 4],
     pub face2: [f32; 4],
     pub fx: [[f32; 4]; 32],
+    /// Texture window x, y, w, h (w = 0: whole picture); crop and mirror.
+    pub crop: [f32; 4],
 }
-const STRIDE: u64 = 768; // size_of::<Uni>() = 640, rounded up to the 256-byte uniform offset alignment
+const STRIDE: u64 = 768; // size_of::<Uni>() = 656, rounded up to the 256-byte uniform offset alignment
 
 #[derive(Clone)]
 pub struct DrawLayer {

@@ -285,3 +285,14 @@ Salin	Kopieren
 Tempel	Einfügen
 Keyframe disalin	Keyframes kopiert
 Keyframe ditempel	Keyframes eingefügt
+Pangkas	Zuschneiden
+Bebas	Frei
+Kiri	Links
+Atas	Oben
+Kanan	Rechts
+Bawah	Unten
+Balik horizontal	Horizontal spiegeln
+Balik vertikal	Vertikal spiegeln
+AI Upscale 4K (saat ekspor)	KI-Upscale 4K (beim Export)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	KI-Upscale läuft beim Export – Videos dauern deutlich länger
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	KI-Upscale läuft beim Export – wähle 4K im Export

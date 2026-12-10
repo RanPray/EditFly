@@ -104,6 +104,7 @@ Every push builds the APK on GitHub Actions. Open **Actions → Build APK**, pic
 | [tract](https://github.com/sonos/tract) | MIT / Apache-2.0 | Running the AI models on the phone |
 | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) face detector | MIT | Face blur, reframe, zoom to face |
 | [PP-HumanSeg](https://github.com/opencv/opencv_zoo/tree/main/models/human_segmentation_pphumanseg) | Apache-2.0 | Background removal |
+| [QuickSRNetSmall](https://huggingface.co/qualcomm/QuickSRNetSmall) (Qualcomm) | BSD-3-Clause | AI upscale to 4K |
 | [serde_json](https://github.com/serde-rs/json), [png](https://github.com/image-rs/image-png), [jpeg-encoder](https://github.com/vstroebel/jpeg-encoder) | MIT / Apache-2.0 | Files, presets and Live Photo |
 | [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass), [liquidglass](https://github.com/shayann07/liquidglass) | Apache-2.0 | Reference for the glass optics |
 | [nikdelvin/liquid-glass](https://github.com/nikdelvin/liquid-glass) | MIT | Rim refraction, colour split and inner glow of the glass |

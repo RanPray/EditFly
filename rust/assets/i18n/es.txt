@@ -285,3 +285,14 @@ Salin	Copiar
 Tempel	Pegar
 Keyframe disalin	Fotogramas clave copiados
 Keyframe ditempel	Fotogramas clave pegados
+Pangkas	Recortar
+Bebas	Libre
+Kiri	Izquierda
+Atas	Arriba
+Kanan	Derecha
+Bawah	Abajo
+Balik horizontal	Voltear horizontal
+Balik vertikal	Voltear vertical
+AI Upscale 4K (saat ekspor)	Escalado IA 4K (al exportar)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	El escalado IA se aplica al exportar: el video tardará mucho más
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	El escalado IA se aplica al exportar: elige 4K en Exportar

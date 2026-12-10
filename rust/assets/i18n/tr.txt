@@ -285,3 +285,14 @@ Salin	Kopyala
 Tempel	Yapıştır
 Keyframe disalin	Anahtar kareler kopyalandı
 Keyframe ditempel	Anahtar kareler yapıştırıldı
+Pangkas	Kırp
+Bebas	Serbest
+Kiri	Sol
+Atas	Üst
+Kanan	Sağ
+Bawah	Alt
+Balik horizontal	Yatay çevir
+Balik vertikal	Dikey çevir
+AI Upscale 4K (saat ekspor)	YZ ile 4K büyütme (dışa aktarırken)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	YZ büyütme dışa aktarırken çalışır — video çok daha uzun sürer
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	YZ büyütme dışa aktarırken çalışır — Dışa aktarmada 4K seçin

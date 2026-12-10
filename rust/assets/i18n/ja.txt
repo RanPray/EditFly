@@ -285,3 +285,14 @@ Salin	コピー
 Tempel	貼り付け
 Keyframe disalin	キーフレームをコピー
 Keyframe ditempel	キーフレームを貼り付け
+Pangkas	トリミング
+Bebas	フリー
+Kiri	左
+Atas	上
+Kanan	右
+Bawah	下
+Balik horizontal	左右反転
+Balik vertikal	上下反転
+AI Upscale 4K (saat ekspor)	AIアップスケール4K（書き出し時）
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	書き出し時にAIアップスケール — 動画はかなり時間がかかります
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	書き出し時にAIアップスケール — 書き出しで4Kを選択

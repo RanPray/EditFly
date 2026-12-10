@@ -285,3 +285,14 @@ Salin	복사
 Tempel	붙여넣기
 Keyframe disalin	키프레임 복사됨
 Keyframe ditempel	키프레임 붙여넣음
+Pangkas	자르기
+Bebas	자유
+Kiri	왼쪽
+Atas	위
+Kanan	오른쪽
+Bawah	아래
+Balik horizontal	좌우 반전
+Balik vertikal	상하 반전
+AI Upscale 4K (saat ekspor)	AI 업스케일 4K (내보낼 때)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	내보낼 때 AI 업스케일 — 영상은 훨씬 오래 걸립니다
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	내보낼 때 AI 업스케일 — 내보내기에서 4K 선택

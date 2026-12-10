@@ -285,3 +285,14 @@ Salin	คัดลอก
 Tempel	วาง
 Keyframe disalin	คัดลอกคีย์เฟรมแล้ว
 Keyframe ditempel	วางคีย์เฟรมแล้ว
+Pangkas	ครอป
+Bebas	อิสระ
+Kiri	ซ้าย
+Atas	บน
+Kanan	ขวา
+Bawah	ล่าง
+Balik horizontal	พลิกแนวนอน
+Balik vertikal	พลิกแนวตั้ง
+AI Upscale 4K (saat ekspor)	AI อัปสเกล 4K (ตอนส่งออก)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	AI อัปสเกลตอนส่งออก — วิดีโอจะใช้เวลานานขึ้นมาก
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	AI อัปสเกลตอนส่งออก — เลือก 4K ในการส่งออก

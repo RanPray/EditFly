@@ -9,6 +9,10 @@ type Plan = Arc<TypedSimplePlan>;
 
 static FACE: &[u8] = include_bytes!("../assets/models/face_yunet.onnx");
 static PERSON: &[u8] = include_bytes!("../assets/models/person_pphumanseg.onnx");
+static UPSCALE: &[u8] = include_bytes!("../assets/models/upscale_quicksrnet_x4.onnx");
+/// QuickSRNet takes fixed 128 px tiles and returns them 4x larger.
+const SR_IN: usize = 128;
+const SR_PAD: usize = 8;
 const FACE_IN: usize = 640;
 const SEG_IN: usize = 192;
 
@@ -28,6 +32,60 @@ fn face_plan() -> Option<&'static Plan> {
 fn seg_plan() -> Option<&'static Plan> {
     static P: OnceLock<Option<Plan>> = OnceLock::new();
     P.get_or_init(|| load(PERSON, [1, 3, SEG_IN, SEG_IN])).as_ref()
+}
+
+fn sr_plan() -> Option<&'static Plan> {
+    static P: OnceLock<Option<Plan>> = OnceLock::new();
+    P.get_or_init(|| load(UPSCALE, [1, 3, SR_IN, SR_IN])).as_ref()
+}
+
+/// AI upscale (QuickSRNet, 4x) towards `target` px on the long side, e.g. 960x540 to 3840x2160.
+/// Larger inputs are first shrunk to target/4 so the result lands near the target. Runs in overlapping
+/// tiles; returns None when the picture is already big enough or the model is missing.
+pub fn upscale(img: &Image, target: u32) -> Option<Image> {
+    let long = img.w.max(img.h);
+    if long == 0 || long as f32 >= target as f32 * 0.9 { return None; }
+    let plan = sr_plan()?;
+    let k = ((target as f32 / 4.0) / long as f32).min(1.0);
+    let (iw, ih) = (((img.w as f32 * k) as usize).max(1), ((img.h as f32 * k) as usize).max(1));
+    let src: Vec<[f32; 3]> = (0..iw * ih).map(|i| {
+        let (x, y) = (i % iw, i / iw);
+        let p = sample(img, (x as f32 + 0.5) / iw as f32, (y as f32 + 0.5) / ih as f32);
+        [p[0] / 255.0, p[1] / 255.0, p[2] / 255.0]
+    }).collect();
+    let (ow, oh) = (iw * 4, ih * 4);
+    let mut rgba = vec![255u8; ow * oh * 4];
+    let step = SR_IN - 2 * SR_PAD;
+    let mut ty = 0;
+    loop {
+        let mut tx = 0;
+        loop {
+            // Tile origin, padded so every tile sees its neighbours (no seams); edges repeat pixels.
+            let (x0, y0) = (tx as isize - SR_PAD as isize, ty as isize - SR_PAD as isize);
+            let input = tract_ndarray::Array4::from_shape_fn((1, 3, SR_IN, SR_IN), |(_, c, y, x)| {
+                let sx = (x0 + x as isize).clamp(0, iw as isize - 1) as usize;
+                let sy = (y0 + y as isize).clamp(0, ih as isize - 1) as usize;
+                src[sy * iw + sx][c]
+            });
+            let out = plan.run(tvec!(Tensor::from(input).into())).ok()?;
+            let o = out[0].to_plain_array_view::<f32>().ok()?;
+            for y in SR_PAD * 4..(SR_PAD + step) * 4 {
+                let gy = ty * 4 + y - SR_PAD * 4;
+                if gy >= oh { break; }
+                for x in SR_PAD * 4..(SR_PAD + step) * 4 {
+                    let gx = tx * 4 + x - SR_PAD * 4;
+                    if gx >= ow { break; }
+                    let d = (gy * ow + gx) * 4;
+                    for c in 0..3 { rgba[d + c] = (o[[0, c, y, x]].clamp(0.0, 1.0) * 255.0 + 0.5) as u8; }
+                }
+            }
+            tx += step;
+            if tx >= iw { break; }
+        }
+        ty += step;
+        if ty >= ih { break; }
+    }
+    Some(Image { w: ow as u32, h: oh as u32, rgba })
 }
 
 /// Bilinear sample of `img` at normalised (u, v), RGB 0..255.
@@ -186,5 +244,20 @@ mod tests {
         assert_eq!(cuts(&sigs), vec![1.0, 2.0]);
         let f = enhance(&Image { w: 4, h: 4, rgba: vec![60; 64] });
         assert!(f.bright > 0.0 && f.contrast > 0.0);
+    }
+}
+
+#[cfg(test)]
+mod upscale_tests {
+    use super::*;
+    #[test]
+    fn upscale_is_4x_and_keeps_colour() {
+        let (w, h) = (150u32, 90u32);
+        let rgba = (0..w * h).flat_map(|_| [200u8, 120, 40, 255]).collect();
+        let out = upscale(&Image { w, h, rgba }, 600).expect("model runs");
+        assert_eq!((out.w, out.h), (600, 360));
+        let mid = ((180 * 600 + 300) * 4) as usize;
+        for (c, want) in [200i32, 120, 40].iter().enumerate() { assert!((out.rgba[mid + c] as i32 - want).abs() < 16, "channel {c}: {}", out.rgba[mid + c]); }
+        assert!(upscale(&out, 600).is_none(), "already big enough");
     }
 }

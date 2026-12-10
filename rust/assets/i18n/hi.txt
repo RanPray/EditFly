@@ -285,3 +285,14 @@ Salin	कॉपी
 Tempel	पेस्ट
 Keyframe disalin	कीफ़्रेम कॉपी हुए
 Keyframe ditempel	कीफ़्रेम पेस्ट हुए
+Pangkas	क्रॉप
+Bebas	फ़्री
+Kiri	बायाँ
+Atas	ऊपर
+Kanan	दायाँ
+Bawah	नीचे
+Balik horizontal	क्षैतिज पलटें
+Balik vertikal	लंबवत पलटें
+AI Upscale 4K (saat ekspor)	AI अपस्केल 4K (एक्सपोर्ट पर)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	AI अपस्केल एक्सपोर्ट पर चलेगा — वीडियो में काफ़ी ज़्यादा समय लगेगा
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	AI अपस्केल एक्सपोर्ट पर — एक्सपोर्ट में 4K चुनें

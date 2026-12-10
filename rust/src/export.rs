@@ -76,9 +76,12 @@ impl<'a> Renderer<'a> {
             let c = &self.p.clips[ci];
             let max = self.w.max(self.h);
             let img = if c.item.video {
-                self.src.frame(&c.item, st, max)
+                self.src.frame(&c.item, st, max).map(|im| if c.ai.upscale { crate::ai::upscale(&im, max).unwrap_or(im) } else { im })
             } else {
-                if self.still.as_ref().map(|s| s.0) != Some(c.item.id) { self.still = self.src.still(&c.item, max).map(|im| (c.item.id, im)); }
+                if self.still.as_ref().map(|s| s.0) != Some(c.item.id) {
+                    // A photo is upscaled once, when it is first needed.
+                    self.still = self.src.still(&c.item, max).map(|im| (c.item.id, if c.ai.upscale { crate::ai::upscale(&im, max).unwrap_or(im) } else { im }));
+                }
                 self.still.as_ref().filter(|s| s.0 == c.item.id).map(|s| s.1.clone())
             };
             // A video frame that cannot be read (end of file, decoder hiccup) keeps the clip's previous frame.

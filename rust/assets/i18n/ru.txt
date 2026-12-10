@@ -285,3 +285,14 @@ Salin	Копировать
 Tempel	Вставить
 Keyframe disalin	Ключевые кадры скопированы
 Keyframe ditempel	Ключевые кадры вставлены
+Pangkas	Кадрировать
+Bebas	Свободно
+Kiri	Слева
+Atas	Сверху
+Kanan	Справа
+Bawah	Снизу
+Balik horizontal	Отразить по горизонтали
+Balik vertikal	Отразить по вертикали
+AI Upscale 4K (saat ekspor)	ИИ-апскейл 4K (при экспорте)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	ИИ-апскейл при экспорте — видео займёт намного больше времени
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	ИИ-апскейл при экспорте — выберите 4K в экспорте

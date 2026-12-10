@@ -69,8 +69,9 @@ pub fn build(p: &Project, t: f64, w: u32, h: u32, watermark: bool) -> Built {
         let c = &p.clips[ci];
         let st = c.src_time(lt);
         clip = Some((ci, st));
-        let (iw, ih) = (c.item.w as f32, c.item.h as f32);
+        let (iw, ih) = c.size();
         let key = clip_key(c.item.id);
+        let win = c.uv_window();
         let xf = project::transform(c, lt, aspect);
         if p.bg_blur > 0.0 {
             // Blurred, darkened copy filling the frame behind the clip (CapCut's canvas blur).
@@ -78,6 +79,7 @@ pub fn build(p: &Project, t: f64, w: u32, h: u32, watermark: bool) -> Built {
             let mut b = DrawLayer::new(key);
             b.u.xf = [sw / 2.0, sh / 2.0, iw * k, ih * k];
             b.u.xf2 = [0.0, xf.opacity, 0.0, 0.0];
+            b.u.crop = win;
             b.u.outp = [sw, sh, short / 1080.0, lt as f32];
             b.u.grade2[1] = 1.0;
             b.u.fx[0] = [crate::fx::GPU_BGBLUR as f32, p.bg_blur, 0.2, 0.0];
@@ -86,6 +88,7 @@ pub fn build(p: &Project, t: f64, w: u32, h: u32, watermark: bool) -> Built {
         let (cx, cy, fw, fh) = project::place(iw, ih, sw, sh, &xf);
         let mut l = DrawLayer::new(key);
         fill(&mut l, &xf, cx, cy, fw, fh, &c.fx, w, h, lt);
+        l.u.crop = win;
         let f = c.filter;
         l.u.grade = [f.bright, f.contrast, f.sat, f.warm];
         l.u.grade2[0] = f.vig;

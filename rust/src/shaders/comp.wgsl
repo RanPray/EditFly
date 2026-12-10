@@ -11,6 +11,7 @@ struct L {
     face: vec4<f32>,   // face box in layer uv: cx, cy, w, h (w = 0: none)
     face2: vec4<f32>,  // mode (0 blur, 1 mosaic), amount, 0, 0
     fx: array<vec4<f32>, 32>,
+    crop: vec4<f32>,   // texture window x, y, w, h (w = 0: whole); negative size mirrors
 };
 
 @group(0) @binding(0) var<uniform> u: L;
@@ -43,9 +44,11 @@ fn hash1(n: f32) -> f32 { return fract(sin(n * 127.1 + 311.7) * 43758.547); }
 // One layer pixel (premultiplied), transparent outside the layer.
 fn raw(uv: vec2<f32>) -> vec4<f32> {
     if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) { return vec4(0.0); }
-    var c = textureSampleLevel(tex, samp, uv, 0.0);
+    var t = uv;
+    if (u.crop.z != 0.0) { t = u.crop.xy + uv * u.crop.zw; }
+    var c = textureSampleLevel(tex, samp, t, 0.0);
     if (u.mask.x > 0.5) {
-        let m = textureSampleLevel(mask_tex, samp, uv, 0.0).r;
+        let m = textureSampleLevel(mask_tex, samp, t, 0.0).r;
         c.a = c.a * smoothstep(u.mask.y - u.mask.z * 0.5, u.mask.y + u.mask.z * 0.5, m);
     }
     return vec4(c.rgb * c.a, c.a);

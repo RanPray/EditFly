@@ -285,3 +285,14 @@ Salin	Salin
 Tempel	Tampal
 Keyframe disalin	Keyframe disalin
 Keyframe ditempel	Keyframe ditampal
+Pangkas	Pangkas
+Bebas	Bebas
+Kiri	Kiri
+Atas	Atas
+Kanan	Kanan
+Bawah	Bawah
+Balik horizontal	Terbalik mendatar
+Balik vertikal	Terbalik menegak
+AI Upscale 4K (saat ekspor)	AI Upscale 4K (semasa eksport)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	AI Upscale berjalan semasa eksport — video jauh lebih lama
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	AI Upscale semasa eksport — pilih 4K di Eksport

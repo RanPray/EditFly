@@ -285,3 +285,14 @@ Salin	Copiar
 Tempel	Colar
 Keyframe disalin	Keyframes copiados
 Keyframe ditempel	Keyframes colados
+Pangkas	Cortar
+Bebas	Livre
+Kiri	Esquerda
+Atas	Topo
+Kanan	Direita
+Bawah	Base
+Balik horizontal	Espelhar horizontal
+Balik vertikal	Espelhar vertical
+AI Upscale 4K (saat ekspor)	Upscale IA 4K (ao exportar)
+AI Upscale aktif saat ekspor — video jadi jauh lebih lama	O upscale IA roda ao exportar — o vídeo demora bem mais
+AI Upscale aktif saat ekspor — pilih 4K di Ekspor	O upscale IA roda ao exportar — escolha 4K em Exportar
