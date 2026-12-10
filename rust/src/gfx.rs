@@ -12,7 +12,7 @@ pub struct Quad {
     pub uv: [f32; 4],
     pub color: [f32; 4],
     pub color2: [f32; 4],
-    pub params: [f32; 4], // radius, kind (0 fill, 1 glyph, 2 gradient, 3 shadow), softness, border
+    pub params: [f32; 4], // radius, kind (0 fill, 1 glyph, 2 gradient, 3 shadow, 4 thumbnail, 5/6 stage slot), softness, border
 }
 
 #[repr(C)]
@@ -31,7 +31,22 @@ pub struct Frame {
     pub under: Vec<Quad>, // drawn on `final` before the glass (shadows of glass panels)
     pub glass: Vec<Glass>,
     pub over: Vec<Quad>,
+    pub uploads: Vec<Upload>,
+    /// Editor preview: layers to composite; the result is shown through stage slot 0.
+    pub comp: Option<CompJob>,
 }
+
+pub struct CompJob { pub w: u32, pub h: u32, pub layers: Vec<crate::comp::DrawLayer>, pub puts: Vec<(u64, crate::media::Image)> }
+
+/// RGBA8 pixels to put in a picture texture before drawing.
+pub struct Upload { pub target: PicTarget, pub x: u32, pub y: u32, pub w: u32, pub h: u32, pub rgba: Vec<u8> }
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum PicTarget { Thumbs, Stage(usize) }
+
+/// Side of the square thumbnail texture; thumbnails live in cells of `THUMB` pixels.
+pub const PICS: u32 = 2048;
+pub const THUMB: u32 = 128;
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
@@ -85,6 +100,10 @@ pub struct Renderer {
     u_v: wgpu::Buffer,
     u_present: wgpu::Buffer,
     atlas_tex: wgpu::Texture,
+    atlas_view: wgpu::TextureView,
+    pics: Tex,
+    stage: [(Tex, u32, u32); 2],
+    shape_bgl: wgpu::BindGroupLayout,
     glass_bgl: wgpu::BindGroupLayout,
     blit_bgl: wgpu::BindGroupLayout,
     shape_bg: wgpu::BindGroup,
@@ -98,6 +117,8 @@ pub struct Renderer {
     present_pipe: Option<(wgpu::TextureFormat, wgpu::RenderPipeline)>,
     targets: Option<Targets>,
     bufs: [Option<(wgpu::Buffer, u64)>; 4],
+    pub comp: crate::comp::Comp,
+    comp_gen: u64,
 }
 
 const PREMUL: wgpu::BlendState = wgpu::BlendState {
@@ -149,18 +170,13 @@ impl Renderer {
         });
         let atlas_view = atlas_tex.create_view(&Default::default());
 
-        let shape_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("shape"), entries: &[entry_uniform(), entry_tex(1), entry_sampler()] });
+        let shape_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("shape"), entries: &[entry_uniform(), entry_tex(1), entry_sampler(), entry_tex(3), entry_tex(4), entry_tex(5)] });
+        let pics = tex(&device, PICS, PICS, WORK_FORMAT, "pics");
+        let stage = [(tex(&device, 1, 1, WORK_FORMAT, "stage0"), 1, 1), (tex(&device, 1, 1, WORK_FORMAT, "stage1"), 1, 1)];
         let glass_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("glass"), entries: &[entry_uniform(), entry_tex(1), entry_sampler(), entry_tex(3)] });
         let blit_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("blit"), entries: &[entry_uniform(), entry_tex(1), entry_sampler()] });
-        let shape_bg = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("shape"),
-            layout: &shape_bgl,
-            entries: &[
-                wgpu::BindGroupEntry { binding: 0, resource: globals.as_entire_binding() },
-                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&atlas_view) },
-                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(&sampler) },
-            ],
-        });
+        let shape_bg = Self::make_shape_bg(&device, &shape_bgl, &globals, &atlas_view, &sampler, &pics.view, [&stage[0].0.view, &stage[1].0.view]);
+        let comp = crate::comp::Comp::new(&device, &queue);
 
         let module = |label: &str, src: &str| device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some(label), source: wgpu::ShaderSource::Wgsl(src.into()) });
         let shape_shader = module("shape", include_str!("shaders/shape.wgsl"));
@@ -203,10 +219,73 @@ impl Renderer {
         let down_pipe = Self::blit_pipe(&device, &blit_shader, &blit_layout, "fs_down", WORK_FORMAT, None);
 
         Renderer {
-            device, queue, sampler, globals, u_down, u_h, u_v, u_present, atlas_tex,
+            device, queue, sampler, globals, u_down, u_h, u_v, u_present, atlas_tex, atlas_view, pics, stage, shape_bgl,
             glass_bgl, blit_bgl, shape_bg, shape_pipe, glass_pipe, blur_pipe, copy_pipe, down_pipe,
             blit_shader, blit_layout, present_pipe: None, targets: None, bufs: [None, None, None, None],
+            comp, comp_gen: 0,
         }
+    }
+
+    fn make_shape_bg(device: &wgpu::Device, bgl: &wgpu::BindGroupLayout, globals: &wgpu::Buffer, atlas: &wgpu::TextureView, sampler: &wgpu::Sampler, pics: &wgpu::TextureView, stage: [&wgpu::TextureView; 2]) -> wgpu::BindGroup {
+        device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("shape"),
+            layout: bgl,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: globals.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(atlas) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(sampler) },
+                wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::TextureView(pics) },
+                wgpu::BindGroupEntry { binding: 4, resource: wgpu::BindingResource::TextureView(stage[0]) },
+                wgpu::BindGroupEntry { binding: 5, resource: wgpu::BindingResource::TextureView(stage[1]) },
+            ],
+        })
+    }
+
+    /// Largest picture side this GPU can hold, capped to keep memory low.
+    pub fn max_pic(&self) -> u32 { self.device.limits().max_texture_dimension_2d.min(4096) }
+
+    fn apply_uploads(&mut self, ups: &[Upload]) {
+        let mut rebind = false;
+        for u in ups {
+            if u.w == 0 || u.h == 0 || u.rgba.len() < (u.w * u.h * 4) as usize { continue; }
+            let target = match u.target {
+                PicTarget::Thumbs => {
+                    if u.x + u.w > PICS || u.y + u.h > PICS { continue; }
+                    &self.pics.tex
+                }
+                PicTarget::Stage(i) => {
+                    let i = i.min(1);
+                    let max = self.max_pic();
+                    if u.w > max || u.h > max { continue; }
+                    if self.stage[i].1 != u.w || self.stage[i].2 != u.h {
+                        self.stage[i] = (tex(&self.device, u.w, u.h, WORK_FORMAT, "stage"), u.w, u.h);
+                        rebind = true;
+                    }
+                    &self.stage[i].0.tex
+                }
+            };
+            let (x, y) = if matches!(u.target, PicTarget::Stage(_)) { (0, 0) } else { (u.x, u.y) };
+            self.queue.write_texture(
+                wgpu::TexelCopyTextureInfo { texture: target, mip_level: 0, origin: wgpu::Origin3d { x, y, z: 0 }, aspect: wgpu::TextureAspect::All },
+                &u.rgba[..(u.w * u.h * 4) as usize],
+                wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(u.w * 4), rows_per_image: Some(u.h) },
+                wgpu::Extent3d { width: u.w, height: u.h, depth_or_array_layers: 1 },
+            );
+        }
+        if rebind { self.rebind(); }
+    }
+
+    fn rebind(&mut self) {
+        let s0 = self.comp.view().unwrap_or(&self.stage[0].0.view);
+        self.shape_bg = Self::make_shape_bg(&self.device, &self.shape_bgl, &self.globals, &self.atlas_view, &self.sampler, &self.pics.view, [s0, &self.stage[1].0.view]);
+    }
+
+    fn run_comp(&mut self, job: &CompJob) {
+        for (k, img) in &job.puts { self.comp.put(*k, img); }
+        let mut layers = job.layers.clone();
+        crate::scene::size_layers(&mut layers, |k| self.comp.size(k));
+        self.comp.render(job.w, job.h, &layers);
+        if self.comp.generation != self.comp_gen { self.comp_gen = self.comp.generation; self.rebind(); }
     }
 
     fn blit_pipe(device: &wgpu::Device, shader: &wgpu::ShaderModule, layout: &wgpu::PipelineLayout, fs: &str, format: wgpu::TextureFormat, blend: Option<wgpu::BlendState>) -> wgpu::RenderPipeline {
@@ -292,6 +371,8 @@ impl Renderer {
     pub fn render(&mut self, frame: &Frame, atlas: &mut Atlas, w: u32, h: u32, scale: f32) {
         self.ensure_targets(w, h);
         self.sync_atlas(atlas);
+        self.apply_uploads(&frame.uploads);
+        if let Some(job) = &frame.comp { self.run_comp(job); }
         self.queue.write_buffer(&self.globals, 0, bytemuck::bytes_of(&Globals { size: [w as f32, h as f32], srgb: 0.0, scale }));
         // Blur radius follows screen density so the frost looks the same on every phone.
         let spread = (scale * 0.9).max(1.0);

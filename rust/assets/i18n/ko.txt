@@ -1,0 +1,244 @@
+Pengaturan	설정
+Buat sesuatu	움직이는 무언가를
+yang bergerak.	만들어 보세요.
+Proyek baru	새 프로젝트
+Pilih foto & video untuk mulai edit	사진과 동영상을 골라 편집을 시작하세요
+Impor	가져오기
+Kanvas	캔버스
+Proyek	프로젝트
+Belum ada proyek	아직 프로젝트가 없어요
+Tekan “Proyek baru” atau coba template.	“새 프로젝트”를 누르거나 템플릿을 사용해 보세요.
+Coba template	템플릿 사용해 보기
+Semua	전체
+Teks	텍스트
+Slideshow Halus	부드러운 슬라이드쇼
+Teks Kinetik	키네틱 텍스트
+Zoom Wajah	얼굴 줌
+Gepeng Pelan	천천히 납작하게
+3 foto · musik	사진 3장 · 음악
+5 foto	사진 5장
+2 foto	사진 2장
+1 foto	사진 1장
+1 foto · AI	사진 1장 · AI
+teks saja	텍스트만
+Tampilan	화면
+Bahasa	언어
+Ikuti HP	휴대폰 설정 따름
+Kaca	글래스
+Sedang	보통
+Kurangi gerakan	동작 줄이기
+Mati	끔
+Ekspor	내보내기
+Resolusi default	기본 해상도
+Tentang	정보
+Kontributor	기여자
+Dibuat dengan	사용 기술
+Editor sedang dipindah ke Rust — segera hadir	편집기를 Rust로 옮기는 중 — 곧 제공
+Pilih media	미디어 선택
+Tambah media	미디어 추가
+Video	동영상
+Foto	사진
+Izinkan akses galeri	갤러리 접근 허용
+EditFly perlu membuka foto & video kamu.	EditFly가 사진과 동영상을 열어야 합니다.
+Izinkan	허용
+Belum ada foto atau video	아직 사진이나 동영상이 없습니다
+Rekam atau unduh dulu, lalu buka lagi.	먼저 촬영하거나 다운로드한 뒤 다시 여세요.
+Memuat galeri…	갤러리 불러오는 중…
+Ketuk untuk memilih	눌러서 선택
+dipilih	개 선택됨
+Tambah	추가
+Mulai edit	편집 시작
+Asli	원본
+Ketuk klip untuk mengedit · cubit untuk zoom	클립을 눌러 편집 · 핀치로 확대
+Potong	분할
+Durasi	길이
+Kecepatan	속도
+Animasi	애니메이션
+Filter	필터
+Keyframe	키프레임
+Fade	페이드
+Duplikat	복제
+Reset	초기화
+Hapus	삭제
+Rasio	비율
+Edit klip	클립 편집
+Lama tampil	표시 시간
+Suara hanya ikut diekspor pada kecepatan 1x.	소리는 1x 속도에서만 내보내집니다.
+Tanpa	없음
+Zoom masuk	줌 인
+Zoom keluar	줌 아웃
+Geser kiri	왼쪽으로 밀기
+Geser kanan	오른쪽으로 밀기
+Guncang	흔들기
+Denyut	펄스
+Putar	재생
+Cerah	밝게
+Hangat	따뜻하게
+Dingin	차갑게
+Pudar	바랜
+Hitam putih	흑백
+Kecerahan	밝기
+Kontras	대비
+Saturasi	채도
+Vinyet	비네트
+RESOLUSI	해상도
+Watermark EditFly	EditFly 워터마크
+Ekspor video	동영상 내보내기
+Mengekspor video	동영상 내보내는 중
+Batal	취소
+Transisi fade dipasang	페이드 전환 추가됨
+Transisi dilepas	전환 제거됨
+Pilih klip di timeline dulu	먼저 타임라인에서 클립을 선택하세요
+Geser playhead ke tengah klip	재생 헤드를 클립 안으로 옮기세요
+Proyek perlu minimal satu klip	프로젝트에는 클립이 하나 이상 필요합니다
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	키프레임 추가됨 — 미리보기를 드래그/핀치해 애니메이션
+Keyframe dihapus	키프레임 삭제됨
+Segera hadir	곧 제공
+Proyek dihapus	프로젝트 삭제됨
+Ketuk lagi untuk menghapus	한 번 더 눌러 삭제
+Tersimpan di	저장 위치:
+Ekspor gagal	내보내기 실패
+Proyek kosong	프로젝트가 비어 있습니다
+Dibatalkan	취소됨
+Media tidak bisa dibaca	미디어를 읽을 수 없습니다
+Resolusi ini tidak didukung encoder HP	휴대폰 인코더가 이 해상도를 지원하지 않습니다
+Tidak bisa membuat file di galeri	갤러리에 파일을 만들 수 없습니다
+Muxer gagal	먹서 실패
+Encoder macet	인코더가 멈췄습니다
+Encoder tidak menghasilkan video	인코더가 동영상을 만들지 못했습니다
+klip	클립
+Hari ini	오늘
+Kemarin	어제
+hari lalu	일 전
+Editor video & motion open-source	오픈 소스 동영상 · 모션 편집기
+Alat proyek	프로젝트 도구
+Pilih	선택
+Pakai template	템플릿 사용
+Hitam	검정
+Blur ringan	약한 흐림
+Blur kuat	강한 흐림
+Gerak	모션
+Cahaya	빛
+Gaya	스타일
+Efek sudah penuh	효과 한도에 도달했습니다
+Pasang efek dulu	먼저 효과를 추가하세요
+Latar dihapus — pilih Kanvas untuk latar blur	배경 제거됨 — 흐린 배경은 캔버스에서 선택
+Pisah adegan hanya untuk video	장면 분할은 동영상에서만 됩니다
+Musik dipasang — suara klip diganti musik saat ekspor	음악 추가됨 — 내보낼 때 클립 소리가 음악으로 바뀝니다
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	템플릿 슬롯이 됨 — 다른 사람이 자신의 사진으로 바꿉니다
+Slot dilepas	슬롯 해제됨
+AI sedang bekerja di HP…	휴대폰에서 AI 작업 중…
+Tidak ada wajah terdeteksi	얼굴이 감지되지 않았습니다
+Wajah dilacak	얼굴 추적 완료
+Warna diperbaiki otomatis	색상 자동 보정됨
+Tidak ada pergantian adegan	장면 전환이 없어요
+Zoom ke wajah dipasang	얼굴 줌 추가됨
+Reframe otomatis dipasang	자동 리프레임 적용됨
+Stiker	스티커
+Edit teks	텍스트 편집
+Efek	효과
+Musik	음악
+Simpan .preset	.preset 저장
+AI di HP	기기 내 AI
+Foto sampul	커버 사진
+FRAME RATE	프레임 속도
+Ekspor Live Photo	Live Photo 내보내기
+Ekspor foto	사진 내보내기
+Preset efek	효과 프리셋
+Simpan sebagai .efek	.efek로 저장
+Hapus efek	효과 제거
+Ketuk untuk mengetik	눌러서 입력
+Ukuran	크기
+SENSOR WAJAH (DILACAK OTOMATIS)	얼굴 가리기 (자동 추적)
+Mosaik	모자이크
+Kekuatan	강도
+Hapus latar (tanpa green screen)	배경 제거 (그린 스크린 없이)
+Perbaiki warna otomatis	자동 색 보정
+Reframe ikuti wajah	얼굴 따라 리프레임
+Zoom pelan ke wajah	얼굴로 천천히 줌
+Pisah per adegan	장면별 분할
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	클립 주변의 빈 공간을 흐린 복사본으로 채웁니다.
+Mulai dari	시작 위치
+Lepas musik	음악 제거
+Memuat lagu…	노래 불러오는 중…
+Tidak ada lagu di HP	휴대폰에 노래가 없습니다
+Selesai	완료
+Edit	편집
+Template	템플릿
+Template diimpor:	템플릿 가져옴:
+Efek diimpor:	효과 가져옴:
+File ini tidak dikenali	인식할 수 없는 파일입니다
+Lagu impor	가져온 노래
+Lagu diimpor — pilih di Musik saat edit	노래 가져옴 — 편집 중 음악에서 선택하세요
+Tidak bisa menyimpan media	미디어를 저장할 수 없습니다
+Disimpan ke	저장 위치:
+Menyimpan .preset…	.preset 저장 중…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	파일 관리자에서 .preset, .efek 또는 노래 파일을 열고 EditFly를 선택하세요 (열려 있으면 먼저 EditFly를 닫으세요).
+Tutorial	튜토리얼
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	템플릿을 누르고 사진을 고르면 끝. .preset은 파일 관리자에서 가져오세요.
+File	파일
+Impor .preset / .efek / lagu	.preset / .efek / 노래 가져오기
+Template tersimpan	저장된 템플릿
+Polos	기본
+Kotak	사각형
+Stabilo	형광펜
+Bayangan	그림자
+Rotasi	회전
+Mereda	감쇠
+Gepeng	찌그러뜨리기
+Mulai	시작
+Arah	방향
+Melebar	넓게
+Meninggi	높게
+Pelan	부드럽게
+Bolak-balik	왕복
+Kenyal	탄력
+Blur gerak	모션 블러
+Ayun	흔들기
+Sudut	모서리
+Pantul	바운스
+Tinggi	높음
+Derajat/detik	도/초
+Sampel	샘플 수
+Blur Arah	방향 블러
+Jarak	거리
+Halus kulit	피부 보정
+Intensitas	강도
+Di akhir	끝에
+Awal	시작
+Akhir	끝
+Opasitas min	최소 불투명도
+Kedip	깜빡임
+Berdenyut	맥동
+Geser	밀림
+Irisan	조각 수
+Frekuensi	빈도
+Garis	줄
+Jarak garis	줄 간격
+Geser warna	색상 이동
+Ketajaman	선명도
+Kejelasan	명료도
+Gradien	그라데이션
+Opasitas	불투명도
+Warna	색상
+Cermin	미러
+Kiri-kanan	좌우
+Atas-bawah	상하
+4 sisi	4방향
+Gelap	어둡기
+Tebal	두께
+File .preset rusak	.preset 파일이 손상되었습니다
+siap pakai	바로 사용
+foto/video	사진/동영상
+musik	음악
+teks	텍스트
+foto/video (1)	사진/동영상
+Periksa update	업데이트 확인
+Unduh update	업데이트 다운로드
+tersedia	사용 가능
+Memeriksa…	확인 중…
+Memeriksa update…	업데이트 확인 중…
+EditFly sudah versi terbaru	EditFly가 최신 버전입니다
+Tidak bisa memeriksa update	업데이트를 확인할 수 없습니다
+Update EditFly tersedia:	EditFly 업데이트 있음:
+buka Pengaturan untuk mengunduh	설정에서 다운로드하세요

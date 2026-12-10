@@ -1,0 +1,244 @@
+Pengaturan	Настройки
+Buat sesuatu	Создай то,
+yang bergerak.	что движется.
+Proyek baru	Новый проект
+Pilih foto & video untuk mulai edit	Выберите фото и видео, чтобы начать монтаж
+Impor	Импорт
+Kanvas	Холст
+Proyek	Проекты
+Belum ada proyek	Пока нет проектов
+Tekan “Proyek baru” atau coba template.	Нажмите «Новый проект» или попробуйте шаблон.
+Coba template	Попробовать шаблон
+Semua	Все
+Teks	Текст
+Slideshow Halus	Плавное слайд-шоу
+Teks Kinetik	Кинетический текст
+Zoom Wajah	Зум на лицо
+Gepeng Pelan	Медленное сжатие
+3 foto · musik	3 фото · музыка
+5 foto	5 фото
+2 foto	2 фото
+1 foto	1 фото
+1 foto · AI	1 фото · ИИ
+teks saja	только текст
+Tampilan	Оформление
+Bahasa	Язык
+Ikuti HP	Как в телефоне
+Kaca	Стекло
+Sedang	Средне
+Kurangi gerakan	Уменьшить движение
+Mati	Выкл
+Ekspor	Экспорт
+Resolusi default	Разрешение по умолчанию
+Tentang	О приложении
+Kontributor	Участники
+Dibuat dengan	Сделано с помощью
+Editor sedang dipindah ke Rust — segera hadir	Редактор переносится на Rust — скоро
+Pilih media	Выбрать медиа
+Tambah media	Добавить медиа
+Video	Видео
+Foto	Фото
+Izinkan akses galeri	Разрешить доступ к галерее
+EditFly perlu membuka foto & video kamu.	EditFly нужен доступ к вашим фото и видео.
+Izinkan	Разрешить
+Belum ada foto atau video	Пока нет фото и видео
+Rekam atau unduh dulu, lalu buka lagi.	Сначала снимите или скачайте что-нибудь.
+Memuat galeri…	Загрузка галереи…
+Ketuk untuk memilih	Нажмите, чтобы выбрать
+dipilih	выбрано
+Tambah	Добавить
+Mulai edit	Начать монтаж
+Asli	Оригинал
+Ketuk klip untuk mengedit · cubit untuk zoom	Нажмите на клип для правки · щипок для зума
+Potong	Разрезать
+Durasi	Длительность
+Kecepatan	Скорость
+Animasi	Анимация
+Filter	Фильтр
+Keyframe	Ключевой кадр
+Fade	Затухание
+Duplikat	Дублировать
+Reset	Сброс
+Hapus	Удалить
+Rasio	Формат
+Edit klip	Изменить клип
+Lama tampil	Длительность
+Suara hanya ikut diekspor pada kecepatan 1x.	Звук экспортируется только при скорости 1x.
+Tanpa	Нет
+Zoom masuk	Приближение
+Zoom keluar	Отдаление
+Geser kiri	Сдвиг влево
+Geser kanan	Сдвиг вправо
+Guncang	Тряска
+Denyut	Пульсация
+Putar	Воспроизвести
+Cerah	Яркий
+Hangat	Тёплый
+Dingin	Холодный
+Pudar	Выцветший
+Hitam putih	Чёрно-белый
+Kecerahan	Яркость
+Kontras	Контраст
+Saturasi	Насыщенность
+Vinyet	Виньетка
+RESOLUSI	РАЗРЕШЕНИЕ
+Watermark EditFly	Водяной знак EditFly
+Ekspor video	Экспорт видео
+Mengekspor video	Экспорт видео
+Batal	Отмена
+Transisi fade dipasang	Переход «затухание» добавлен
+Transisi dilepas	Переход удалён
+Pilih klip di timeline dulu	Сначала выберите клип на таймлайне
+Geser playhead ke tengah klip	Поставьте курсор внутрь клипа
+Proyek perlu minimal satu klip	В проекте должен быть хотя бы один клип
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	Ключевой кадр добавлен — двигайте/щипайте превью для анимации
+Keyframe dihapus	Ключевой кадр удалён
+Segera hadir	Скоро
+Proyek dihapus	Проект удалён
+Ketuk lagi untuk menghapus	Нажмите ещё раз, чтобы удалить
+Tersimpan di	Сохранено в
+Ekspor gagal	Ошибка экспорта
+Proyek kosong	Проект пуст
+Dibatalkan	Отменено
+Media tidak bisa dibaca	Не удаётся прочитать медиа
+Resolusi ini tidak didukung encoder HP	Кодировщик телефона не поддерживает это разрешение
+Tidak bisa membuat file di galeri	Не удаётся создать файл в галерее
+Muxer gagal	Ошибка мультиплексора
+Encoder macet	Кодировщик завис
+Encoder tidak menghasilkan video	Кодировщик не создал видео
+klip	клипов
+Hari ini	Сегодня
+Kemarin	Вчера
+hari lalu	дн. назад
+Editor video & motion open-source	Видео- и моушн-редактор с открытым кодом
+Alat proyek	Инструменты проекта
+Pilih	Выбрать
+Pakai template	Использовать шаблон
+Hitam	Чёрный
+Blur ringan	Лёгкое размытие
+Blur kuat	Сильное размытие
+Gerak	Движение
+Cahaya	Свет
+Gaya	Стиль
+Efek sudah penuh	Достигнут лимит эффектов
+Pasang efek dulu	Сначала добавьте эффект
+Latar dihapus — pilih Kanvas untuk latar blur	Фон удалён — выберите «Холст» для размытого фона
+Pisah adegan hanya untuk video	Разделение на сцены только для видео
+Musik dipasang — suara klip diganti musik saat ekspor	Музыка добавлена — звук клипов заменится при экспорте
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	Теперь это слот шаблона — другие заменят клип своим фото
+Slot dilepas	Слот снят
+AI sedang bekerja di HP…	ИИ работает на телефоне…
+Tidak ada wajah terdeteksi	Лица не найдены
+Wajah dilacak	Лица отслежены
+Warna diperbaiki otomatis	Цвета исправлены автоматически
+Tidak ada pergantian adegan	Смены сцен не найдены
+Zoom ke wajah dipasang	Зум на лицо добавлен
+Reframe otomatis dipasang	Авто-кадрирование применено
+Stiker	Стикеры
+Edit teks	Изменить текст
+Efek	Эффекты
+Musik	Музыка
+Simpan .preset	Сохранить .preset
+AI di HP	ИИ на устройстве
+Foto sampul	Обложка
+FRAME RATE	ЧАСТОТА КАДРОВ
+Ekspor Live Photo	Экспорт Live Photo
+Ekspor foto	Экспорт фото
+Preset efek	Пресеты эффектов
+Simpan sebagai .efek	Сохранить как .efek
+Hapus efek	Удалить эффект
+Ketuk untuk mengetik	Нажмите, чтобы ввести текст
+Ukuran	Размер
+SENSOR WAJAH (DILACAK OTOMATIS)	СКРЫТЬ ЛИЦА (АВТОТРЕКИНГ)
+Mosaik	Мозаика
+Kekuatan	Сила
+Hapus latar (tanpa green screen)	Удалить фон (без хромакея)
+Perbaiki warna otomatis	Автокоррекция цвета
+Reframe ikuti wajah	Кадрировать по лицам
+Zoom pelan ke wajah	Плавный зум на лицо
+Pisah per adegan	Разделить по сценам
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	Заполняет пустое место вокруг клипа его размытой копией.
+Mulai dari	Начать с
+Lepas musik	Убрать музыку
+Memuat lagu…	Загрузка треков…
+Tidak ada lagu di HP	На телефоне нет треков
+Selesai	Готово
+Edit	Изменить
+Template	Шаблоны
+Template diimpor:	Шаблон импортирован:
+Efek diimpor:	Эффект импортирован:
+File ini tidak dikenali	Файл не распознан
+Lagu impor	Импортированный трек
+Lagu diimpor — pilih di Musik saat edit	Трек импортирован — выберите его в «Музыке» при монтаже
+Tidak bisa menyimpan media	Не удаётся сохранить медиа
+Disimpan ke	Сохранено в
+Menyimpan .preset…	Сохранение .preset…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Откройте файл .preset, .efek или трек в файловом менеджере и выберите EditFly (сначала закройте EditFly, если он открыт).
+Tutorial	Обучение
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Нажмите на шаблон, выберите фото — готово. Импортируйте .preset через файловый менеджер.
+File	Файлы
+Impor .preset / .efek / lagu	Импорт .preset / .efek / трека
+Template tersimpan	Сохранённые шаблоны
+Polos	Простой
+Kotak	Прямоугольник
+Stabilo	Маркер
+Bayangan	Тень
+Rotasi	Поворот
+Mereda	Затухание
+Gepeng	Сплющить
+Mulai	Начало
+Arah	Направление
+Melebar	Шире
+Meninggi	Выше
+Pelan	Плавно
+Bolak-balik	Туда-обратно
+Kenyal	Пружина
+Blur gerak	Размытие движения
+Ayun	Качание
+Sudut	Угол
+Pantul	Прыжки
+Tinggi	Высокое
+Derajat/detik	Градусов/с
+Sampel	Сэмплы
+Blur Arah	Направленное размытие
+Jarak	Расстояние
+Halus kulit	Мягкая кожа
+Intensitas	Интенсивность
+Di akhir	В конце
+Awal	Начало
+Akhir	Конец
+Opasitas min	Мин. непрозрачность
+Kedip	Мерцание
+Berdenyut	Пульсация
+Geser	Сдвиг
+Irisan	Полосы
+Frekuensi	Частота
+Garis	Линии
+Jarak garis	Шаг линий
+Geser warna	Сдвиг цвета
+Ketajaman	Резкость
+Kejelasan	Чёткость
+Gradien	Градиент
+Opasitas	Непрозрачность
+Warna	Цвет
+Cermin	Зеркало
+Kiri-kanan	Лево-право
+Atas-bawah	Верх-низ
+4 sisi	4 стороны
+Gelap	Затемнение
+Tebal	Толщина
+File .preset rusak	Файл .preset повреждён
+siap pakai	готов к работе
+foto/video	фото/видео
+musik	музыка
+teks	текст
+foto/video (1)	фото/видео
+Periksa update	Проверить обновления
+Unduh update	Скачать обновление
+tersedia	доступно
+Memeriksa…	Проверка…
+Memeriksa update…	Проверка обновлений…
+EditFly sudah versi terbaru	У вас последняя версия EditFly
+Tidak bisa memeriksa update	Не удалось проверить обновления
+Update EditFly tersedia:	Доступно обновление EditFly:
+buka Pengaturan untuk mengunduh	откройте Настройки, чтобы скачать

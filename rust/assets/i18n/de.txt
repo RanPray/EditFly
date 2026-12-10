@@ -1,0 +1,244 @@
+Pengaturan	Einstellungen
+Buat sesuatu	Mach etwas,
+yang bergerak.	das sich bewegt.
+Proyek baru	Neues Projekt
+Pilih foto & video untuk mulai edit	Wähle Fotos & Videos, um loszulegen
+Impor	Importieren
+Kanvas	Leinwand
+Proyek	Projekte
+Belum ada proyek	Noch keine Projekte
+Tekan “Proyek baru” atau coba template.	Tippe auf „Neues Projekt“ oder probiere eine Vorlage.
+Coba template	Vorlage testen
+Semua	Alle
+Teks	Text
+Slideshow Halus	Sanfte Diashow
+Teks Kinetik	Kinetischer Text
+Zoom Wajah	Gesichtszoom
+Gepeng Pelan	Langsames Stauchen
+3 foto · musik	3 Fotos · Musik
+5 foto	5 Fotos
+2 foto	2 Fotos
+1 foto	1 Foto
+1 foto · AI	1 Foto · KI
+teks saja	nur Text
+Tampilan	Darstellung
+Bahasa	Sprache
+Ikuti HP	Wie Handy
+Kaca	Glas
+Sedang	Mittel
+Kurangi gerakan	Bewegung reduzieren
+Mati	Aus
+Ekspor	Exportieren
+Resolusi default	Standardauflösung
+Tentang	Über
+Kontributor	Mitwirkende
+Dibuat dengan	Erstellt mit
+Editor sedang dipindah ke Rust — segera hadir	Der Editor zieht zu Rust um — bald verfügbar
+Pilih media	Medien wählen
+Tambah media	Medien hinzufügen
+Video	Video
+Foto	Foto
+Izinkan akses galeri	Galeriezugriff erlauben
+EditFly perlu membuka foto & video kamu.	EditFly muss deine Fotos & Videos öffnen.
+Izinkan	Erlauben
+Belum ada foto atau video	Noch keine Fotos oder Videos
+Rekam atau unduh dulu, lalu buka lagi.	Nimm erst etwas auf oder lade es herunter.
+Memuat galeri…	Galerie wird geladen…
+Ketuk untuk memilih	Zum Auswählen tippen
+dipilih	ausgewählt
+Tambah	Hinzufügen
+Mulai edit	Bearbeiten starten
+Asli	Original
+Ketuk klip untuk mengedit · cubit untuk zoom	Clip antippen zum Bearbeiten · zum Zoomen ziehen
+Potong	Teilen
+Durasi	Dauer
+Kecepatan	Tempo
+Animasi	Animation
+Filter	Filter
+Keyframe	Keyframe
+Fade	Blende
+Duplikat	Duplizieren
+Reset	Zurücksetzen
+Hapus	Löschen
+Rasio	Format
+Edit klip	Clip bearbeiten
+Lama tampil	Dauer
+Suara hanya ikut diekspor pada kecepatan 1x.	Ton wird nur bei 1x exportiert.
+Tanpa	Keine
+Zoom masuk	Hineinzoomen
+Zoom keluar	Herauszoomen
+Geser kiri	Nach links
+Geser kanan	Nach rechts
+Guncang	Wackeln
+Denyut	Pulsieren
+Putar	Abspielen
+Cerah	Hell
+Hangat	Warm
+Dingin	Kühl
+Pudar	Verblasst
+Hitam putih	Schwarzweiß
+Kecerahan	Helligkeit
+Kontras	Kontrast
+Saturasi	Sättigung
+Vinyet	Vignette
+RESOLUSI	AUFLÖSUNG
+Watermark EditFly	EditFly-Wasserzeichen
+Ekspor video	Video exportieren
+Mengekspor video	Video wird exportiert
+Batal	Abbrechen
+Transisi fade dipasang	Blendübergang hinzugefügt
+Transisi dilepas	Übergang entfernt
+Pilih klip di timeline dulu	Wähle zuerst einen Clip in der Zeitleiste
+Geser playhead ke tengah klip	Bewege den Abspielkopf in den Clip
+Proyek perlu minimal satu klip	Ein Projekt braucht mindestens einen Clip
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	Keyframe hinzugefügt — Vorschau ziehen/zoomen zum Animieren
+Keyframe dihapus	Keyframe entfernt
+Segera hadir	Bald verfügbar
+Proyek dihapus	Projekt gelöscht
+Ketuk lagi untuk menghapus	Zum Löschen erneut tippen
+Tersimpan di	Gespeichert in
+Ekspor gagal	Export fehlgeschlagen
+Proyek kosong	Projekt ist leer
+Dibatalkan	Abgebrochen
+Media tidak bisa dibaca	Medium kann nicht gelesen werden
+Resolusi ini tidak didukung encoder HP	Der Encoder des Handys unterstützt diese Auflösung nicht
+Tidak bisa membuat file di galeri	Datei in der Galerie kann nicht erstellt werden
+Muxer gagal	Muxer fehlgeschlagen
+Encoder macet	Encoder hängt
+Encoder tidak menghasilkan video	Encoder hat kein Video erzeugt
+klip	Clips
+Hari ini	Heute
+Kemarin	Gestern
+hari lalu	Tage her
+Editor video & motion open-source	Open-Source-Video- & Motion-Editor
+Alat proyek	Projektwerkzeuge
+Pilih	Auswählen
+Pakai template	Vorlage verwenden
+Hitam	Schwarz
+Blur ringan	Leichte Unschärfe
+Blur kuat	Starke Unschärfe
+Gerak	Bewegung
+Cahaya	Licht
+Gaya	Stil
+Efek sudah penuh	Effektlimit erreicht
+Pasang efek dulu	Füge zuerst einen Effekt hinzu
+Latar dihapus — pilih Kanvas untuk latar blur	Hintergrund entfernt — wähle Leinwand für einen unscharfen Hintergrund
+Pisah adegan hanya untuk video	Szenen teilen geht nur bei Videos
+Musik dipasang — suara klip diganti musik saat ekspor	Musik hinzugefügt — Clip-Ton wird beim Export ersetzt
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	Jetzt ein Vorlagen-Platz — andere ersetzen diesen Clip durch ihr Foto
+Slot dilepas	Platzhalter gelöst
+AI sedang bekerja di HP…	KI arbeitet auf deinem Handy…
+Tidak ada wajah terdeteksi	Keine Gesichter erkannt
+Wajah dilacak	Gesichter verfolgt
+Warna diperbaiki otomatis	Farben automatisch korrigiert
+Tidak ada pergantian adegan	Keine Szenenwechsel gefunden
+Zoom ke wajah dipasang	Zoom aufs Gesicht hinzugefügt
+Reframe otomatis dipasang	Auto-Reframe angewendet
+Stiker	Sticker
+Edit teks	Text bearbeiten
+Efek	Effekte
+Musik	Musik
+Simpan .preset	.preset speichern
+AI di HP	KI auf dem Gerät
+Foto sampul	Titelbild
+FRAME RATE	BILDRATE
+Ekspor Live Photo	Live Photo exportieren
+Ekspor foto	Foto exportieren
+Preset efek	Effekt-Presets
+Simpan sebagai .efek	Als .efek speichern
+Hapus efek	Effekt entfernen
+Ketuk untuk mengetik	Zum Tippen antippen
+Ukuran	Größe
+SENSOR WAJAH (DILACAK OTOMATIS)	GESICHTER VERPIXELN (AUTO-TRACKING)
+Mosaik	Mosaik
+Kekuatan	Stärke
+Hapus latar (tanpa green screen)	Hintergrund entfernen (ohne Greenscreen)
+Perbaiki warna otomatis	Automatische Farbkorrektur
+Reframe ikuti wajah	Reframe folgt Gesichtern
+Zoom pelan ke wajah	Langsamer Zoom aufs Gesicht
+Pisah per adegan	Nach Szenen teilen
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	Füllt den leeren Raum um den Clip mit einer unscharfen Kopie.
+Mulai dari	Beginn bei
+Lepas musik	Musik entfernen
+Memuat lagu…	Songs werden geladen…
+Tidak ada lagu di HP	Keine Songs auf dem Handy
+Selesai	Fertig
+Edit	Bearbeiten
+Template	Vorlagen
+Template diimpor:	Vorlage importiert:
+Efek diimpor:	Effekt importiert:
+File ini tidak dikenali	Diese Datei wird nicht erkannt
+Lagu impor	Importierter Song
+Lagu diimpor — pilih di Musik saat edit	Song importiert — wähle ihn beim Bearbeiten unter Musik
+Tidak bisa menyimpan media	Medien können nicht gespeichert werden
+Disimpan ke	Gespeichert in
+Menyimpan .preset…	.preset wird gespeichert…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Öffne eine .preset-, .efek- oder Musikdatei im Dateimanager und wähle EditFly (schließe EditFly vorher, falls offen).
+Tutorial	Tutorial
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Vorlage antippen, Fotos wählen, fertig. .preset-Dateien über den Dateimanager importieren.
+File	Dateien
+Impor .preset / .efek / lagu	.preset / .efek / Song importieren
+Template tersimpan	Gespeicherte Vorlagen
+Polos	Schlicht
+Kotak	Rechteck
+Stabilo	Marker
+Bayangan	Schatten
+Rotasi	Drehung
+Mereda	Abklingen
+Gepeng	Stauchen
+Mulai	Start
+Arah	Richtung
+Melebar	Breiter
+Meninggi	Höher
+Pelan	Weich
+Bolak-balik	Hin und her
+Kenyal	Federnd
+Blur gerak	Bewegungsunschärfe
+Ayun	Schwingen
+Sudut	Ecke
+Pantul	Hüpfen
+Tinggi	Hoch
+Derajat/detik	Grad/Sekunde
+Sampel	Samples
+Blur Arah	Richtungsunschärfe
+Jarak	Abstand
+Halus kulit	Weiche Haut
+Intensitas	Intensität
+Di akhir	Am Ende
+Awal	Anfang
+Akhir	Ende
+Opasitas min	Min. Deckkraft
+Kedip	Flackern
+Berdenyut	Pulsieren
+Geser	Verschieben
+Irisan	Streifen
+Frekuensi	Frequenz
+Garis	Linien
+Jarak garis	Linienabstand
+Geser warna	Farbversatz
+Ketajaman	Schärfe
+Kejelasan	Klarheit
+Gradien	Verlauf
+Opasitas	Deckkraft
+Warna	Farbe
+Cermin	Spiegel
+Kiri-kanan	Links-rechts
+Atas-bawah	Oben-unten
+4 sisi	4 Seiten
+Gelap	Dunkelheit
+Tebal	Stärke
+File .preset rusak	Die .preset-Datei ist beschädigt
+siap pakai	einsatzbereit
+foto/video	Fotos/Videos
+musik	Musik
+teks	Text
+foto/video (1)	Foto/Video
+Periksa update	Nach Updates suchen
+Unduh update	Update herunterladen
+tersedia	verfügbar
+Memeriksa…	Wird geprüft…
+Memeriksa update…	Suche nach Updates…
+EditFly sudah versi terbaru	EditFly ist aktuell
+Tidak bisa memeriksa update	Updates konnten nicht geprüft werden
+Update EditFly tersedia:	EditFly-Update verfügbar:
+buka Pengaturan untuk mengunduh	zum Herunterladen Einstellungen öffnen

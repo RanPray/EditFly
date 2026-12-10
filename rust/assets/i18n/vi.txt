@@ -1,0 +1,244 @@
+Pengaturan	Cài đặt
+Buat sesuatu	Tạo điều gì đó
+yang bergerak.	chuyển động.
+Proyek baru	Dự án mới
+Pilih foto & video untuk mulai edit	Chọn ảnh và video để bắt đầu chỉnh sửa
+Impor	Nhập
+Kanvas	Khung nền
+Proyek	Dự án
+Belum ada proyek	Chưa có dự án
+Tekan “Proyek baru” atau coba template.	Nhấn “Dự án mới” hoặc thử một mẫu.
+Coba template	Thử mẫu
+Semua	Tất cả
+Teks	Văn bản
+Slideshow Halus	Trình chiếu mượt
+Teks Kinetik	Chữ chuyển động
+Zoom Wajah	Zoom khuôn mặt
+Gepeng Pelan	Ép dẹt chậm
+3 foto · musik	3 ảnh · nhạc
+5 foto	5 ảnh
+2 foto	2 ảnh
+1 foto	1 ảnh
+1 foto · AI	1 ảnh · AI
+teks saja	chỉ chữ
+Tampilan	Giao diện
+Bahasa	Ngôn ngữ
+Ikuti HP	Theo điện thoại
+Kaca	Kính
+Sedang	Vừa
+Kurangi gerakan	Giảm chuyển động
+Mati	Tắt
+Ekspor	Xuất
+Resolusi default	Độ phân giải mặc định
+Tentang	Giới thiệu
+Kontributor	Người đóng góp
+Dibuat dengan	Được tạo bằng
+Editor sedang dipindah ke Rust — segera hadir	Trình chỉnh sửa đang chuyển sang Rust — sắp có
+Pilih media	Chọn tệp
+Tambah media	Thêm tệp
+Video	Video
+Foto	Ảnh
+Izinkan akses galeri	Cho phép truy cập thư viện
+EditFly perlu membuka foto & video kamu.	EditFly cần mở ảnh và video của bạn.
+Izinkan	Cho phép
+Belum ada foto atau video	Chưa có ảnh hoặc video
+Rekam atau unduh dulu, lalu buka lagi.	Hãy quay hoặc tải về trước rồi quay lại.
+Memuat galeri…	Đang tải thư viện…
+Ketuk untuk memilih	Nhấn để chọn
+dipilih	đã chọn
+Tambah	Thêm
+Mulai edit	Bắt đầu chỉnh sửa
+Asli	Gốc
+Ketuk klip untuk mengedit · cubit untuk zoom	Nhấn clip để sửa · chụm để thu phóng
+Potong	Tách
+Durasi	Thời lượng
+Kecepatan	Tốc độ
+Animasi	Hoạt ảnh
+Filter	Bộ lọc
+Keyframe	Keyframe
+Fade	Mờ dần
+Duplikat	Nhân bản
+Reset	Đặt lại
+Hapus	Xóa
+Rasio	Tỉ lệ
+Edit klip	Sửa clip
+Lama tampil	Thời lượng
+Suara hanya ikut diekspor pada kecepatan 1x.	Âm thanh chỉ được xuất ở tốc độ 1x.
+Tanpa	Không
+Zoom masuk	Phóng to
+Zoom keluar	Thu nhỏ
+Geser kiri	Trượt trái
+Geser kanan	Trượt phải
+Guncang	Rung
+Denyut	Nhịp đập
+Putar	Phát
+Cerah	Sáng
+Hangat	Ấm
+Dingin	Lạnh
+Pudar	Phai màu
+Hitam putih	Đen trắng
+Kecerahan	Độ sáng
+Kontras	Tương phản
+Saturasi	Độ bão hòa
+Vinyet	Viền tối
+RESOLUSI	ĐỘ PHÂN GIẢI
+Watermark EditFly	Hình mờ EditFly
+Ekspor video	Xuất video
+Mengekspor video	Đang xuất video
+Batal	Hủy
+Transisi fade dipasang	Đã thêm chuyển cảnh mờ dần
+Transisi dilepas	Đã gỡ chuyển cảnh
+Pilih klip di timeline dulu	Hãy chọn một clip trên dòng thời gian trước
+Geser playhead ke tengah klip	Di chuyển đầu phát vào giữa clip
+Proyek perlu minimal satu klip	Dự án cần ít nhất một clip
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	Đã thêm keyframe — kéo/chụm bản xem trước để tạo chuyển động
+Keyframe dihapus	Đã xóa keyframe
+Segera hadir	Sắp có
+Proyek dihapus	Đã xóa dự án
+Ketuk lagi untuk menghapus	Nhấn lần nữa để xóa
+Tersimpan di	Đã lưu vào
+Ekspor gagal	Xuất thất bại
+Proyek kosong	Dự án trống
+Dibatalkan	Đã hủy
+Media tidak bisa dibaca	Không đọc được tệp
+Resolusi ini tidak didukung encoder HP	Bộ mã hóa của điện thoại không hỗ trợ độ phân giải này
+Tidak bisa membuat file di galeri	Không thể tạo tệp trong thư viện
+Muxer gagal	Muxer bị lỗi
+Encoder macet	Bộ mã hóa bị treo
+Encoder tidak menghasilkan video	Bộ mã hóa không tạo ra video
+klip	clip
+Hari ini	Hôm nay
+Kemarin	Hôm qua
+hari lalu	ngày trước
+Editor video & motion open-source	Trình chỉnh sửa video & chuyển động mã nguồn mở
+Alat proyek	Công cụ dự án
+Pilih	Chọn
+Pakai template	Dùng mẫu
+Hitam	Đen
+Blur ringan	Mờ nhẹ
+Blur kuat	Mờ mạnh
+Gerak	Chuyển động
+Cahaya	Ánh sáng
+Gaya	Kiểu
+Efek sudah penuh	Đã đạt giới hạn hiệu ứng
+Pasang efek dulu	Hãy thêm hiệu ứng trước
+Latar dihapus — pilih Kanvas untuk latar blur	Đã xóa nền — chọn Khung nền để làm nền mờ
+Pisah adegan hanya untuk video	Tách cảnh chỉ dùng cho video
+Musik dipasang — suara klip diganti musik saat ekspor	Đã thêm nhạc — âm thanh clip sẽ được thay bằng nhạc khi xuất
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	Đã thành ô mẫu — người khác thay clip này bằng ảnh của họ
+Slot dilepas	Đã bỏ ô
+AI sedang bekerja di HP…	AI đang xử lý trên điện thoại…
+Tidak ada wajah terdeteksi	Không phát hiện khuôn mặt
+Wajah dilacak	Đã theo dõi khuôn mặt
+Warna diperbaiki otomatis	Đã tự động chỉnh màu
+Tidak ada pergantian adegan	Không có chuyển cảnh
+Zoom ke wajah dipasang	Đã thêm phóng vào mặt
+Reframe otomatis dipasang	Đã áp dụng tự động căn khung
+Stiker	Nhãn dán
+Edit teks	Sửa chữ
+Efek	Hiệu ứng
+Musik	Nhạc
+Simpan .preset	Lưu .preset
+AI di HP	AI trên máy
+Foto sampul	Ảnh bìa
+FRAME RATE	TỐC ĐỘ KHUNG HÌNH
+Ekspor Live Photo	Xuất Live Photo
+Ekspor foto	Xuất ảnh
+Preset efek	Preset hiệu ứng
+Simpan sebagai .efek	Lưu thành .efek
+Hapus efek	Gỡ hiệu ứng
+Ketuk untuk mengetik	Nhấn để nhập
+Ukuran	Cỡ
+SENSOR WAJAH (DILACAK OTOMATIS)	CHE KHUÔN MẶT (TỰ THEO DÕI)
+Mosaik	Khảm
+Kekuatan	Cường độ
+Hapus latar (tanpa green screen)	Xóa nền (không cần phông xanh)
+Perbaiki warna otomatis	Tự động chỉnh màu
+Reframe ikuti wajah	Căn khung theo khuôn mặt
+Zoom pelan ke wajah	Phóng chậm vào mặt
+Pisah per adegan	Tách theo cảnh
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	Lấp khoảng trống quanh clip bằng bản mờ của chính nó.
+Mulai dari	Bắt đầu từ
+Lepas musik	Gỡ nhạc
+Memuat lagu…	Đang tải bài hát…
+Tidak ada lagu di HP	Không có bài hát trên điện thoại
+Selesai	Xong
+Edit	Chỉnh sửa
+Template	Mẫu
+Template diimpor:	Đã nhập mẫu:
+Efek diimpor:	Đã nhập hiệu ứng:
+File ini tidak dikenali	Không nhận diện được tệp này
+Lagu impor	Bài hát đã nhập
+Lagu diimpor — pilih di Musik saat edit	Đã nhập bài hát — chọn trong Nhạc khi chỉnh sửa
+Tidak bisa menyimpan media	Không thể lưu tệp
+Disimpan ke	Đã lưu vào
+Menyimpan .preset…	Đang lưu .preset…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Mở tệp .preset, .efek hoặc bài hát từ trình quản lý tệp rồi chọn EditFly (đóng EditFly trước nếu đang mở).
+Tutorial	Hướng dẫn
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Nhấn một mẫu, chọn ảnh, xong. Nhập .preset qua trình quản lý tệp.
+File	Tệp
+Impor .preset / .efek / lagu	Nhập .preset / .efek / bài hát
+Template tersimpan	Mẫu đã lưu
+Polos	Thường
+Kotak	Chữ nhật
+Stabilo	Dạ quang
+Bayangan	Bóng
+Rotasi	Xoay
+Mereda	Tắt dần
+Gepeng	Ép dẹt
+Mulai	Bắt đầu
+Arah	Hướng
+Melebar	Rộng hơn
+Meninggi	Cao hơn
+Pelan	Mượt
+Bolak-balik	Qua lại
+Kenyal	Đàn hồi
+Blur gerak	Mờ chuyển động
+Ayun	Đung đưa
+Sudut	Góc
+Pantul	Nảy
+Tinggi	Cao
+Derajat/detik	Độ/giây
+Sampel	Mẫu
+Blur Arah	Mờ theo hướng
+Jarak	Khoảng cách
+Halus kulit	Mịn da
+Intensitas	Cường độ
+Di akhir	Ở cuối
+Awal	Đầu
+Akhir	Cuối
+Opasitas min	Độ mờ đục tối thiểu
+Kedip	Nhấp nháy
+Berdenyut	Nhịp đập
+Geser	Trượt
+Irisan	Lát cắt
+Frekuensi	Tần số
+Garis	Đường kẻ
+Jarak garis	Khoảng cách kẻ
+Geser warna	Lệch màu
+Ketajaman	Độ sắc nét
+Kejelasan	Độ rõ
+Gradien	Chuyển màu
+Opasitas	Độ mờ đục
+Warna	Màu
+Cermin	Gương
+Kiri-kanan	Trái-phải
+Atas-bawah	Trên-dưới
+4 sisi	4 cạnh
+Gelap	Độ tối
+Tebal	Độ dày
+File .preset rusak	Tệp .preset bị hỏng
+siap pakai	sẵn sàng dùng
+foto/video	ảnh/video
+musik	nhạc
+teks	chữ
+foto/video (1)	ảnh/video
+Periksa update	Kiểm tra cập nhật
+Unduh update	Tải bản cập nhật
+tersedia	đã có
+Memeriksa…	Đang kiểm tra…
+Memeriksa update…	Đang kiểm tra cập nhật…
+EditFly sudah versi terbaru	EditFly đã là bản mới nhất
+Tidak bisa memeriksa update	Không thể kiểm tra cập nhật
+Update EditFly tersedia:	Có bản cập nhật EditFly:
+buka Pengaturan untuk mengunduh	mở Cài đặt để tải về

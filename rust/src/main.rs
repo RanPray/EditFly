@@ -1,5 +1,5 @@
 //! Desktop runner for development, plus a headless screenshot mode:
-//! `editfly-desktop --shot out.png [--tab 0|1|2] [--scroll dp] [--press] [--size 393x852] [--scale 3]`
+//! `editfly-desktop --shot out.png [--tab 0|1|2] [--scroll dp] [--press] [--size 393x852] [--scale 3] [--do "tap:x,y;drag:...;type:text;enter;wait:s"] [--splash t]`
 use editfly::{atlas, gfx, ui};
 
 fn arg(args: &[String], name: &str) -> Option<String> {
@@ -29,6 +29,9 @@ fn shot(args: &[String], out: &str) {
     let mut r = gfx::Renderer::new(dev, q);
     let mut atlas = atlas::Atlas::new();
     let mut u = ui::Ui::new();
+    let (tx, rx) = editfly::media::spawn(std::sync::Arc::new(|| {}));
+    u.set_media(tx, rx, std::sync::Arc::new(|| {}));
+    u.skip_splash();
     u.w = w;
     u.h = h;
     u.top = 36.0;
@@ -55,11 +58,57 @@ fn shot(args: &[String], out: &str) {
         for i in 1..=12 { u.update(1.0 / 60.0); u.pointer_move(w / 2.0 - slot + i as f32 * slot * 0.06, bar_y); }
         for _ in 0..30 { u.update(1.0 / 60.0); }
     }
+    // Scripted input through the real touch handling: "tap:x,y; drag:x0,y0,x1,y1; pinch:...; wait:secs".
     let (pw, ph) = ((w * scale) as u32, (h * scale) as u32);
+    let mut frame = |u: &mut ui::Ui, atlas: &mut atlas::Atlas, r: &mut gfx::Renderer| {
+        u.update(1.0 / 60.0);
+        let mut d = ui::Draw::new(atlas, scale);
+        u.build(&mut d);
+        let f = d.f;
+        r.render(&f, atlas, pw, ph, scale);
+        u.sync_gpu(r);
+    };
+    let run = |u: &mut ui::Ui, atlas: &mut atlas::Atlas, r: &mut gfx::Renderer, frame: &mut dyn FnMut(&mut ui::Ui, &mut atlas::Atlas, &mut gfx::Renderer), secs: f32| {
+        for _ in 0..(secs * 60.0) as u32 { frame(u, atlas, r); std::thread::sleep(std::time::Duration::from_millis(4)); }
+    };
+    if let Some(script) = arg(args, "--do") {
+        for step in script.split(';').map(str::trim).filter(|s| !s.is_empty()) {
+            let (cmd, rest) = step.split_once(':').unwrap_or((step, ""));
+            let n: Vec<f32> = rest.split(',').filter_map(|v| v.trim().parse().ok()).collect();
+            match cmd {
+                "tap" => { u.touch(1, 0, n[0], n[1]); frame(&mut u, &mut atlas, &mut r); u.touch(1, 2, n[0], n[1]); run(&mut u, &mut atlas, &mut r, &mut frame, 0.35); }
+                "drag" => {
+                    u.touch(1, 0, n[0], n[1]);
+                    for i in 1..=20 { let k = i as f32 / 20.0; u.touch(1, 1, n[0] + (n[2] - n[0]) * k, n[1] + (n[3] - n[1]) * k); frame(&mut u, &mut atlas, &mut r); }
+                    u.touch(1, 2, n[2], n[3]);
+                    run(&mut u, &mut atlas, &mut r, &mut frame, 0.3);
+                }
+                "pinch" => {
+                    // pinch:cx,cy,d0,d1,degrees
+                    let (cx, cy, d0, d1, rot) = (n[0], n[1], n[2], n[3], n.get(4).copied().unwrap_or(0.0).to_radians());
+                    let at = |k: f32| { let (d, a) = (d0 + (d1 - d0) * k, rot * k); ((cx - d / 2.0 * a.cos(), cy - d / 2.0 * a.sin()), (cx + d / 2.0 * a.cos(), cy + d / 2.0 * a.sin())) };
+                    let (a, b) = at(0.0);
+                    u.touch(1, 0, a.0, a.1); u.touch(2, 0, b.0, b.1);
+                    for i in 1..=20 { let (a, b) = at(i as f32 / 20.0); u.touch(1, 1, a.0, a.1); u.touch(2, 1, b.0, b.1); frame(&mut u, &mut atlas, &mut r); }
+                    let (a, b) = at(1.0);
+                    u.touch(2, 2, b.0, b.1); u.touch(1, 2, a.0, a.1);
+                    run(&mut u, &mut atlas, &mut r, &mut frame, 0.3);
+                }
+                "wait" => run(&mut u, &mut atlas, &mut r, &mut frame, n.first().copied().unwrap_or(0.5)),
+                "type" => { u.type_text(rest); run(&mut u, &mut atlas, &mut r, &mut frame, 0.2); }
+                "enter" => { u.type_done(); run(&mut u, &mut atlas, &mut r, &mut frame, 0.3); }
+                _ => eprintln!("unknown step {cmd}"),
+            }
+        }
+    }
+    if let Some(t) = arg(args, "--splash").and_then(|v| v.parse::<f32>().ok()) {
+        u.replay_splash(t);
+    }
     let mut d = ui::Draw::new(&mut atlas, scale);
     u.build(&mut d);
     let f = d.f;
     r.render(&f, &mut atlas, pw, ph, scale);
+    u.sync_gpu(&r);
     let (w, h, px) = r.read_final();
     let file = std::fs::File::create(out).expect("create png");
     let mut enc = png::Encoder::new(std::io::BufWriter::new(file), w, h);

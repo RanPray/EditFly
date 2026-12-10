@@ -1,0 +1,244 @@
+Pengaturan	Settings
+Buat sesuatu	Gumawa ng bagay
+yang bergerak.	na gumagalaw.
+Proyek baru	Bagong proyekto
+Pilih foto & video untuk mulai edit	Pumili ng mga larawan at video para magsimula
+Impor	Mag-import
+Kanvas	Canvas
+Proyek	Mga proyekto
+Belum ada proyek	Wala pang proyekto
+Tekan “Proyek baru” atau coba template.	I-tap ang “Bagong proyekto” o subukan ang template.
+Coba template	Subukan ang template
+Semua	Lahat
+Teks	Teksto
+Slideshow Halus	Makinis na Slideshow
+Teks Kinetik	Kinetic na Teksto
+Zoom Wajah	Zoom sa Mukha
+Gepeng Pelan	Mabagal na Pagpisa
+3 foto · musik	3 larawan · musika
+5 foto	5 larawan
+2 foto	2 larawan
+1 foto	1 larawan
+1 foto · AI	1 larawan · AI
+teks saja	teksto lang
+Tampilan	Hitsura
+Bahasa	Wika
+Ikuti HP	Sundan ang telepono
+Kaca	Salamin
+Sedang	Katamtaman
+Kurangi gerakan	Bawasan ang galaw
+Mati	Off
+Ekspor	I-export
+Resolusi default	Default na resolusyon
+Tentang	Tungkol dito
+Kontributor	Mga nag-ambag
+Dibuat dengan	Ginawa gamit ang
+Editor sedang dipindah ke Rust — segera hadir	Inililipat sa Rust ang editor — malapit na
+Pilih media	Pumili ng media
+Tambah media	Magdagdag ng media
+Video	Video
+Foto	Larawan
+Izinkan akses galeri	Payagan ang access sa gallery
+EditFly perlu membuka foto & video kamu.	Kailangang buksan ng EditFly ang iyong mga larawan at video.
+Izinkan	Payagan
+Belum ada foto atau video	Wala pang larawan o video
+Rekam atau unduh dulu, lalu buka lagi.	Mag-record o mag-download muna, saka bumalik.
+Memuat galeri…	Nilo-load ang gallery…
+Ketuk untuk memilih	I-tap para pumili
+dipilih	napili
+Tambah	Idagdag
+Mulai edit	Simulan ang pag-edit
+Asli	Orihinal
+Ketuk klip untuk mengedit · cubit untuk zoom	I-tap ang clip para i-edit · i-pinch para mag-zoom
+Potong	Hatiin
+Durasi	Tagal
+Kecepatan	Bilis
+Animasi	Animasyon
+Filter	Filter
+Keyframe	Keyframe
+Fade	Fade
+Duplikat	I-duplicate
+Reset	I-reset
+Hapus	Burahin
+Rasio	Ratio
+Edit klip	I-edit ang clip
+Lama tampil	Tagal
+Suara hanya ikut diekspor pada kecepatan 1x.	Ang tunog ay ine-export lang sa 1x na bilis.
+Tanpa	Wala
+Zoom masuk	Mag-zoom in
+Zoom keluar	Mag-zoom out
+Geser kiri	Dumulas pakaliwa
+Geser kanan	Dumulas pakanan
+Guncang	Yanig
+Denyut	Pulso
+Putar	I-play
+Cerah	Maliwanag
+Hangat	Mainit
+Dingin	Malamig
+Pudar	Kupas
+Hitam putih	Itim at puti
+Kecerahan	Liwanag
+Kontras	Contrast
+Saturasi	Saturation
+Vinyet	Vignette
+RESOLUSI	RESOLUSYON
+Watermark EditFly	Watermark ng EditFly
+Ekspor video	I-export ang video
+Mengekspor video	Ine-export ang video
+Batal	Kanselahin
+Transisi fade dipasang	Naidagdag ang fade transition
+Transisi dilepas	Inalis ang transition
+Pilih klip di timeline dulu	Pumili muna ng clip sa timeline
+Geser playhead ke tengah klip	Ilipat ang playhead sa loob ng clip
+Proyek perlu minimal satu klip	Kailangan ng proyekto ng kahit isang clip
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	Naidagdag ang keyframe — i-drag/i-pinch ang preview para i-animate
+Keyframe dihapus	Inalis ang keyframe
+Segera hadir	Malapit na
+Proyek dihapus	Nabura ang proyekto
+Ketuk lagi untuk menghapus	I-tap muli para burahin
+Tersimpan di	Na-save sa
+Ekspor gagal	Bigo ang pag-export
+Proyek kosong	Walang laman ang proyekto
+Dibatalkan	Kinansela
+Media tidak bisa dibaca	Hindi mabasa ang media
+Resolusi ini tidak didukung encoder HP	Hindi suportado ng encoder ng telepono ang resolusyong ito
+Tidak bisa membuat file di galeri	Hindi makagawa ng file sa gallery
+Muxer gagal	Pumalya ang muxer
+Encoder macet	Natigil ang encoder
+Encoder tidak menghasilkan video	Walang nagawang video ang encoder
+klip	clip
+Hari ini	Ngayon
+Kemarin	Kahapon
+hari lalu	araw na nakalipas
+Editor video & motion open-source	Open-source na video at motion editor
+Alat proyek	Mga tool ng proyekto
+Pilih	Pumili
+Pakai template	Gamitin ang template
+Hitam	Itim
+Blur ringan	Bahagyang blur
+Blur kuat	Malakas na blur
+Gerak	Galaw
+Cahaya	Liwanag
+Gaya	Istilo
+Efek sudah penuh	Naabot na ang limitasyon ng effect
+Pasang efek dulu	Magdagdag muna ng effect
+Latar dihapus — pilih Kanvas untuk latar blur	Inalis ang background — piliin ang Canvas para sa blur na background
+Pisah adegan hanya untuk video	Para sa video lang ang paghahati ng eksena
+Musik dipasang — suara klip diganti musik saat ekspor	Naidagdag ang musika — papalitan nito ang tunog ng clip sa pag-export
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	Slot na ng template — papalitan ito ng iba ng kanilang larawan
+Slot dilepas	Tinanggal ang slot
+AI sedang bekerja di HP…	Gumagana ang AI sa telepono…
+Tidak ada wajah terdeteksi	Walang nakitang mukha
+Wajah dilacak	Na-track ang mga mukha
+Warna diperbaiki otomatis	Awtomatikong naayos ang kulay
+Tidak ada pergantian adegan	Walang palit ng eksena
+Zoom ke wajah dipasang	Naidagdag ang zoom sa mukha
+Reframe otomatis dipasang	Nailapat ang auto reframe
+Stiker	Stickers
+Edit teks	I-edit ang teksto
+Efek	Mga effect
+Musik	Musika
+Simpan .preset	I-save ang .preset
+AI di HP	AI sa device
+Foto sampul	Cover na larawan
+FRAME RATE	FRAME RATE
+Ekspor Live Photo	I-export bilang Live Photo
+Ekspor foto	I-export ang larawan
+Preset efek	Mga preset ng effect
+Simpan sebagai .efek	I-save bilang .efek
+Hapus efek	Alisin ang effect
+Ketuk untuk mengetik	I-tap para mag-type
+Ukuran	Laki
+SENSOR WAJAH (DILACAK OTOMATIS)	I-BLUR ANG MUKHA (AUTO-TRACK)
+Mosaik	Mosaic
+Kekuatan	Lakas
+Hapus latar (tanpa green screen)	Alisin ang background (walang green screen)
+Perbaiki warna otomatis	Awtomatikong ayusin ang kulay
+Reframe ikuti wajah	I-reframe para sundan ang mukha
+Zoom pelan ke wajah	Mabagal na zoom sa mukha
+Pisah per adegan	Hatiin ayon sa eksena
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	Pinupuno ang bakanteng espasyo sa paligid ng clip ng blur na kopya nito.
+Mulai dari	Magsimula sa
+Lepas musik	Alisin ang musika
+Memuat lagu…	Nilo-load ang mga kanta…
+Tidak ada lagu di HP	Walang kanta sa telepono
+Selesai	Tapos
+Edit	I-edit
+Template	Mga Template
+Template diimpor:	Na-import ang template:
+Efek diimpor:	Na-import ang effect:
+File ini tidak dikenali	Hindi kilala ang file na ito
+Lagu impor	Na-import na kanta
+Lagu diimpor — pilih di Musik saat edit	Na-import ang kanta — piliin sa Musika habang nag-e-edit
+Tidak bisa menyimpan media	Hindi ma-save ang media
+Disimpan ke	Na-save sa
+Menyimpan .preset…	Sine-save ang .preset…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Buksan ang .preset, .efek o kanta mula sa file manager, saka piliin ang EditFly (isara muna ang EditFly kung bukas).
+Tutorial	Tutorial
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	I-tap ang template, piliin ang larawan, tapos na. Mag-import ng .preset mula sa file manager.
+File	Mga file
+Impor .preset / .efek / lagu	Mag-import ng .preset / .efek / kanta
+Template tersimpan	Mga naka-save na template
+Polos	Payak
+Kotak	Parihaba
+Stabilo	Highlight
+Bayangan	Anino
+Rotasi	Pag-ikot
+Mereda	Paghupa
+Gepeng	Pipi
+Mulai	Simula
+Arah	Direksyon
+Melebar	Mas malapad
+Meninggi	Mas mataas
+Pelan	Makinis
+Bolak-balik	Pabalik-balik
+Kenyal	Malambot
+Blur gerak	Motion blur
+Ayun	Ugoy
+Sudut	Kanto
+Pantul	Talbog
+Tinggi	Mataas
+Derajat/detik	Degree/segundo
+Sampel	Sample
+Blur Arah	Blur sa direksyon
+Jarak	Layo
+Halus kulit	Makinis na balat
+Intensitas	Tindi
+Di akhir	Sa dulo
+Awal	Simula
+Akhir	Wakas
+Opasitas min	Min opacity
+Kedip	Kisap
+Berdenyut	Pintig
+Geser	Dulas
+Irisan	Hiwa
+Frekuensi	Dalas
+Garis	Mga linya
+Jarak garis	Pagitan ng linya
+Geser warna	Usog ng kulay
+Ketajaman	Talas
+Kejelasan	Linaw
+Gradien	Gradient
+Opasitas	Opacity
+Warna	Kulay
+Cermin	Salamin
+Kiri-kanan	Kaliwa-kanan
+Atas-bawah	Itaas-ibaba
+4 sisi	4 na gilid
+Gelap	Dilim
+Tebal	Kapal
+File .preset rusak	Sira ang .preset na file
+siap pakai	handa nang gamitin
+foto/video	larawan/video
+musik	musika
+teks	teksto
+foto/video (1)	larawan/video
+Periksa update	Tingnan ang update
+Unduh update	I-download ang update
+tersedia	available
+Memeriksa…	Sinusuri…
+Memeriksa update…	Sinusuri ang update…
+EditFly sudah versi terbaru	Updated na ang EditFly
+Tidak bisa memeriksa update	Hindi masuri ang update
+Update EditFly tersedia:	May update ang EditFly:
+buka Pengaturan untuk mengunduh	buksan ang Settings para i-download

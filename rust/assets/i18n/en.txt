@@ -1,0 +1,244 @@
+Pengaturan	Settings
+Buat sesuatu	Make something
+yang bergerak.	that moves.
+Proyek baru	New project
+Pilih foto & video untuk mulai edit	Pick photos & videos to start editing
+Impor	Import
+Kanvas	Canvas
+Proyek	Projects
+Belum ada proyek	No projects yet
+Tekan “Proyek baru” atau coba template.	Tap “New project” or try a template.
+Coba template	Try a template
+Semua	All
+Teks	Text
+Slideshow Halus	Smooth Slideshow
+Teks Kinetik	Kinetic Text
+Zoom Wajah	Face Zoom
+Gepeng Pelan	Slow Squash
+3 foto · musik	3 photos · music
+5 foto	5 photos
+2 foto	2 photos
+1 foto	1 photo
+1 foto · AI	1 photo · AI
+teks saja	text only
+Tampilan	Appearance
+Bahasa	Language
+Ikuti HP	Follow phone
+Kaca	Glass
+Sedang	Medium
+Kurangi gerakan	Reduce motion
+Mati	Off
+Ekspor	Export
+Resolusi default	Default resolution
+Tentang	About
+Kontributor	Contributors
+Dibuat dengan	Made with
+Editor sedang dipindah ke Rust — segera hadir	The editor is moving to Rust — coming soon
+Pilih media	Pick media
+Tambah media	Add media
+Video	Video
+Foto	Photo
+Izinkan akses galeri	Allow gallery access
+EditFly perlu membuka foto & video kamu.	EditFly needs to open your photos & videos.
+Izinkan	Allow
+Belum ada foto atau video	No photos or videos yet
+Rekam atau unduh dulu, lalu buka lagi.	Record or download some first, then come back.
+Memuat galeri…	Loading gallery…
+Ketuk untuk memilih	Tap to select
+dipilih	selected
+Tambah	Add
+Mulai edit	Start editing
+Asli	Original
+Ketuk klip untuk mengedit · cubit untuk zoom	Tap a clip to edit · pinch to zoom
+Potong	Split
+Durasi	Duration
+Kecepatan	Speed
+Animasi	Animation
+Filter	Filter
+Keyframe	Keyframe
+Fade	Fade
+Duplikat	Duplicate
+Reset	Reset
+Hapus	Delete
+Rasio	Ratio
+Edit klip	Edit clip
+Lama tampil	Duration
+Suara hanya ikut diekspor pada kecepatan 1x.	Sound is only exported at 1x speed.
+Tanpa	None
+Zoom masuk	Zoom in
+Zoom keluar	Zoom out
+Geser kiri	Slide left
+Geser kanan	Slide right
+Guncang	Shake
+Denyut	Pulse
+Putar	Spin
+Cerah	Bright
+Hangat	Warm
+Dingin	Cool
+Pudar	Faded
+Hitam putih	Black & white
+Kecerahan	Brightness
+Kontras	Contrast
+Saturasi	Saturation
+Vinyet	Vignette
+RESOLUSI	RESOLUTION
+Watermark EditFly	EditFly watermark
+Ekspor video	Export video
+Mengekspor video	Exporting video
+Batal	Cancel
+Transisi fade dipasang	Fade transition added
+Transisi dilepas	Transition removed
+Pilih klip di timeline dulu	Select a clip on the timeline first
+Geser playhead ke tengah klip	Move the playhead inside the clip
+Proyek perlu minimal satu klip	A project needs at least one clip
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	Keyframe added — drag/pinch the preview to animate
+Keyframe dihapus	Keyframe removed
+Segera hadir	Coming soon
+Proyek dihapus	Project deleted
+Ketuk lagi untuk menghapus	Tap again to delete
+Tersimpan di	Saved to
+Ekspor gagal	Export failed
+Proyek kosong	Project is empty
+Dibatalkan	Cancelled
+Media tidak bisa dibaca	Media can’t be read
+Resolusi ini tidak didukung encoder HP	The phone’s encoder doesn’t support this resolution
+Tidak bisa membuat file di galeri	Can’t create a file in the gallery
+Muxer gagal	Muxer failed
+Encoder macet	Encoder stalled
+Encoder tidak menghasilkan video	Encoder produced no video
+klip	clips
+Hari ini	Today
+Kemarin	Yesterday
+hari lalu	days ago
+Editor video & motion open-source	Open-source video & motion editor
+Alat proyek	Project tools
+Pilih	Select
+Pakai template	Use template
+Hitam	Black
+Blur ringan	Light blur
+Blur kuat	Strong blur
+Gerak	Motion
+Cahaya	Light
+Gaya	Style
+Efek sudah penuh	Effect limit reached
+Pasang efek dulu	Add an effect first
+Latar dihapus — pilih Kanvas untuk latar blur	Background removed — pick Canvas for a blurred backdrop
+Pisah adegan hanya untuk video	Scene split works on videos only
+Musik dipasang — suara klip diganti musik saat ekspor	Music added — clip sound is replaced by the music on export
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	Now a template slot — others replace this clip with their photo
+Slot dilepas	Slot released
+AI sedang bekerja di HP…	AI is working on your phone…
+Tidak ada wajah terdeteksi	No faces detected
+Wajah dilacak	Faces tracked
+Warna diperbaiki otomatis	Colors fixed automatically
+Tidak ada pergantian adegan	No scene changes found
+Zoom ke wajah dipasang	Zoom to face added
+Reframe otomatis dipasang	Auto reframe applied
+Stiker	Stickers
+Edit teks	Edit text
+Efek	Effects
+Musik	Music
+Simpan .preset	Save .preset
+AI di HP	On-device AI
+Foto sampul	Cover photo
+FRAME RATE	FRAME RATE
+Ekspor Live Photo	Export Live Photo
+Ekspor foto	Export photo
+Preset efek	Effect presets
+Simpan sebagai .efek	Save as .efek
+Hapus efek	Remove effect
+Ketuk untuk mengetik	Tap to type
+Ukuran	Size
+SENSOR WAJAH (DILACAK OTOMATIS)	FACE BLUR (AUTO-TRACKED)
+Mosaik	Pixelate
+Kekuatan	Strength
+Hapus latar (tanpa green screen)	Remove background (no green screen)
+Perbaiki warna otomatis	Auto color fix
+Reframe ikuti wajah	Reframe to follow faces
+Zoom pelan ke wajah	Slow zoom to face
+Pisah per adegan	Split by scene
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	Fills the empty space around the clip with a blurred copy of it.
+Mulai dari	Start at
+Lepas musik	Remove music
+Memuat lagu…	Loading songs…
+Tidak ada lagu di HP	No songs on this phone
+Selesai	Done
+Edit	Edit
+Template	Templates
+Template diimpor:	Template imported:
+Efek diimpor:	Effect imported:
+File ini tidak dikenali	This file isn’t recognized
+Lagu impor	Imported song
+Lagu diimpor — pilih di Musik saat edit	Song imported — pick it under Music while editing
+Tidak bisa menyimpan media	Can’t save the media
+Disimpan ke	Saved to
+Menyimpan .preset…	Saving .preset…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Open a .preset, .efek or song file from your file manager, then choose EditFly (close EditFly first if it’s open).
+Tutorial	Tutorial
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Tap a template, pick your photos, done. Import .preset files from your file manager.
+File	Files
+Impor .preset / .efek / lagu	Import .preset / .efek / song
+Template tersimpan	Saved templates
+Polos	Plain
+Kotak	Rectangle
+Stabilo	Highlight
+Bayangan	Shadow
+Rotasi	Rotation
+Mereda	Decay
+Gepeng	Squash
+Mulai	Start
+Arah	Direction
+Melebar	Wider
+Meninggi	Taller
+Pelan	Smooth
+Bolak-balik	Ping-pong
+Kenyal	Springy
+Blur gerak	Motion blur
+Ayun	Swing
+Sudut	Corner
+Pantul	Bounce
+Tinggi	High
+Derajat/detik	Degrees/second
+Sampel	Samples
+Blur Arah	Directional Blur
+Jarak	Distance
+Halus kulit	Soft skin
+Intensitas	Intensity
+Di akhir	At the end
+Awal	Start
+Akhir	End
+Opasitas min	Min opacity
+Kedip	Flicker
+Berdenyut	Pulse
+Geser	Slide
+Irisan	Slices
+Frekuensi	Frequency
+Garis	Lines
+Jarak garis	Line spacing
+Geser warna	Color shift
+Ketajaman	Sharpness
+Kejelasan	Clarity
+Gradien	Gradient
+Opasitas	Opacity
+Warna	Color
+Cermin	Mirror
+Kiri-kanan	Left-right
+Atas-bawah	Top-bottom
+4 sisi	4 sides
+Gelap	Darkness
+Tebal	Thickness
+File .preset rusak	The .preset file is damaged
+siap pakai	ready to use
+foto/video	photos/videos
+musik	music
+teks	text
+foto/video (1)	photo/video
+Periksa update	Check for updates
+Unduh update	Download update
+tersedia	available
+Memeriksa…	Checking…
+Memeriksa update…	Checking for updates…
+EditFly sudah versi terbaru	EditFly is up to date
+Tidak bisa memeriksa update	Couldn’t check for updates
+Update EditFly tersedia:	EditFly update available:
+buka Pengaturan untuk mengunduh	open Settings to download

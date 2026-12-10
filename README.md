@@ -7,6 +7,7 @@
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-C8FF2E?style=flat-square&labelColor=1A1A1F">
   <img alt="Written in Rust" src="https://img.shields.io/badge/Rust-wgpu-C8FF2E?style=flat-square&labelColor=1A1A1F">
   <img alt="No watermark" src="https://img.shields.io/badge/watermark-none-C8FF2E?style=flat-square&labelColor=1A1A1F">
+  <img alt="16 languages" src="https://img.shields.io/badge/languages-16-C8FF2E?style=flat-square&labelColor=1A1A1F">
 </p>
 
 **EditFly** is a free, open-source video and motion editor for Android, written in Rust. It covers what people use CapCut and Alight Motion for (keyframes, effects, velocity edits, templates, AI tools) without a premium tier, ads or a forced watermark.
@@ -17,38 +18,58 @@ The interface is drawn natively on the GPU with [wgpu](https://wgpu.rs): no WebV
 
 ## Status
 
-Version **1.0.0**. The native Rust app is the new base of EditFly.
+Version **1.0.0**. Everything below runs in the native Rust app.
 
-- **In the Rust app now:**
+- **Interface:**
   - GPU renderer with real Liquid Glass: backdrop blur, edge refraction, chromatic rim, rim light.
   - Draggable glass tab bar with spring physics that shrinks while you scroll.
-  - Momentum scrolling with rubber-band edges.
-  - Home, Template and Settings screens.
-  - English or Indonesian, following the phone language.
-- **Being ported to Rust:** the editor itself. It already works as a prototype in [`legacy/web`](legacy/web) and moves over piece by piece. See the [roadmap](docs/roadmap.md).
+  - Momentum scrolling, animated logo splash, phone and tablet layouts.
+  - 16 languages, following the phone language: English, Indonesian, Spanish, Portuguese, French, German, Russian, Turkish, Vietnamese, Thai, Hindi, Malay, Filipino, Japanese, Korean and Chinese.
+  - **Check for updates** in Settings. EditFly also checks GitHub Releases on launch and tells you in the editor when a newer version is out.
+- **Editor:**
+  - Live GPU preview and a timeline with thumbnails, trim handles, pinch zoom and a centred playhead.
+  - Split, duplicate, delete, undo/redo, photo duration, speed 0.25x to 4x, 8 animations, fade transitions.
+  - 6 filters with brightness, contrast, saturation, warmth and vignette.
+  - Keyframes: drag or pinch the preview to move, scale and rotate.
+  - Aspect ratios and a blurred canvas to fill the empty space.
+  - **Text layers** in 6 styles (plain, outline, box, highlight, shadow, neon) and **stickers** drawn with the phone's own emoji.
+  - **Music** from the phone or imported songs.
+- **30 effects** in four groups (Motion, Blur, Light, Style), including velocity, squash, shake, motion and zoom blur, glow, light leak, RGB split, glitch, VHS, grain, HD and gradient. Effects run as GPU shaders and stack on any clip or layer.
+- **Your own effects:** save a stack as a `.efek` file, share it, import it and reuse it.
+- **On-device AI:** offline, on the phone's CPU, with small open models.
+  - Face blur or pixelate that follows the face.
+  - Background removal without a green screen.
+  - Auto reframe and slow zoom to the face.
+  - Auto colour fix and automatic scene split.
+- **Templates:** 8 built-in templates and `.preset` files. A preset carries its own photos, videos and music. Fill the slots with your pictures and edit from there.
+- **Export:**
+  - MP4 H.264 with the phone's hardware encoder, 720p to 4K, 24/30/60 fps.
+  - Live Photo (Motion Photo `.jpg` with the video inside) with a cover frame you pick.
+  - A still photo at full resolution.
+  - No watermark unless you switch on the optional EditFly mark.
 
-## Editor features
+<p align="center"><img src="docs/images/rust-editor.jpg" alt="EditFly editor: text layer, sticker, velocity effect, blurred canvas, music and Live Photo export" width="100%"></p>
 
-All of these work in the prototype today. Each one is being rebuilt in Rust.
+## On-device AI
 
-- **Timeline:** video, photo, text, shape and audio layers, magnetic main track, trim, split, drag between tracks.
-- **Keyframes:** position, scale, rotation, opacity and blur, with a bezier easing editor and presets.
-- **35+ effects:** velocity, squash, shake, swing, motion and zoom blur, glow, gradient, HD sharpen, soft skin, RGB split, glitch, VHS, grain, light leak, mirror and more.
-- **Your own effects:** stack effects, save them as a `.efek` file, share it, import it, reuse it on any clip.
-- **On-device AI:** offline, phone GPU first with a CPU fallback.
-  - Background removal without a green screen
-  - Face blur or pixelate
-  - Auto reframe that follows the face, and zoom to face
-  - Auto enhance and automatic scene split
-- **Speed:** 0.1x to 10x, and speed curves such as Montage, Hero, Bullet, Flash In/Out and Velocity.
-- **More tools:** transitions, masks, chroma key, freeze frame, reverse, crop, blurred canvas, beat sync, voiceover.
-- **Templates:** `.preset` files whose photo slots you fill with your own pictures.
-- **Export:** MP4 from 480p to 4K at up to 60 fps, Live Photo (Motion Photo) or a still JPG. Rendering goes frame by frame, so no frame is dropped. No watermark unless you switch on the optional EditFly mark.
+Face tools and background removal run on the phone with no upload. The test photo is the public-domain NASA portrait of astronaut Eileen Collins.
 
-<p align="center"><img src="docs/images/ai-tools.jpg" alt="On-device AI tools: face censor and automatic background removal on a portrait" width="100%"></p>
-<p align="center"><img src="docs/images/editor-effects-export.jpg" alt="Editor timeline, effects library, custom effects and export settings" width="100%"></p>
+<p align="center"><img src="docs/images/ai-tools.jpg" alt="On-device AI: face blur, face pixelate and background removal on a portrait" width="100%"></p>
 
-<sub>The AI screenshots use the public-domain NASA portrait of astronaut Eileen Collins.</sub>
+## Tablet
+
+EditFly adapts to tablets instead of stretching the phone layout.
+
+- On a tablet in landscape, the editor puts the preview and timeline on the left and a Liquid Glass side panel on the right. Tools sit in a grid, and every sheet (AI, text, effects, export) opens inside the panel, so the preview stays fully visible while you edit.
+- The home screen keeps a centred column with a wider project grid.
+- The media picker shows up to 8 columns.
+- Phones stay locked to portrait. Tablets (smallest width 600 dp or more) rotate freely.
+
+<p align="center"><img src="docs/images/tablet.jpg" alt="EditFly on a tablet: face blur in the AI side panel, and a text layer with the emoji picker" width="100%"></p>
+
+## Still in the prototype
+
+The web prototype in [`legacy/web`](legacy/web) still has a few tools the Rust app does not have yet: masks, chroma key, speed curves, reverse, freeze frame, voiceover, beat sync, shape layers and a bezier easing editor. See the [roadmap](docs/roadmap.md).
 
 ## Download
 
@@ -80,6 +101,10 @@ Every push builds the APK on GitHub Actions. Open **Actions → Build APK**, pic
 | [resvg](https://github.com/linebender/resvg) | Apache-2.0 / MIT | Icon rendering |
 | [Inter](https://rsms.me/inter/) | SIL OFL 1.1 | UI font |
 | [Lucide](https://lucide.dev) | ISC | Icons |
+| [tract](https://github.com/sonos/tract) | MIT / Apache-2.0 | Running the AI models on the phone |
+| [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) face detector | MIT | Face blur, reframe, zoom to face |
+| [PP-HumanSeg](https://github.com/opencv/opencv_zoo/tree/main/models/human_segmentation_pphumanseg) | Apache-2.0 | Background removal |
+| [serde_json](https://github.com/serde-rs/json), [png](https://github.com/image-rs/image-png), [jpeg-encoder](https://github.com/vstroebel/jpeg-encoder) | MIT / Apache-2.0 | Files, presets and Live Photo |
 | [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass), [liquidglass](https://github.com/shayann07/liquidglass) | Apache-2.0 | Reference for the glass optics |
 
 **Editor prototype (`legacy/web`)**

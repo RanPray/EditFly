@@ -1,0 +1,244 @@
+Pengaturan	设置
+Buat sesuatu	做点
+yang bergerak.	会动的东西。
+Proyek baru	新建项目
+Pilih foto & video untuk mulai edit	选择照片和视频开始剪辑
+Impor	导入
+Kanvas	画布
+Proyek	项目
+Belum ada proyek	还没有项目
+Tekan “Proyek baru” atau coba template.	点按“新项目”或试试模板。
+Coba template	试试模板
+Semua	全部
+Teks	文字
+Slideshow Halus	流畅幻灯片
+Teks Kinetik	动态文字
+Zoom Wajah	人脸缩放
+Gepeng Pelan	缓慢压扁
+3 foto · musik	3 张照片 · 音乐
+5 foto	5 张照片
+2 foto	2 张照片
+1 foto	1 张照片
+1 foto · AI	1 张照片 · AI
+teks saja	仅文字
+Tampilan	外观
+Bahasa	语言
+Ikuti HP	跟随手机
+Kaca	玻璃
+Sedang	中
+Kurangi gerakan	减弱动态效果
+Mati	关
+Ekspor	导出
+Resolusi default	默认分辨率
+Tentang	关于
+Kontributor	贡献者
+Dibuat dengan	技术栈
+Editor sedang dipindah ke Rust — segera hadir	编辑器正在迁移到 Rust — 即将推出
+Pilih media	选择媒体
+Tambah media	添加媒体
+Video	视频
+Foto	照片
+Izinkan akses galeri	允许访问相册
+EditFly perlu membuka foto & video kamu.	EditFly 需要打开你的照片和视频。
+Izinkan	允许
+Belum ada foto atau video	还没有照片或视频
+Rekam atau unduh dulu, lalu buka lagi.	先拍摄或下载一些，再回来。
+Memuat galeri…	正在加载相册…
+Ketuk untuk memilih	点按以选择
+dipilih	已选
+Tambah	添加
+Mulai edit	开始编辑
+Asli	原图
+Ketuk klip untuk mengedit · cubit untuk zoom	点按片段进行编辑 · 双指缩放
+Potong	分割
+Durasi	时长
+Kecepatan	速度
+Animasi	动画
+Filter	滤镜
+Keyframe	关键帧
+Fade	淡入淡出
+Duplikat	复制
+Reset	重置
+Hapus	删除
+Rasio	比例
+Edit klip	编辑片段
+Lama tampil	时长
+Suara hanya ikut diekspor pada kecepatan 1x.	仅在 1x 速度时导出声音。
+Tanpa	无
+Zoom masuk	放大
+Zoom keluar	缩小
+Geser kiri	向左滑动
+Geser kanan	向右滑动
+Guncang	抖动
+Denyut	脉冲
+Putar	播放
+Cerah	明亮
+Hangat	暖色
+Dingin	冷色
+Pudar	褪色
+Hitam putih	黑白
+Kecerahan	亮度
+Kontras	对比度
+Saturasi	饱和度
+Vinyet	暗角
+RESOLUSI	分辨率
+Watermark EditFly	EditFly 水印
+Ekspor video	导出视频
+Mengekspor video	正在导出视频
+Batal	取消
+Transisi fade dipasang	已添加淡入淡出转场
+Transisi dilepas	已移除转场
+Pilih klip di timeline dulu	请先在时间线中选择片段
+Geser playhead ke tengah klip	请将播放头移到片段内
+Proyek perlu minimal satu klip	项目至少需要一个片段
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	已添加关键帧 — 拖动/缩放预览即可制作动画
+Keyframe dihapus	已删除关键帧
+Segera hadir	即将推出
+Proyek dihapus	项目已删除
+Ketuk lagi untuk menghapus	再点一次即可删除
+Tersimpan di	已保存到
+Ekspor gagal	导出失败
+Proyek kosong	项目为空
+Dibatalkan	已取消
+Media tidak bisa dibaca	无法读取媒体
+Resolusi ini tidak didukung encoder HP	手机编码器不支持此分辨率
+Tidak bisa membuat file di galeri	无法在相册中创建文件
+Muxer gagal	封装失败
+Encoder macet	编码器卡住了
+Encoder tidak menghasilkan video	编码器未生成视频
+klip	个片段
+Hari ini	今天
+Kemarin	昨天
+hari lalu	天前
+Editor video & motion open-source	开源视频与动态编辑器
+Alat proyek	项目工具
+Pilih	选择
+Pakai template	使用模板
+Hitam	黑色
+Blur ringan	轻度模糊
+Blur kuat	重度模糊
+Gerak	运动
+Cahaya	光效
+Gaya	样式
+Efek sudah penuh	特效已达上限
+Pasang efek dulu	请先添加特效
+Latar dihapus — pilih Kanvas untuk latar blur	已移除背景 — 选择“画布”可设为模糊背景
+Pisah adegan hanya untuk video	场景拆分仅适用于视频
+Musik dipasang — suara klip diganti musik saat ekspor	已添加音乐 — 导出时片段声音将替换为音乐
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	已设为模板槽位 — 他人可替换为自己的照片
+Slot dilepas	已取消占位框
+AI sedang bekerja di HP…	AI 正在手机上处理…
+Tidak ada wajah terdeteksi	未检测到人脸
+Wajah dilacak	已跟踪人脸
+Warna diperbaiki otomatis	已自动修正颜色
+Tidak ada pergantian adegan	没有场景切换
+Zoom ke wajah dipasang	已添加放大到人脸
+Reframe otomatis dipasang	已应用自动重构图
+Stiker	贴纸
+Edit teks	编辑文字
+Efek	特效
+Musik	音乐
+Simpan .preset	保存 .preset
+AI di HP	端侧 AI
+Foto sampul	封面照片
+FRAME RATE	帧率
+Ekspor Live Photo	导出实况照片
+Ekspor foto	导出照片
+Preset efek	特效预设
+Simpan sebagai .efek	另存为 .efek
+Hapus efek	移除特效
+Ketuk untuk mengetik	点按输入
+Ukuran	大小
+SENSOR WAJAH (DILACAK OTOMATIS)	人脸打码（自动跟踪）
+Mosaik	马赛克
+Kekuatan	强度
+Hapus latar (tanpa green screen)	移除背景（无需绿幕）
+Perbaiki warna otomatis	自动校色
+Reframe ikuti wajah	跟随人脸重构图
+Zoom pelan ke wajah	缓慢放大到人脸
+Pisah per adegan	按场景拆分
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	用片段的模糊副本填充其周围的空白。
+Mulai dari	起始于
+Lepas musik	移除音乐
+Memuat lagu…	正在加载歌曲…
+Tidak ada lagu di HP	手机中没有歌曲
+Selesai	完成
+Edit	编辑
+Template	模板
+Template diimpor:	已导入模板：
+Efek diimpor:	已导入特效：
+File ini tidak dikenali	无法识别此文件
+Lagu impor	导入的歌曲
+Lagu diimpor — pilih di Musik saat edit	已导入歌曲 — 编辑时在“音乐”中选择
+Tidak bisa menyimpan media	无法保存媒体
+Disimpan ke	已保存到
+Menyimpan .preset…	正在保存 .preset…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	在文件管理器中打开 .preset、.efek 或歌曲文件，然后选择 EditFly（若 EditFly 已打开，请先关闭）。
+Tutorial	教程
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	点按模板，选好照片即可完成。通过文件管理器导入 .preset。
+File	文件
+Impor .preset / .efek / lagu	导入 .preset / .efek / 歌曲
+Template tersimpan	已保存的模板
+Polos	普通
+Kotak	矩形
+Stabilo	荧光笔
+Bayangan	阴影
+Rotasi	旋转
+Mereda	衰减
+Gepeng	压扁
+Mulai	开始
+Arah	方向
+Melebar	变宽
+Meninggi	变高
+Pelan	平滑
+Bolak-balik	往返
+Kenyal	弹性
+Blur gerak	运动模糊
+Ayun	摇摆
+Sudut	圆角
+Pantul	弹跳
+Tinggi	高
+Derajat/detik	度/秒
+Sampel	采样数
+Blur Arah	方向模糊
+Jarak	距离
+Halus kulit	磨皮
+Intensitas	强度
+Di akhir	在结尾
+Awal	开头
+Akhir	结尾
+Opasitas min	最低不透明度
+Kedip	闪烁
+Berdenyut	脉冲
+Geser	偏移
+Irisan	切片数
+Frekuensi	频率
+Garis	线条
+Jarak garis	线距
+Geser warna	色彩偏移
+Ketajaman	锐度
+Kejelasan	清晰度
+Gradien	渐变
+Opasitas	不透明度
+Warna	颜色
+Cermin	镜像
+Kiri-kanan	左右
+Atas-bawah	上下
+4 sisi	四边
+Gelap	暗度
+Tebal	粗细
+File .preset rusak	.preset 文件已损坏
+siap pakai	即用
+foto/video	照片/视频
+musik	音乐
+teks	文字
+foto/video (1)	照片/视频
+Periksa update	检查更新
+Unduh update	下载更新
+tersedia	可用
+Memeriksa…	正在检查…
+Memeriksa update…	正在检查更新…
+EditFly sudah versi terbaru	EditFly 已是最新版本
+Tidak bisa memeriksa update	无法检查更新
+Update EditFly tersedia:	EditFly 有更新：
+buka Pengaturan untuk mengunduh	打开设置即可下载

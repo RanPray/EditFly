@@ -1,0 +1,244 @@
+Pengaturan	設定
+Buat sesuatu	動くものを
+yang bergerak.	つくろう。
+Proyek baru	新規プロジェクト
+Pilih foto & video untuk mulai edit	写真と動画を選んで編集を始めよう
+Impor	読み込む
+Kanvas	キャンバス
+Proyek	プロジェクト
+Belum ada proyek	プロジェクトはまだありません
+Tekan “Proyek baru” atau coba template.	「新しいプロジェクト」をタップするか、テンプレートを試しましょう。
+Coba template	テンプレートを試す
+Semua	すべて
+Teks	テキスト
+Slideshow Halus	なめらかスライドショー
+Teks Kinetik	キネティックテキスト
+Zoom Wajah	顔ズーム
+Gepeng Pelan	ゆっくりつぶし
+3 foto · musik	写真3枚 · 音楽
+5 foto	写真5枚
+2 foto	写真2枚
+1 foto	写真1枚
+1 foto · AI	写真1枚 · AI
+teks saja	テキストのみ
+Tampilan	表示
+Bahasa	言語
+Ikuti HP	端末に合わせる
+Kaca	ガラス
+Sedang	中
+Kurangi gerakan	視差効果を減らす
+Mati	オフ
+Ekspor	書き出し
+Resolusi default	既定の解像度
+Tentang	情報
+Kontributor	コントリビューター
+Dibuat dengan	使用技術
+Editor sedang dipindah ke Rust — segera hadir	エディタは Rust へ移行中 — 近日公開
+Pilih media	メディアを選択
+Tambah media	メディアを追加
+Video	動画
+Foto	写真
+Izinkan akses galeri	ギャラリーへのアクセスを許可
+EditFly perlu membuka foto & video kamu.	EditFly が写真と動画を開く必要があります。
+Izinkan	許可
+Belum ada foto atau video	写真や動画がまだありません
+Rekam atau unduh dulu, lalu buka lagi.	撮影またはダウンロードしてから戻ってください。
+Memuat galeri…	ギャラリーを読み込み中…
+Ketuk untuk memilih	タップして選択
+dipilih	件選択
+Tambah	追加
+Mulai edit	編集を開始
+Asli	オリジナル
+Ketuk klip untuk mengedit · cubit untuk zoom	クリップをタップで編集 · ピンチでズーム
+Potong	分割
+Durasi	長さ
+Kecepatan	速度
+Animasi	アニメーション
+Filter	フィルター
+Keyframe	キーフレーム
+Fade	フェード
+Duplikat	複製
+Reset	リセット
+Hapus	削除
+Rasio	比率
+Edit klip	クリップを編集
+Lama tampil	表示時間
+Suara hanya ikut diekspor pada kecepatan 1x.	音声は 1x 速度のときのみ書き出されます。
+Tanpa	なし
+Zoom masuk	ズームイン
+Zoom keluar	ズームアウト
+Geser kiri	左へスライド
+Geser kanan	右へスライド
+Guncang	シェイク
+Denyut	パルス
+Putar	再生
+Cerah	明るい
+Hangat	ウォーム
+Dingin	クール
+Pudar	色あせ
+Hitam putih	モノクロ
+Kecerahan	明るさ
+Kontras	コントラスト
+Saturasi	彩度
+Vinyet	ビネット
+RESOLUSI	解像度
+Watermark EditFly	EditFly ウォーターマーク
+Ekspor video	動画を書き出す
+Mengekspor video	動画を書き出し中
+Batal	キャンセル
+Transisi fade dipasang	フェード切り替えを追加しました
+Transisi dilepas	切り替えを削除しました
+Pilih klip di timeline dulu	先にタイムラインでクリップを選んでください
+Geser playhead ke tengah klip	再生ヘッドをクリップ内に移動してください
+Proyek perlu minimal satu klip	プロジェクトには最低1つのクリップが必要です
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	キーフレームを追加 — プレビューをドラッグ/ピンチしてアニメーション
+Keyframe dihapus	キーフレームを削除
+Segera hadir	近日公開
+Proyek dihapus	プロジェクトを削除しました
+Ketuk lagi untuk menghapus	もう一度タップで削除
+Tersimpan di	保存先:
+Ekspor gagal	書き出しに失敗しました
+Proyek kosong	プロジェクトが空です
+Dibatalkan	キャンセルしました
+Media tidak bisa dibaca	メディアを読み込めません
+Resolusi ini tidak didukung encoder HP	端末のエンコーダはこの解像度に対応していません
+Tidak bisa membuat file di galeri	ギャラリーにファイルを作成できません
+Muxer gagal	マルチプレクサが失敗しました
+Encoder macet	エンコーダが停止しました
+Encoder tidak menghasilkan video	エンコーダが動画を生成しませんでした
+klip	クリップ
+Hari ini	今日
+Kemarin	昨日
+hari lalu	日前
+Editor video & motion open-source	オープンソースの動画・モーション編集アプリ
+Alat proyek	プロジェクトツール
+Pilih	選択
+Pakai template	テンプレートを使う
+Hitam	黒
+Blur ringan	弱いぼかし
+Blur kuat	強いぼかし
+Gerak	モーション
+Cahaya	ライト
+Gaya	スタイル
+Efek sudah penuh	エフェクトの上限です
+Pasang efek dulu	先にエフェクトを追加してください
+Latar dihapus — pilih Kanvas untuk latar blur	背景を削除しました — ぼかし背景はキャンバスで
+Pisah adegan hanya untuk video	シーン分割は動画のみ対応
+Musik dipasang — suara klip diganti musik saat ekspor	音楽を追加 — 書き出し時にクリップ音声は音楽に置き換わります
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	テンプレート枠になりました — 他の人が自分の写真に置き換えます
+Slot dilepas	スロットを解除しました
+AI sedang bekerja di HP…	AI が端末上で処理中…
+Tidak ada wajah terdeteksi	顔が見つかりません
+Wajah dilacak	顔を追跡しました
+Warna diperbaiki otomatis	色を自動補正しました
+Tidak ada pergantian adegan	シーンの切り替わりはありません
+Zoom ke wajah dipasang	顔にズームを追加しました
+Reframe otomatis dipasang	自動リフレームを適用しました
+Stiker	スタンプ
+Edit teks	テキストを編集
+Efek	エフェクト
+Musik	音楽
+Simpan .preset	.preset を保存
+AI di HP	端末内 AI
+Foto sampul	カバー写真
+FRAME RATE	フレームレート
+Ekspor Live Photo	Live Photo を書き出す
+Ekspor foto	写真を書き出す
+Preset efek	エフェクトプリセット
+Simpan sebagai .efek	.efek として保存
+Hapus efek	エフェクトを削除
+Ketuk untuk mengetik	タップして入力
+Ukuran	サイズ
+SENSOR WAJAH (DILACAK OTOMATIS)	顔ぼかし（自動追跡）
+Mosaik	モザイク
+Kekuatan	強さ
+Hapus latar (tanpa green screen)	背景を削除（グリーンバック不要）
+Perbaiki warna otomatis	色を自動補正
+Reframe ikuti wajah	顔に合わせてリフレーム
+Zoom pelan ke wajah	顔へゆっくりズーム
+Pisah per adegan	シーンごとに分割
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	クリップの周りの余白をぼかしたコピーで埋めます。
+Mulai dari	開始位置
+Lepas musik	音楽を外す
+Memuat lagu…	曲を読み込み中…
+Tidak ada lagu di HP	端末に曲がありません
+Selesai	完了
+Edit	編集
+Template	テンプレート
+Template diimpor:	テンプレートを読み込みました:
+Efek diimpor:	エフェクトを読み込みました:
+File ini tidak dikenali	このファイルは認識できません
+Lagu impor	読み込んだ曲
+Lagu diimpor — pilih di Musik saat edit	曲を読み込みました — 編集時に「音楽」から選べます
+Tidak bisa menyimpan media	メディアを保存できません
+Disimpan ke	保存先:
+Menyimpan .preset…	.preset を保存中…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	ファイルマネージャーで .preset・.efek・曲ファイルを開き、EditFly を選びます（起動中なら先に EditFly を閉じてください）。
+Tutorial	チュートリアル
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	テンプレートをタップして写真を選ぶだけ。.preset はファイルマネージャーから読み込めます。
+File	ファイル
+Impor .preset / .efek / lagu	.preset / .efek / 曲を読み込む
+Template tersimpan	保存したテンプレート
+Polos	プレーン
+Kotak	長方形
+Stabilo	マーカー
+Bayangan	影
+Rotasi	回転
+Mereda	減衰
+Gepeng	つぶし
+Mulai	開始
+Arah	方向
+Melebar	横長
+Meninggi	縦長
+Pelan	なめらか
+Bolak-balik	往復
+Kenyal	弾む
+Blur gerak	モーションブラー
+Ayun	スイング
+Sudut	角
+Pantul	バウンス
+Tinggi	高
+Derajat/detik	度/秒
+Sampel	サンプル数
+Blur Arah	方向ブラー
+Jarak	距離
+Halus kulit	美肌
+Intensitas	強度
+Di akhir	最後に
+Awal	開始
+Akhir	終了
+Opasitas min	最小不透明度
+Kedip	フリッカー
+Berdenyut	パルス
+Geser	ずれ
+Irisan	スライス数
+Frekuensi	頻度
+Garis	ライン
+Jarak garis	ライン間隔
+Geser warna	色ずれ
+Ketajaman	シャープ
+Kejelasan	明瞭度
+Gradien	グラデーション
+Opasitas	不透明度
+Warna	色
+Cermin	ミラー
+Kiri-kanan	左右
+Atas-bawah	上下
+4 sisi	4方向
+Gelap	暗さ
+Tebal	太さ
+File .preset rusak	.preset ファイルが壊れています
+siap pakai	すぐ使える
+foto/video	写真/動画
+musik	音楽
+teks	テキスト
+foto/video (1)	写真/動画
+Periksa update	アップデートを確認
+Unduh update	アップデートをダウンロード
+tersedia	公開中
+Memeriksa…	確認中…
+Memeriksa update…	アップデートを確認中…
+EditFly sudah versi terbaru	EditFly は最新です
+Tidak bisa memeriksa update	アップデートを確認できませんでした
+Update EditFly tersedia:	EditFly のアップデートがあります:
+buka Pengaturan untuk mengunduh	設定からダウンロード

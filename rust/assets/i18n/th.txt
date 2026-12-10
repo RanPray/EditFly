@@ -1,0 +1,244 @@
+Pengaturan	การตั้งค่า
+Buat sesuatu	สร้างสิ่งที่
+yang bergerak.	เคลื่อนไหวได้
+Proyek baru	โปรเจกต์ใหม่
+Pilih foto & video untuk mulai edit	เลือกรูปและวิดีโอเพื่อเริ่มตัดต่อ
+Impor	นำเข้า
+Kanvas	แคนวาส
+Proyek	โปรเจกต์
+Belum ada proyek	ยังไม่มีโปรเจกต์
+Tekan “Proyek baru” atau coba template.	แตะ “โปรเจกต์ใหม่” หรือลองใช้เทมเพลต
+Coba template	ลองเทมเพลต
+Semua	ทั้งหมด
+Teks	ข้อความ
+Slideshow Halus	สไลด์โชว์นุ่มนวล
+Teks Kinetik	ข้อความเคลื่อนไหว
+Zoom Wajah	ซูมใบหน้า
+Gepeng Pelan	บีบช้าๆ
+3 foto · musik	3 รูป · เพลง
+5 foto	5 รูป
+2 foto	2 รูป
+1 foto	1 รูป
+1 foto · AI	1 รูป · AI
+teks saja	ข้อความอย่างเดียว
+Tampilan	การแสดงผล
+Bahasa	ภาษา
+Ikuti HP	ตามโทรศัพท์
+Kaca	กระจก
+Sedang	ปานกลาง
+Kurangi gerakan	ลดการเคลื่อนไหว
+Mati	ปิด
+Ekspor	ส่งออก
+Resolusi default	ความละเอียดเริ่มต้น
+Tentang	เกี่ยวกับ
+Kontributor	ผู้ร่วมพัฒนา
+Dibuat dengan	สร้างด้วย
+Editor sedang dipindah ke Rust — segera hadir	กำลังย้ายตัวตัดต่อไปยัง Rust — เร็วๆ นี้
+Pilih media	เลือกสื่อ
+Tambah media	เพิ่มสื่อ
+Video	วิดีโอ
+Foto	รูป
+Izinkan akses galeri	อนุญาตให้เข้าถึงแกลเลอรี
+EditFly perlu membuka foto & video kamu.	EditFly ต้องเปิดรูปภาพและวิดีโอของคุณ
+Izinkan	อนุญาต
+Belum ada foto atau video	ยังไม่มีรูปภาพหรือวิดีโอ
+Rekam atau unduh dulu, lalu buka lagi.	ถ่ายหรือดาวน์โหลดก่อน แล้วกลับมาใหม่
+Memuat galeri…	กำลังโหลดแกลเลอรี…
+Ketuk untuk memilih	แตะเพื่อเลือก
+dipilih	ที่เลือก
+Tambah	เพิ่ม
+Mulai edit	เริ่มตัดต่อ
+Asli	ต้นฉบับ
+Ketuk klip untuk mengedit · cubit untuk zoom	แตะคลิปเพื่อแก้ไข · จีบนิ้วเพื่อซูม
+Potong	แยก
+Durasi	ระยะเวลา
+Kecepatan	ความเร็ว
+Animasi	แอนิเมชัน
+Filter	ฟิลเตอร์
+Keyframe	คีย์เฟรม
+Fade	เฟด
+Duplikat	ทำซ้ำ
+Reset	รีเซ็ต
+Hapus	ลบ
+Rasio	อัตราส่วน
+Edit klip	แก้ไขคลิป
+Lama tampil	ระยะเวลา
+Suara hanya ikut diekspor pada kecepatan 1x.	เสียงจะส่งออกเฉพาะที่ความเร็ว 1x
+Tanpa	ไม่มี
+Zoom masuk	ซูมเข้า
+Zoom keluar	ซูมออก
+Geser kiri	เลื่อนซ้าย
+Geser kanan	เลื่อนขวา
+Guncang	สั่น
+Denyut	เต้นเป็นจังหวะ
+Putar	เล่น
+Cerah	สว่าง
+Hangat	อบอุ่น
+Dingin	เย็น
+Pudar	ซีดจาง
+Hitam putih	ขาวดำ
+Kecerahan	ความสว่าง
+Kontras	คอนทราสต์
+Saturasi	ความอิ่มสี
+Vinyet	ขอบมืด
+RESOLUSI	ความละเอียด
+Watermark EditFly	ลายน้ำ EditFly
+Ekspor video	ส่งออกวิดีโอ
+Mengekspor video	กำลังส่งออกวิดีโอ
+Batal	ยกเลิก
+Transisi fade dipasang	เพิ่มทรานซิชันเฟดแล้ว
+Transisi dilepas	ลบทรานซิชันแล้ว
+Pilih klip di timeline dulu	เลือกคลิปในไทม์ไลน์ก่อน
+Geser playhead ke tengah klip	เลื่อนหัวเล่นไปไว้ในคลิป
+Proyek perlu minimal satu klip	โปรเจกต์ต้องมีอย่างน้อยหนึ่งคลิป
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	เพิ่มคีย์เฟรมแล้ว — ลาก/จีบนิ้วที่ตัวอย่างเพื่อทำแอนิเมชัน
+Keyframe dihapus	ลบคีย์เฟรมแล้ว
+Segera hadir	เร็วๆ นี้
+Proyek dihapus	ลบโปรเจกต์แล้ว
+Ketuk lagi untuk menghapus	แตะอีกครั้งเพื่อลบ
+Tersimpan di	บันทึกไว้ที่
+Ekspor gagal	ส่งออกไม่สำเร็จ
+Proyek kosong	โปรเจกต์ว่างเปล่า
+Dibatalkan	ยกเลิกแล้ว
+Media tidak bisa dibaca	อ่านสื่อไม่ได้
+Resolusi ini tidak didukung encoder HP	ตัวเข้ารหัสของโทรศัพท์ไม่รองรับความละเอียดนี้
+Tidak bisa membuat file di galeri	สร้างไฟล์ในแกลเลอรีไม่ได้
+Muxer gagal	Muxer ล้มเหลว
+Encoder macet	ตัวเข้ารหัสค้าง
+Encoder tidak menghasilkan video	ตัวเข้ารหัสไม่ได้สร้างวิดีโอ
+klip	คลิป
+Hari ini	วันนี้
+Kemarin	เมื่อวาน
+hari lalu	วันที่แล้ว
+Editor video & motion open-source	แอปตัดต่อวิดีโอและโมชันโอเพนซอร์ส
+Alat proyek	เครื่องมือโปรเจกต์
+Pilih	เลือก
+Pakai template	ใช้เทมเพลต
+Hitam	ดำ
+Blur ringan	เบลอเบาๆ
+Blur kuat	เบลอมาก
+Gerak	การเคลื่อนไหว
+Cahaya	แสง
+Gaya	สไตล์
+Efek sudah penuh	เอฟเฟกต์เต็มแล้ว
+Pasang efek dulu	เพิ่มเอฟเฟกต์ก่อน
+Latar dihapus — pilih Kanvas untuk latar blur	ลบพื้นหลังแล้ว — เลือก “แคนวาส” เพื่อพื้นหลังเบลอ
+Pisah adegan hanya untuk video	แยกฉากใช้ได้กับวิดีโอเท่านั้น
+Musik dipasang — suara klip diganti musik saat ekspor	เพิ่มเพลงแล้ว — เสียงคลิปจะถูกแทนด้วยเพลงตอนส่งออก
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	เป็นช่องเทมเพลตแล้ว — คนอื่นจะแทนคลิปนี้ด้วยรูปของตัวเอง
+Slot dilepas	ยกเลิกช่องแล้ว
+AI sedang bekerja di HP…	AI กำลังทำงานบนโทรศัพท์…
+Tidak ada wajah terdeteksi	ไม่พบใบหน้า
+Wajah dilacak	ติดตามใบหน้าแล้ว
+Warna diperbaiki otomatis	ปรับสีอัตโนมัติแล้ว
+Tidak ada pergantian adegan	ไม่พบการเปลี่ยนฉาก
+Zoom ke wajah dipasang	ใส่ซูมเข้าใบหน้าแล้ว
+Reframe otomatis dipasang	จัดเฟรมอัตโนมัติแล้ว
+Stiker	สติกเกอร์
+Edit teks	แก้ไขข้อความ
+Efek	เอฟเฟกต์
+Musik	เพลง
+Simpan .preset	บันทึก .preset
+AI di HP	AI บนเครื่อง
+Foto sampul	รูปปก
+FRAME RATE	อัตราเฟรม
+Ekspor Live Photo	ส่งออก Live Photo
+Ekspor foto	ส่งออกรูปภาพ
+Preset efek	พรีเซ็ตเอฟเฟกต์
+Simpan sebagai .efek	บันทึกเป็น .efek
+Hapus efek	ลบเอฟเฟกต์
+Ketuk untuk mengetik	แตะเพื่อพิมพ์
+Ukuran	ขนาด
+SENSOR WAJAH (DILACAK OTOMATIS)	เซ็นเซอร์ใบหน้า (ติดตามอัตโนมัติ)
+Mosaik	โมเสก
+Kekuatan	ความแรง
+Hapus latar (tanpa green screen)	ลบพื้นหลัง (ไม่ต้องใช้กรีนสกรีน)
+Perbaiki warna otomatis	ปรับสีอัตโนมัติ
+Reframe ikuti wajah	จัดเฟรมตามใบหน้า
+Zoom pelan ke wajah	ซูมช้าๆ เข้าหาใบหน้า
+Pisah per adegan	แยกตามฉาก
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	เติมพื้นที่ว่างรอบคลิปด้วยภาพเบลอของคลิปนั้น
+Mulai dari	เริ่มที่
+Lepas musik	เอาเพลงออก
+Memuat lagu…	กำลังโหลดเพลง…
+Tidak ada lagu di HP	ไม่มีเพลงในโทรศัพท์
+Selesai	เสร็จ
+Edit	แก้ไข
+Template	เทมเพลต
+Template diimpor:	นำเข้าเทมเพลตแล้ว:
+Efek diimpor:	นำเข้าเอฟเฟกต์แล้ว:
+File ini tidak dikenali	ไม่รู้จักไฟล์นี้
+Lagu impor	เพลงที่นำเข้า
+Lagu diimpor — pilih di Musik saat edit	นำเข้าเพลงแล้ว — เลือกได้ที่ “เพลง” ตอนตัดต่อ
+Tidak bisa menyimpan media	บันทึกสื่อไม่ได้
+Disimpan ke	บันทึกไว้ที่
+Menyimpan .preset…	กำลังบันทึก .preset…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	เปิดไฟล์ .preset, .efek หรือเพลงจากตัวจัดการไฟล์ แล้วเลือก EditFly (ปิด EditFly ก่อนถ้ายังเปิดอยู่)
+Tutorial	บทเรียน
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	แตะเทมเพลต เลือกรูป เสร็จเลย นำเข้า .preset ผ่านตัวจัดการไฟล์
+File	ไฟล์
+Impor .preset / .efek / lagu	นำเข้า .preset / .efek / เพลง
+Template tersimpan	เทมเพลตที่บันทึกไว้
+Polos	ธรรมดา
+Kotak	สี่เหลี่ยม
+Stabilo	ไฮไลต์
+Bayangan	เงา
+Rotasi	การหมุน
+Mereda	การจางลง
+Gepeng	บีบแบน
+Mulai	เริ่ม
+Arah	ทิศทาง
+Melebar	กว้างขึ้น
+Meninggi	สูงขึ้น
+Pelan	นุ่มนวล
+Bolak-balik	ไปกลับ
+Kenyal	เด้งดึ๋ง
+Blur gerak	เบลอการเคลื่อนไหว
+Ayun	แกว่ง
+Sudut	มุม
+Pantul	เด้ง
+Tinggi	สูง
+Derajat/detik	องศา/วินาที
+Sampel	ตัวอย่าง
+Blur Arah	เบลอทิศทาง
+Jarak	ระยะ
+Halus kulit	ผิวเนียน
+Intensitas	ความเข้ม
+Di akhir	ตอนท้าย
+Awal	เริ่ม
+Akhir	จบ
+Opasitas min	ความทึบต่ำสุด
+Kedip	กะพริบ
+Berdenyut	เต้นเป็นจังหวะ
+Geser	เลื่อน
+Irisan	ชิ้น
+Frekuensi	ความถี่
+Garis	เส้น
+Jarak garis	ระยะเส้น
+Geser warna	เลื่อนสี
+Ketajaman	ความคม
+Kejelasan	ความชัด
+Gradien	ไล่สี
+Opasitas	ความทึบ
+Warna	สี
+Cermin	กระจก
+Kiri-kanan	ซ้าย-ขวา
+Atas-bawah	บน-ล่าง
+4 sisi	4 ด้าน
+Gelap	ความมืด
+Tebal	ความหนา
+File .preset rusak	ไฟล์ .preset เสียหาย
+siap pakai	พร้อมใช้
+foto/video	รูป/วิดีโอ
+musik	เพลง
+teks	ข้อความ
+foto/video (1)	รูป/วิดีโอ
+Periksa update	ตรวจหาอัปเดต
+Unduh update	ดาวน์โหลดอัปเดต
+tersedia	พร้อมแล้ว
+Memeriksa…	กำลังตรวจสอบ…
+Memeriksa update…	กำลังตรวจหาอัปเดต…
+EditFly sudah versi terbaru	EditFly เป็นเวอร์ชันล่าสุดแล้ว
+Tidak bisa memeriksa update	ตรวจหาอัปเดตไม่ได้
+Update EditFly tersedia:	มีอัปเดต EditFly:
+buka Pengaturan untuk mengunduh	เปิดการตั้งค่าเพื่อดาวน์โหลด

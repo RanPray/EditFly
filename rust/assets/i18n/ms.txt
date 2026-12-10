@@ -1,0 +1,244 @@
+Pengaturan	Tetapan
+Buat sesuatu	Hasilkan sesuatu
+yang bergerak.	yang bergerak.
+Proyek baru	Projek baharu
+Pilih foto & video untuk mulai edit	Pilih foto & video untuk mula menyunting
+Impor	Import
+Kanvas	Kanvas
+Proyek	Projek
+Belum ada proyek	Belum ada projek
+Tekan “Proyek baru” atau coba template.	Ketik “Projek baharu” atau cuba templat.
+Coba template	Cuba templat
+Semua	Semua
+Teks	Teks
+Slideshow Halus	Tayangan Slaid Lancar
+Teks Kinetik	Teks Kinetik
+Zoom Wajah	Zum Wajah
+Gepeng Pelan	Penyek Perlahan
+3 foto · musik	3 foto · muzik
+5 foto	5 foto
+2 foto	2 foto
+1 foto	1 foto
+1 foto · AI	1 foto · AI
+teks saja	teks sahaja
+Tampilan	Paparan
+Bahasa	Bahasa
+Ikuti HP	Ikut telefon
+Kaca	Kaca
+Sedang	Sederhana
+Kurangi gerakan	Kurangkan gerakan
+Mati	Mati
+Ekspor	Eksport
+Resolusi default	Resolusi lalai
+Tentang	Perihal
+Kontributor	Penyumbang
+Dibuat dengan	Dibuat dengan
+Editor sedang dipindah ke Rust — segera hadir	Editor sedang dipindah ke Rust — akan datang
+Pilih media	Pilih media
+Tambah media	Tambah media
+Video	Video
+Foto	Foto
+Izinkan akses galeri	Benarkan akses galeri
+EditFly perlu membuka foto & video kamu.	EditFly perlu membuka foto & video anda.
+Izinkan	Benarkan
+Belum ada foto atau video	Belum ada foto atau video
+Rekam atau unduh dulu, lalu buka lagi.	Rakam atau muat turun dahulu, kemudian buka semula.
+Memuat galeri…	Memuatkan galeri…
+Ketuk untuk memilih	Ketik untuk memilih
+dipilih	dipilih
+Tambah	Tambah
+Mulai edit	Mula edit
+Asli	Asal
+Ketuk klip untuk mengedit · cubit untuk zoom	Ketik klip untuk edit · cubit untuk zum
+Potong	Pisah
+Durasi	Tempoh
+Kecepatan	Kelajuan
+Animasi	Animasi
+Filter	Penapis
+Keyframe	Keyframe
+Fade	Pudar
+Duplikat	Pendua
+Reset	Set semula
+Hapus	Padam
+Rasio	Nisbah
+Edit klip	Edit klip
+Lama tampil	Tempoh
+Suara hanya ikut diekspor pada kecepatan 1x.	Bunyi hanya dieksport pada kelajuan 1x.
+Tanpa	Tiada
+Zoom masuk	Zum masuk
+Zoom keluar	Zum keluar
+Geser kiri	Gelongsor kiri
+Geser kanan	Gelongsor kanan
+Guncang	Goncang
+Denyut	Denyut
+Putar	Main
+Cerah	Cerah
+Hangat	Hangat
+Dingin	Sejuk
+Pudar	Pudar
+Hitam putih	Hitam putih
+Kecerahan	Kecerahan
+Kontras	Kontras
+Saturasi	Ketepuan
+Vinyet	Vinyet
+RESOLUSI	RESOLUSI
+Watermark EditFly	Tera air EditFly
+Ekspor video	Eksport video
+Mengekspor video	Mengeksport video
+Batal	Batal
+Transisi fade dipasang	Peralihan pudar dipasang
+Transisi dilepas	Peralihan ditanggalkan
+Pilih klip di timeline dulu	Pilih klip pada garis masa dahulu
+Geser playhead ke tengah klip	Gerakkan kepala main ke dalam klip
+Proyek perlu minimal satu klip	Projek perlu sekurang-kurangnya satu klip
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	Keyframe ditambah — seret/cubit pratonton untuk animasi
+Keyframe dihapus	Keyframe dipadam
+Segera hadir	Akan datang
+Proyek dihapus	Projek dipadam
+Ketuk lagi untuk menghapus	Ketik lagi untuk memadam
+Tersimpan di	Disimpan di
+Ekspor gagal	Eksport gagal
+Proyek kosong	Projek kosong
+Dibatalkan	Dibatalkan
+Media tidak bisa dibaca	Media tidak dapat dibaca
+Resolusi ini tidak didukung encoder HP	Pengekod telefon tidak menyokong resolusi ini
+Tidak bisa membuat file di galeri	Tidak dapat mencipta fail dalam galeri
+Muxer gagal	Muxer gagal
+Encoder macet	Pengekod tersekat
+Encoder tidak menghasilkan video	Pengekod tidak menghasilkan video
+klip	klip
+Hari ini	Hari ini
+Kemarin	Semalam
+hari lalu	hari lalu
+Editor video & motion open-source	Editor video & gerakan sumber terbuka
+Alat proyek	Alat projek
+Pilih	Pilih
+Pakai template	Guna templat
+Hitam	Hitam
+Blur ringan	Kabur ringan
+Blur kuat	Kabur kuat
+Gerak	Gerakan
+Cahaya	Cahaya
+Gaya	Gaya
+Efek sudah penuh	Had kesan dicapai
+Pasang efek dulu	Tambah kesan dahulu
+Latar dihapus — pilih Kanvas untuk latar blur	Latar dibuang — pilih Kanvas untuk latar kabur
+Pisah adegan hanya untuk video	Pisah adegan hanya untuk video
+Musik dipasang — suara klip diganti musik saat ekspor	Muzik dipasang — bunyi klip diganti muzik semasa eksport
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	Jadi slot templat — orang lain menggantikan klip ini dengan foto mereka
+Slot dilepas	Slot dilepaskan
+AI sedang bekerja di HP…	AI sedang bekerja pada telefon…
+Tidak ada wajah terdeteksi	Tiada wajah dikesan
+Wajah dilacak	Wajah dijejak
+Warna diperbaiki otomatis	Warna dibaiki secara automatik
+Tidak ada pergantian adegan	Tiada pertukaran babak
+Zoom ke wajah dipasang	Zum ke wajah dipasang
+Reframe otomatis dipasang	Bingkai semula automatik dipasang
+Stiker	Pelekat
+Edit teks	Edit teks
+Efek	Kesan
+Musik	Muzik
+Simpan .preset	Simpan .preset
+AI di HP	AI pada peranti
+Foto sampul	Foto muka depan
+FRAME RATE	KADAR BINGKAI
+Ekspor Live Photo	Eksport Live Photo
+Ekspor foto	Eksport foto
+Preset efek	Pratetap kesan
+Simpan sebagai .efek	Simpan sebagai .efek
+Hapus efek	Buang kesan
+Ketuk untuk mengetik	Ketik untuk menaip
+Ukuran	Saiz
+SENSOR WAJAH (DILACAK OTOMATIS)	TAPIS WAJAH (DIJEJAK AUTOMATIK)
+Mosaik	Mozek
+Kekuatan	Kekuatan
+Hapus latar (tanpa green screen)	Buang latar (tanpa skrin hijau)
+Perbaiki warna otomatis	Baiki warna automatik
+Reframe ikuti wajah	Bingkai semula ikut wajah
+Zoom pelan ke wajah	Zum perlahan ke wajah
+Pisah per adegan	Pisah mengikut adegan
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	Mengisi ruang kosong di sekeliling klip dengan versi kaburnya.
+Mulai dari	Mula dari
+Lepas musik	Buang muzik
+Memuat lagu…	Memuatkan lagu…
+Tidak ada lagu di HP	Tiada lagu dalam telefon
+Selesai	Selesai
+Edit	Sunting
+Template	Templat
+Template diimpor:	Templat diimport:
+Efek diimpor:	Kesan diimport:
+File ini tidak dikenali	Fail ini tidak dikenali
+Lagu impor	Lagu import
+Lagu diimpor — pilih di Musik saat edit	Lagu diimport — pilih di Muzik semasa edit
+Tidak bisa menyimpan media	Tidak dapat menyimpan media
+Disimpan ke	Disimpan ke
+Menyimpan .preset…	Menyimpan .preset…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Buka fail .preset, .efek atau lagu dari pengurus fail, kemudian pilih EditFly (tutup EditFly dahulu jika sedang dibuka).
+Tutorial	Tutorial
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Ketik templat, pilih foto anda, siap. Import .preset melalui pengurus fail.
+File	Fail
+Impor .preset / .efek / lagu	Import .preset / .efek / lagu
+Template tersimpan	Templat disimpan
+Polos	Biasa
+Kotak	Segi empat
+Stabilo	Penyerlah
+Bayangan	Bayang
+Rotasi	Putaran
+Mereda	Reda
+Gepeng	Leper
+Mulai	Mula
+Arah	Arah
+Melebar	Lebih lebar
+Meninggi	Lebih tinggi
+Pelan	Lembut
+Bolak-balik	Ulang-alik
+Kenyal	Kenyal
+Blur gerak	Kabur gerakan
+Ayun	Hayun
+Sudut	Bucu
+Pantul	Lantun
+Tinggi	Tinggi
+Derajat/detik	Darjah/saat
+Sampel	Sampel
+Blur Arah	Kabur arah
+Jarak	Jarak
+Halus kulit	Kulit lembut
+Intensitas	Keamatan
+Di akhir	Di hujung
+Awal	Awal
+Akhir	Akhir
+Opasitas min	Kelegapan min
+Kedip	Kelip
+Berdenyut	Berdenyut
+Geser	Gelongsor
+Irisan	Hirisan
+Frekuensi	Kekerapan
+Garis	Garis
+Jarak garis	Jarak garis
+Geser warna	Anjakan warna
+Ketajaman	Ketajaman
+Kejelasan	Kejelasan
+Gradien	Gradien
+Opasitas	Kelegapan
+Warna	Warna
+Cermin	Cermin
+Kiri-kanan	Kiri-kanan
+Atas-bawah	Atas-bawah
+4 sisi	4 sisi
+Gelap	Kegelapan
+Tebal	Ketebalan
+File .preset rusak	Fail .preset rosak
+siap pakai	sedia digunakan
+foto/video	foto/video
+musik	muzik
+teks	teks
+foto/video (1)	foto/video
+Periksa update	Semak kemas kini
+Unduh update	Muat turun kemas kini
+tersedia	tersedia
+Memeriksa…	Menyemak…
+Memeriksa update…	Menyemak kemas kini…
+EditFly sudah versi terbaru	EditFly sudah versi terkini
+Tidak bisa memeriksa update	Tidak dapat menyemak kemas kini
+Update EditFly tersedia:	Kemas kini EditFly tersedia:
+buka Pengaturan untuk mengunduh	buka Tetapan untuk muat turun

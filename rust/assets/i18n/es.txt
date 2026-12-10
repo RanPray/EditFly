@@ -1,0 +1,244 @@
+Pengaturan	Ajustes
+Buat sesuatu	Crea algo
+yang bergerak.	que se mueva.
+Proyek baru	Nuevo proyecto
+Pilih foto & video untuk mulai edit	Elige fotos y videos para empezar a editar
+Impor	Importar
+Kanvas	Lienzo
+Proyek	Proyectos
+Belum ada proyek	Aún no hay proyectos
+Tekan “Proyek baru” atau coba template.	Toca “Proyecto nuevo” o prueba una plantilla.
+Coba template	Probar plantilla
+Semua	Todo
+Teks	Texto
+Slideshow Halus	Presentación suave
+Teks Kinetik	Texto cinético
+Zoom Wajah	Zoom a la cara
+Gepeng Pelan	Aplastado lento
+3 foto · musik	3 fotos · música
+5 foto	5 fotos
+2 foto	2 fotos
+1 foto	1 foto
+1 foto · AI	1 foto · IA
+teks saja	solo texto
+Tampilan	Apariencia
+Bahasa	Idioma
+Ikuti HP	Según el teléfono
+Kaca	Cristal
+Sedang	Medio
+Kurangi gerakan	Reducir movimiento
+Mati	Apagado
+Ekspor	Exportar
+Resolusi default	Resolución predeterminada
+Tentang	Acerca de
+Kontributor	Colaboradores
+Dibuat dengan	Hecho con
+Editor sedang dipindah ke Rust — segera hadir	El editor se está pasando a Rust — muy pronto
+Pilih media	Elegir contenido
+Tambah media	Añadir contenido
+Video	Video
+Foto	Foto
+Izinkan akses galeri	Permitir acceso a la galería
+EditFly perlu membuka foto & video kamu.	EditFly necesita abrir tus fotos y videos.
+Izinkan	Permitir
+Belum ada foto atau video	Aún no hay fotos ni videos
+Rekam atau unduh dulu, lalu buka lagi.	Graba o descarga algo primero y vuelve.
+Memuat galeri…	Cargando galería…
+Ketuk untuk memilih	Toca para elegir
+dipilih	seleccionados
+Tambah	Añadir
+Mulai edit	Empezar a editar
+Asli	Original
+Ketuk klip untuk mengedit · cubit untuk zoom	Toca un clip para editar · pellizca para zoom
+Potong	Dividir
+Durasi	Duración
+Kecepatan	Velocidad
+Animasi	Animación
+Filter	Filtro
+Keyframe	Keyframe
+Fade	Fundido
+Duplikat	Duplicar
+Reset	Restablecer
+Hapus	Eliminar
+Rasio	Formato
+Edit klip	Editar clip
+Lama tampil	Duración
+Suara hanya ikut diekspor pada kecepatan 1x.	El sonido solo se exporta a velocidad 1x.
+Tanpa	Ninguno
+Zoom masuk	Acercar
+Zoom keluar	Alejar
+Geser kiri	Deslizar izquierda
+Geser kanan	Deslizar derecha
+Guncang	Sacudida
+Denyut	Pulso
+Putar	Reproducir
+Cerah	Brillante
+Hangat	Cálido
+Dingin	Frío
+Pudar	Desvaído
+Hitam putih	Blanco y negro
+Kecerahan	Brillo
+Kontras	Contraste
+Saturasi	Saturación
+Vinyet	Viñeta
+RESOLUSI	RESOLUCIÓN
+Watermark EditFly	Marca de agua EditFly
+Ekspor video	Exportar video
+Mengekspor video	Exportando video
+Batal	Cancelar
+Transisi fade dipasang	Transición de fundido añadida
+Transisi dilepas	Transición quitada
+Pilih klip di timeline dulu	Primero elige un clip en la línea de tiempo
+Geser playhead ke tengah klip	Mueve el cabezal dentro del clip
+Proyek perlu minimal satu klip	Un proyecto necesita al menos un clip
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	Fotograma clave añadido — arrastra/pellizca la vista previa para animar
+Keyframe dihapus	Fotograma clave eliminado
+Segera hadir	Muy pronto
+Proyek dihapus	Proyecto eliminado
+Ketuk lagi untuk menghapus	Toca otra vez para eliminar
+Tersimpan di	Guardado en
+Ekspor gagal	Error al exportar
+Proyek kosong	El proyecto está vacío
+Dibatalkan	Cancelado
+Media tidak bisa dibaca	No se puede leer el contenido
+Resolusi ini tidak didukung encoder HP	El codificador del teléfono no admite esta resolución
+Tidak bisa membuat file di galeri	No se puede crear el archivo en la galería
+Muxer gagal	Falló el muxer
+Encoder macet	El codificador se detuvo
+Encoder tidak menghasilkan video	El codificador no generó video
+klip	clips
+Hari ini	Hoy
+Kemarin	Ayer
+hari lalu	días atrás
+Editor video & motion open-source	Editor de video y animación de código abierto
+Alat proyek	Herramientas del proyecto
+Pilih	Elegir
+Pakai template	Usar plantilla
+Hitam	Negro
+Blur ringan	Desenfoque suave
+Blur kuat	Desenfoque fuerte
+Gerak	Movimiento
+Cahaya	Luz
+Gaya	Estilo
+Efek sudah penuh	Límite de efectos alcanzado
+Pasang efek dulu	Primero añade un efecto
+Latar dihapus — pilih Kanvas untuk latar blur	Fondo eliminado — elige Lienzo para un fondo desenfocado
+Pisah adegan hanya untuk video	Dividir escenas solo funciona con videos
+Musik dipasang — suara klip diganti musik saat ekspor	Música añadida — el sonido de los clips se sustituye al exportar
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	Ahora es un hueco de plantilla — otros cambian este clip por su foto
+Slot dilepas	Espacio liberado
+AI sedang bekerja di HP…	La IA está trabajando en tu teléfono…
+Tidak ada wajah terdeteksi	No se detectaron caras
+Wajah dilacak	Caras rastreadas
+Warna diperbaiki otomatis	Colores corregidos automáticamente
+Tidak ada pergantian adegan	No hay cambios de escena
+Zoom ke wajah dipasang	Zoom a la cara añadido
+Reframe otomatis dipasang	Reencuadre automático aplicado
+Stiker	Stickers
+Edit teks	Editar texto
+Efek	Efectos
+Musik	Música
+Simpan .preset	Guardar .preset
+AI di HP	IA en el dispositivo
+Foto sampul	Foto de portada
+FRAME RATE	FOTOGRAMAS POR SEGUNDO
+Ekspor Live Photo	Exportar Live Photo
+Ekspor foto	Exportar foto
+Preset efek	Ajustes de efectos
+Simpan sebagai .efek	Guardar como .efek
+Hapus efek	Quitar efecto
+Ketuk untuk mengetik	Toca para escribir
+Ukuran	Tamaño
+SENSOR WAJAH (DILACAK OTOMATIS)	OCULTAR CARAS (SEGUIMIENTO AUTOMÁTICO)
+Mosaik	Mosaico
+Kekuatan	Intensidad
+Hapus latar (tanpa green screen)	Quitar fondo (sin pantalla verde)
+Perbaiki warna otomatis	Corregir color automáticamente
+Reframe ikuti wajah	Reencuadrar siguiendo caras
+Zoom pelan ke wajah	Zoom lento a la cara
+Pisah per adegan	Dividir por escenas
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	Rellena el espacio vacío alrededor del clip con una copia desenfocada.
+Mulai dari	Empieza en
+Lepas musik	Quitar música
+Memuat lagu…	Cargando canciones…
+Tidak ada lagu di HP	No hay canciones en el teléfono
+Selesai	Listo
+Edit	Editar
+Template	Plantillas
+Template diimpor:	Plantilla importada:
+Efek diimpor:	Efecto importado:
+File ini tidak dikenali	No se reconoce este archivo
+Lagu impor	Canción importada
+Lagu diimpor — pilih di Musik saat edit	Canción importada — elígela en Música al editar
+Tidak bisa menyimpan media	No se puede guardar el contenido
+Disimpan ke	Guardado en
+Menyimpan .preset…	Guardando .preset…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Abre un archivo .preset, .efek o una canción desde el gestor de archivos y elige EditFly (cierra EditFly antes si está abierto).
+Tutorial	Tutorial
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Toca una plantilla, elige tus fotos y listo. Importa .preset desde el gestor de archivos.
+File	Archivos
+Impor .preset / .efek / lagu	Importar .preset / .efek / canción
+Template tersimpan	Plantillas guardadas
+Polos	Simple
+Kotak	Rectángulo
+Stabilo	Resaltado
+Bayangan	Sombra
+Rotasi	Rotación
+Mereda	Caída
+Gepeng	Aplastar
+Mulai	Inicio
+Arah	Dirección
+Melebar	Más ancho
+Meninggi	Más alto
+Pelan	Suave
+Bolak-balik	Ida y vuelta
+Kenyal	Elástico
+Blur gerak	Desenfoque de movimiento
+Ayun	Balanceo
+Sudut	Esquina
+Pantul	Rebote
+Tinggi	Alta
+Derajat/detik	Grados/segundo
+Sampel	Muestras
+Blur Arah	Desenfoque direccional
+Jarak	Distancia
+Halus kulit	Piel suave
+Intensitas	Intensidad
+Di akhir	Al final
+Awal	Inicio
+Akhir	Fin
+Opasitas min	Opacidad mín.
+Kedip	Parpadeo
+Berdenyut	Pulso
+Geser	Deslizar
+Irisan	Cortes
+Frekuensi	Frecuencia
+Garis	Líneas
+Jarak garis	Espacio entre líneas
+Geser warna	Desfase de color
+Ketajaman	Nitidez
+Kejelasan	Claridad
+Gradien	Degradado
+Opasitas	Opacidad
+Warna	Color
+Cermin	Espejo
+Kiri-kanan	Izquierda-derecha
+Atas-bawah	Arriba-abajo
+4 sisi	4 lados
+Gelap	Oscuridad
+Tebal	Grosor
+File .preset rusak	El archivo .preset está dañado
+siap pakai	listo para usar
+foto/video	fotos/videos
+musik	música
+teks	texto
+foto/video (1)	foto/video
+Periksa update	Buscar actualizaciones
+Unduh update	Descargar actualización
+tersedia	disponible
+Memeriksa…	Comprobando…
+Memeriksa update…	Buscando actualizaciones…
+EditFly sudah versi terbaru	EditFly está actualizado
+Tidak bisa memeriksa update	No se pudieron buscar actualizaciones
+Update EditFly tersedia:	Actualización de EditFly disponible:
+buka Pengaturan untuk mengunduh	abre Ajustes para descargar

@@ -4,6 +4,24 @@ use std::collections::HashMap;
 
 pub const SIZE: u32 = 2048;
 
+pub static INTER_MEDIUM: &[u8] = include_bytes!("../assets/fonts/Inter-500.ttf");
+pub static INTER_BOLD: &[u8] = include_bytes!("../assets/fonts/Inter-700.ttf");
+pub static INTER_BLACK: &[u8] = include_bytes!("../assets/fonts/Inter-800.ttf");
+
+/// Phone fonts tried, in order, for characters Inter does not have (path, index in a collection).
+const FALLBACK: &[(&str, u32)] = &[
+    ("/system/fonts/NotoSansThai-Regular.ttf", 0),
+    ("/system/fonts/NotoSansDevanagari-Regular.otf", 0),
+    ("/system/fonts/NotoSansDevanagariUI-VF.ttf", 0),
+    ("/system/fonts/NotoSansCJK-Regular.ttc", 0),
+    ("/system/fonts/NotoSansKR-Regular.otf", 0),
+    ("/system/fonts/DroidSansFallback.ttf", 0),
+    ("/system/fonts/DroidSansFallbackFull.ttf", 0),
+    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 0),
+    ("/usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf", 0),
+    ("/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf", 0),
+];
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Glyph {
     pub uv: [f32; 4],
@@ -23,6 +41,9 @@ pub struct Atlas {
     y: u32,
     row_h: u32,
     fonts: [FontArc; 3],
+    /// Phone fonts for scripts Inter lacks (Thai, Devanagari, CJK, Korean), loaded on first need.
+    fallback: Vec<FontArc>,
+    tried: usize,
     glyphs: HashMap<(u8, u16, u32), Glyph>,
     icons: HashMap<(&'static str, u32), Glyph>,
 }
@@ -34,7 +55,7 @@ macro_rules! icon_src {
         }
     };
 }
-icon_src!("plus", "layout-template", "settings", "book-open", "square-pen", "file-up", "rectangle-vertical", "languages", "info", "star", "chevron-right", "sparkles", "scissors", "film", "mark");
+icon_src!("plus", "layout-template", "settings", "book-open", "square-pen", "file-up", "rectangle-vertical", "languages", "info", "star", "chevron-right", "sparkles", "scissors", "film", "mark", "x", "play", "pause", "undo-2", "redo-2", "trash-2", "copy", "gauge", "wand-sparkles", "sliders-horizontal", "diamond", "rotate-cw", "proportions", "blend", "check", "image", "upload", "chevron-left", "move", "sun", "palette", "clapperboard", "stamp", "folder-open", "circle", "type", "smile", "music", "scan-face", "layers", "zap", "download", "save");
 
 impl Atlas {
     pub fn new() -> Self {
@@ -46,14 +67,33 @@ impl Atlas {
             y: 1,
             row_h: 0,
             fonts: [
-                f(include_bytes!("../assets/fonts/Inter-500.ttf")),
-                f(include_bytes!("../assets/fonts/Inter-700.ttf")),
-                f(include_bytes!("../assets/fonts/Inter-800.ttf")),
+                f(INTER_MEDIUM),
+                f(INTER_BOLD),
+                f(INTER_BLACK),
             ],
+            fallback: Vec::new(),
+            tried: 0,
             glyphs: HashMap::new(),
             icons: HashMap::new(),
         }
     }
+
+    /// Font (0..3 Inter weights, 3.. fallbacks) and glyph id for `c`.
+    fn pick(&mut self, f: FontW, c: char) -> (usize, ab_glyph::GlyphId) {
+        let id = self.fonts[f as usize].glyph_id(c);
+        if id.0 != 0 || c.is_whitespace() || c.is_control() { return (f as usize, id); }
+        loop {
+            if let Some((k, g)) = self.fallback.iter().enumerate().map(|(k, ft)| (k, ft.glyph_id(c))).find(|(_, g)| g.0 != 0) { return (3 + k, g); }
+            if self.tried >= FALLBACK.len() { return (f as usize, id); }
+            let (path, index) = FALLBACK[self.tried];
+            self.tried += 1;
+            if let Ok(b) = std::fs::read(path) {
+                if let Ok(ft) = ab_glyph::FontVec::try_from_vec_and_index(b, index) { self.fallback.push(FontArc::new(ft)); }
+            }
+        }
+    }
+
+    fn font(&self, i: usize) -> &FontArc { if i < 3 { &self.fonts[i] } else { &self.fallback[i - 3] } }
 
     // Shelf packing; when full, start over (everything is re-rasterised next frame).
     fn alloc(&mut self, w: u32, h: u32) -> (u32, u32) {
@@ -76,31 +116,31 @@ impl Atlas {
 
     pub fn ascent(&self, f: FontW, px: f32) -> f32 { self.fonts[f as usize].as_scaled(PxScale::from(px)).ascent() }
 
-    pub fn measure(&self, f: FontW, px: f32, text: &str) -> f32 {
-        let sf = self.fonts[f as usize].as_scaled(PxScale::from(px));
+    pub fn measure(&mut self, f: FontW, px: f32, text: &str) -> f32 {
         let mut w = 0.0;
-        let mut prev = None;
+        let mut prev: Option<(usize, ab_glyph::GlyphId)> = None;
         for c in text.chars() {
-            let id = sf.glyph_id(c);
-            if let Some(p) = prev { w += sf.kern(p, id); }
+            let (fi, id) = self.pick(f, c);
+            let sf = self.font(fi).as_scaled(PxScale::from(px));
+            if let Some((pf, p)) = prev { if pf == fi { w += sf.kern(p, id); } }
             w += sf.h_advance(id);
-            prev = Some(id);
+            prev = Some((fi, id));
         }
         w
     }
 
     /// Glyphs of `text` at pen position (x, baseline) in pixels.
     pub fn layout(&mut self, f: FontW, px: f32, text: &str, x: f32, base: f32, out: &mut Vec<(f32, f32, Glyph)>) -> f32 {
-        let font = self.fonts[f as usize].clone();
-        let sf = font.as_scaled(PxScale::from(px));
         let key_px = (px * 4.0).round() as u32;
         let mut pen = x;
-        let mut prev = None;
+        let mut prev: Option<(usize, ab_glyph::GlyphId)> = None;
         for c in text.chars() {
-            let id = sf.glyph_id(c);
-            if let Some(p) = prev { pen += sf.kern(p, id); }
-            prev = Some(id);
-            let key = (f as u8, id.0, key_px);
+            let (fi, id) = self.pick(f, c);
+            let font = self.font(fi).clone();
+            let sf = font.as_scaled(PxScale::from(px));
+            if let Some((pf, p)) = prev { if pf == fi { pen += sf.kern(p, id); } }
+            prev = Some((fi, id));
+            let key = (fi as u8, id.0, key_px);
             let g = match self.glyphs.get(&key) {
                 Some(g) => *g,
                 None => {

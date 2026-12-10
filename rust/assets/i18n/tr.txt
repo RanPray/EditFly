@@ -1,0 +1,244 @@
+Pengaturan	Ayarlar
+Buat sesuatu	Hareket eden
+yang bergerak.	bir şey yap.
+Proyek baru	Yeni proje
+Pilih foto & video untuk mulai edit	Düzenlemeye başlamak için fotoğraf ve video seç
+Impor	İçe aktar
+Kanvas	Tuval
+Proyek	Projeler
+Belum ada proyek	Henüz proje yok
+Tekan “Proyek baru” atau coba template.	“Yeni proje”ye dokunun veya bir şablon deneyin.
+Coba template	Şablon dene
+Semua	Tümü
+Teks	Metin
+Slideshow Halus	Akıcı Slayt
+Teks Kinetik	Kinetik Metin
+Zoom Wajah	Yüz Yakınlaştırma
+Gepeng Pelan	Yavaş Ezme
+3 foto · musik	3 fotoğraf · müzik
+5 foto	5 fotoğraf
+2 foto	2 fotoğraf
+1 foto	1 fotoğraf
+1 foto · AI	1 fotoğraf · YZ
+teks saja	yalnızca metin
+Tampilan	Görünüm
+Bahasa	Dil
+Ikuti HP	Telefona göre
+Kaca	Cam
+Sedang	Orta
+Kurangi gerakan	Hareketi azalt
+Mati	Kapalı
+Ekspor	Dışa aktar
+Resolusi default	Varsayılan çözünürlük
+Tentang	Hakkında
+Kontributor	Katkıda bulunanlar
+Dibuat dengan	Şununla yapıldı
+Editor sedang dipindah ke Rust — segera hadir	Düzenleyici Rust’a taşınıyor — yakında
+Pilih media	Medya seç
+Tambah media	Medya ekle
+Video	Video
+Foto	Fotoğraf
+Izinkan akses galeri	Galeri erişimine izin ver
+EditFly perlu membuka foto & video kamu.	EditFly’ın fotoğraf ve videolarınızı açması gerekiyor.
+Izinkan	İzin ver
+Belum ada foto atau video	Henüz fotoğraf veya video yok
+Rekam atau unduh dulu, lalu buka lagi.	Önce kaydedin veya indirin, sonra tekrar açın.
+Memuat galeri…	Galeri yükleniyor…
+Ketuk untuk memilih	Seçmek için dokunun
+dipilih	seçildi
+Tambah	Ekle
+Mulai edit	Düzenlemeye başla
+Asli	Orijinal
+Ketuk klip untuk mengedit · cubit untuk zoom	Düzenlemek için klibe dokunun · yakınlaştırmak için kıstırın
+Potong	Böl
+Durasi	Süre
+Kecepatan	Hız
+Animasi	Animasyon
+Filter	Filtre
+Keyframe	Anahtar kare
+Fade	Geçiş
+Duplikat	Çoğalt
+Reset	Sıfırla
+Hapus	Sil
+Rasio	Oran
+Edit klip	Klibi düzenle
+Lama tampil	Süre
+Suara hanya ikut diekspor pada kecepatan 1x.	Ses yalnızca 1x hızda dışa aktarılır.
+Tanpa	Yok
+Zoom masuk	Yakınlaş
+Zoom keluar	Uzaklaş
+Geser kiri	Sola kaydır
+Geser kanan	Sağa kaydır
+Guncang	Sallanma
+Denyut	Nabız
+Putar	Oynat
+Cerah	Parlak
+Hangat	Sıcak
+Dingin	Soğuk
+Pudar	Soluk
+Hitam putih	Siyah beyaz
+Kecerahan	Parlaklık
+Kontras	Kontrast
+Saturasi	Doygunluk
+Vinyet	Vinyet
+RESOLUSI	ÇÖZÜNÜRLÜK
+Watermark EditFly	EditFly filigranı
+Ekspor video	Videoyu dışa aktar
+Mengekspor video	Video dışa aktarılıyor
+Batal	İptal
+Transisi fade dipasang	Geçiş efekti eklendi
+Transisi dilepas	Geçiş kaldırıldı
+Pilih klip di timeline dulu	Önce zaman çizelgesinde bir klip seçin
+Geser playhead ke tengah klip	Oynatma başlığını klibin içine taşıyın
+Proyek perlu minimal satu klip	Projede en az bir klip olmalı
+Keyframe ditambah — geser/cubit preview untuk menganimasikan	Anahtar kare eklendi — canlandırmak için önizlemeyi sürükleyin/kıstırın
+Keyframe dihapus	Anahtar kare silindi
+Segera hadir	Yakında
+Proyek dihapus	Proje silindi
+Ketuk lagi untuk menghapus	Silmek için tekrar dokunun
+Tersimpan di	Kaydedildi:
+Ekspor gagal	Dışa aktarma başarısız
+Proyek kosong	Proje boş
+Dibatalkan	İptal edildi
+Media tidak bisa dibaca	Medya okunamıyor
+Resolusi ini tidak didukung encoder HP	Telefonun kodlayıcısı bu çözünürlüğü desteklemiyor
+Tidak bisa membuat file di galeri	Galeride dosya oluşturulamıyor
+Muxer gagal	Muxer başarısız
+Encoder macet	Kodlayıcı takıldı
+Encoder tidak menghasilkan video	Kodlayıcı video üretmedi
+klip	klip
+Hari ini	Bugün
+Kemarin	Dün
+hari lalu	gün önce
+Editor video & motion open-source	Açık kaynak video ve hareket düzenleyici
+Alat proyek	Proje araçları
+Pilih	Seç
+Pakai template	Şablonu kullan
+Hitam	Siyah
+Blur ringan	Hafif bulanık
+Blur kuat	Güçlü bulanık
+Gerak	Hareket
+Cahaya	Işık
+Gaya	Stil
+Efek sudah penuh	Efekt sınırına ulaşıldı
+Pasang efek dulu	Önce bir efekt ekleyin
+Latar dihapus — pilih Kanvas untuk latar blur	Arka plan kaldırıldı — bulanık arka plan için Tuval’i seçin
+Pisah adegan hanya untuk video	Sahne bölme yalnızca videolarda çalışır
+Musik dipasang — suara klip diganti musik saat ekspor	Müzik eklendi — dışa aktarırken klip sesi müzikle değişir
+Jadi slot template — orang lain mengganti klip ini dengan fotonya	Artık şablon yuvası — başkaları bu klibi kendi fotoğrafıyla değiştirir
+Slot dilepas	Yuva kaldırıldı
+AI sedang bekerja di HP…	YZ telefonunuzda çalışıyor…
+Tidak ada wajah terdeteksi	Yüz algılanmadı
+Wajah dilacak	Yüzler izlendi
+Warna diperbaiki otomatis	Renkler otomatik düzeltildi
+Tidak ada pergantian adegan	Sahne değişimi yok
+Zoom ke wajah dipasang	Yüze zoom eklendi
+Reframe otomatis dipasang	Otomatik yeniden çerçeveleme uygulandı
+Stiker	Çıkartmalar
+Edit teks	Metni düzenle
+Efek	Efektler
+Musik	Müzik
+Simpan .preset	.preset kaydet
+AI di HP	Cihaz üstü YZ
+Foto sampul	Kapak fotoğrafı
+FRAME RATE	KARE HIZI
+Ekspor Live Photo	Live Photo dışa aktar
+Ekspor foto	Fotoğrafı dışa aktar
+Preset efek	Efekt ön ayarları
+Simpan sebagai .efek	.efek olarak kaydet
+Hapus efek	Efekti kaldır
+Ketuk untuk mengetik	Yazmak için dokunun
+Ukuran	Boyut
+SENSOR WAJAH (DILACAK OTOMATIS)	YÜZ SANSÜRÜ (OTOMATİK İZLEME)
+Mosaik	Mozaik
+Kekuatan	Güç
+Hapus latar (tanpa green screen)	Arka planı kaldır (yeşil ekransız)
+Perbaiki warna otomatis	Otomatik renk düzeltme
+Reframe ikuti wajah	Yüzleri izleyerek çerçevele
+Zoom pelan ke wajah	Yüze yavaş yakınlaşma
+Pisah per adegan	Sahnelere böl
+Mengisi ruang kosong di sekitar klip dengan versi blur-nya.	Klibin etrafındaki boşluğu bulanık kopyasıyla doldurur.
+Mulai dari	Başlangıç
+Lepas musik	Müziği kaldır
+Memuat lagu…	Şarkılar yükleniyor…
+Tidak ada lagu di HP	Telefonda şarkı yok
+Selesai	Bitti
+Edit	Düzenle
+Template	Şablonlar
+Template diimpor:	Şablon içe aktarıldı:
+Efek diimpor:	Efekt içe aktarıldı:
+File ini tidak dikenali	Bu dosya tanınmadı
+Lagu impor	İçe aktarılan şarkı
+Lagu diimpor — pilih di Musik saat edit	Şarkı içe aktarıldı — düzenlerken Müzik’ten seçin
+Tidak bisa menyimpan media	Medya kaydedilemiyor
+Disimpan ke	Kaydedildi:
+Menyimpan .preset…	.preset kaydediliyor…
+Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly (tutup EditFly dulu bila sedang terbuka).	Dosya yöneticisinden bir .preset, .efek veya şarkı dosyası açıp EditFly’ı seçin (açıksa önce EditFly’ı kapatın).
+Tutorial	Rehber
+Ketuk template, pilih fotomu, langsung jadi. Impor .preset lewat file manager.	Bir şablona dokunun, fotoğraflarınızı seçin, hazır. .preset dosyalarını dosya yöneticisinden içe aktarın.
+File	Dosyalar
+Impor .preset / .efek / lagu	.preset / .efek / şarkı içe aktar
+Template tersimpan	Kayıtlı şablonlar
+Polos	Sade
+Kotak	Dikdörtgen
+Stabilo	Fosforlu
+Bayangan	Gölge
+Rotasi	Döndürme
+Mereda	Sönüm
+Gepeng	Ezme
+Mulai	Başlangıç
+Arah	Yön
+Melebar	Daha geniş
+Meninggi	Daha uzun
+Pelan	Yumuşak
+Bolak-balik	Gidip gelme
+Kenyal	Esnek
+Blur gerak	Hareket bulanıklığı
+Ayun	Sallanma
+Sudut	Köşe
+Pantul	Zıplama
+Tinggi	Yüksek
+Derajat/detik	Derece/saniye
+Sampel	Örnek
+Blur Arah	Yönlü bulanıklık
+Jarak	Mesafe
+Halus kulit	Yumuşak cilt
+Intensitas	Yoğunluk
+Di akhir	Sonda
+Awal	Başlangıç
+Akhir	Bitiş
+Opasitas min	Min. opaklık
+Kedip	Titreme
+Berdenyut	Nabız
+Geser	Kaydır
+Irisan	Dilimler
+Frekuensi	Sıklık
+Garis	Çizgiler
+Jarak garis	Çizgi aralığı
+Geser warna	Renk kayması
+Ketajaman	Keskinlik
+Kejelasan	Netlik
+Gradien	Gradyan
+Opasitas	Opaklık
+Warna	Renk
+Cermin	Ayna
+Kiri-kanan	Sol-sağ
+Atas-bawah	Üst-alt
+4 sisi	4 kenar
+Gelap	Karanlık
+Tebal	Kalınlık
+File .preset rusak	.preset dosyası bozuk
+siap pakai	kullanıma hazır
+foto/video	fotoğraf/video
+musik	müzik
+teks	metin
+foto/video (1)	fotoğraf/video
+Periksa update	Güncellemeleri denetle
+Unduh update	Güncellemeyi indir
+tersedia	mevcut
+Memeriksa…	Denetleniyor…
+Memeriksa update…	Güncellemeler denetleniyor…
+EditFly sudah versi terbaru	EditFly güncel
+Tidak bisa memeriksa update	Güncellemeler denetlenemedi
+Update EditFly tersedia:	EditFly güncellemesi mevcut:
+buka Pengaturan untuk mengunduh	indirmek için Ayarlar’ı açın
