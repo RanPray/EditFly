@@ -71,7 +71,7 @@ impl<'a> Renderer<'a> {
 
     /// Renders the frame at timeline time `t`.
     fn frame(&mut self, t: f64) -> Result<Image, String> {
-        let mut b = scene::build(self.p, t, self.w, self.h, self.o.watermark);
+        let b = scene::build(self.p, t, self.w, self.h, self.o.watermark);
         if let Some((ci, st)) = b.clip {
             let c = &self.p.clips[ci];
             let max = self.w.max(self.h);
@@ -81,10 +81,20 @@ impl<'a> Renderer<'a> {
                 if self.still.as_ref().map(|s| s.0) != Some(c.item.id) { self.still = self.src.still(&c.item, max).map(|im| (c.item.id, im)); }
                 self.still.as_ref().filter(|s| s.0 == c.item.id).map(|s| s.1.clone())
             };
-            let img = img.ok_or("Media tidak bisa dibaca")?;
+            // A video frame that cannot be read (end of file, decoder hiccup) keeps the clip's previous frame.
+            let img = match img {
+                Some(im) => im,
+                None if c.item.video && self.comp.has(scene::clip_key(c.item.id)) => { log::warn!("export: frame {st:.2}s unreadable, holding previous"); return self.finish(b); }
+                None => return Err("Media tidak bisa dibaca".into()),
+            };
             if c.ai.cutout { if let Some(m) = crate::ai::person_mask(&img) { self.comp.put(scene::mask_key(c.item.id), &m); } }
             self.comp.put(scene::clip_key(c.item.id), &img);
         }
+        self.finish(b)
+    }
+
+    /// Rasterizes text and watermark layers, then renders and reads back the frame.
+    fn finish(&mut self, mut b: scene::Built) -> Result<Image, String> {
         for n in &b.needs {
             match n {
                 Need::Text { key, kind, px } => if !self.comp.has(*key) { self.comp.put(*key, &crate::text::raster(kind, *px)); },

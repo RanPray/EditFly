@@ -204,6 +204,8 @@ struct Decoder {
     /// The end-of-stream output came out: no more frames until the next seek.
     done: bool,
     cache: Option<(i64, u32, Image)>,
+    /// Video track length in µs; the container (and MediaStore) duration can run past the last frame.
+    end: Option<i64>,
 }
 
 impl Decoder {
@@ -213,6 +215,7 @@ impl Decoder {
         let mime = fmt.str("mime")?.to_string();
         let (w, h) = (fmt.i32("width")?, fmt.i32("height")?);
         let rot = fmt.i32("rotation-degrees").unwrap_or(0);
+        let end = fmt.i64("durationUs").filter(|d| *d > 0);
         let codec = MediaCodec::from_decoder_type(&mime)?;
         let reader = if surface {
             let reader = ImageReader::new(w, h, ImageFormat::YUV_420_888, 3).ok()?;
@@ -225,11 +228,12 @@ impl Decoder {
             None
         };
         codec.start().ok()?;
-        Some(Decoder { id: it.id, ex, codec, reader, rot, last: None, in_eos: false, done: false, cache: None })
+        Some(Decoder { id: it.id, ex, codec, reader, rot, last: None, in_eos: false, done: false, cache: None, end })
     }
 
     fn frame(&mut self, t: f64, max: u32) -> Option<Image> {
-        let target = (t * 1e6) as i64;
+        // Never ask past the last video frame (about one frame before the track ends).
+        let target = match self.end { Some(e) => ((t * 1e6) as i64).min((e - 50_000).max(0)), None => (t * 1e6) as i64 };
         if let Some((pts, m, img)) = &self.cache {
             if *m == max && (pts - target).abs() < 8_000 { return Some(img.clone()); }
         }
@@ -449,7 +453,9 @@ impl Source for PhoneSource {
             self.dec = None;
             self.dec = Decoder::open(item, !self.buffer_mode);
         }
-        let img = self.dec.as_mut().and_then(|d| d.frame(t, max));
+        let mut img = self.dec.as_mut().and_then(|d| d.frame(t, max));
+        // Near the end a fresh decoder can reach end of stream before any frame it wants: step back once.
+        if img.is_none() && t > 0.6 { img = self.dec.as_mut().and_then(|d| d.frame(t - 0.5, max)); }
         if img.is_none() {
             self.dec = None;
             if !self.buffer_mode {
