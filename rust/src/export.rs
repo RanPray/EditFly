@@ -102,10 +102,11 @@ impl<'a> Renderer<'a> {
         if self.p.clips.is_empty() || total <= 0.0 { return Err("Proyek kosong".into()); }
         let mut audio = Vec::new();
         let mut start = 0.0;
-        if let Some(m) = &self.p.music {
-            if m.start < total { audio.push(AudioPart { item: m.item.clone(), src_in: m.src_in, src_out: m.src_in + (total - m.start), start: m.start }); }
-        }
-        for c in self.p.clips.iter().filter(|_| self.p.music.is_none()) {
+        // Audio tracks in time order; the writer drops samples that overlap the track before.
+        let mut tracks: Vec<_> = self.p.audios.iter().filter(|m| m.start < total && m.len(total) > 0.0).collect();
+        tracks.sort_by(|a, b| a.start.total_cmp(&b.start));
+        for m in tracks { audio.push(AudioPart { item: m.item.clone(), src_in: m.src_in, src_out: m.src_in + m.len(total), start: m.start }); }
+        for c in self.p.clips.iter().filter(|_| self.p.audios.is_empty()) {
             // Audio is copied as is, so only clips at normal speed keep their sound.
             if c.item.video && (c.speed - 1.0).abs() < 1e-6 { audio.push(AudioPart { item: c.item.clone(), src_in: c.src_in, src_out: c.src_out, start }); }
             start += c.dur();

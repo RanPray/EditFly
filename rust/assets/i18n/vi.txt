@@ -253,3 +253,24 @@ Deteksi wajah	Nhận diện khuôn mặt
 Hapus latar	Xóa nền
 Video & ekspor	Video & xuất
 Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	Mở tệp .preset, .efek hoặc bài hát từ trình quản lý tệp, rồi chọn EditFly.
+Tambah teks	Thêm chữ
+Tambah audio	Thêm âm thanh
+Belum ada keyframe	Chưa có keyframe
+Easing ke keyframe berikutnya	Easing tới keyframe kế
+Halus	Mượt
+Hapus audio	Xóa âm thanh
+Keluar pelan	Chậm dần
+Lewat	Vượt quá
+Linear	Tuyến tính
+Masuk pelan	Nhanh dần
+Mulai dari lagu	Bắt đầu từ bài hát
+Mulai di video	Bắt đầu trong video
+Panjang	Độ dài
+Posisi	Vị trí
+Posisi X	Vị trí X
+Posisi Y	Vị trí Y
+Skala	Tỷ lệ
+Tahan	Giữ
+Tambah audio lain	Thêm âm thanh khác
+Audio ditambah — suara klip diganti audio saat ekspor	Đã thêm âm thanh — thay tiếng clip khi xuất
+Tambah keyframe dulu	Hãy thêm keyframe trước

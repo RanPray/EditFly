@@ -27,7 +27,38 @@ pub const ANIMS: [(Anim, &str); 8] = [
 
 /// A keyframe at `t` seconds from the clip start (timeline time).
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Key { pub t: f64, pub x: f32, pub y: f32, pub scale: f32, pub rot: f32 }
+pub struct Key {
+    pub t: f64, pub x: f32, pub y: f32, pub scale: f32, pub rot: f32,
+    /// Opacity 0..1.
+    pub op: f32,
+    /// Easing from this key to the next (Alight Motion style), see EASES.
+    pub ease: u8,
+}
+
+/// Easing presets (Alight Motion / CapCut presets plus After Effects' hold). 3 (smooth) is the default
+/// and what older projects used.
+pub const EASES: [&str; 7] = ["Linear", "Masuk pelan", "Keluar pelan", "Halus", "Lewat", "Pantul", "Tahan"];
+
+/// Progress 0..1 through a keyframe segment shaped by easing `k`.
+pub fn ease_curve(k: u8, t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    match k {
+        0 => t,
+        1 => t * t * t,
+        2 => 1.0 - (1.0 - t).powi(3),
+        4 => { let (c, u) = (1.70158f32, t - 1.0); 1.0 + (c + 1.0) * u * u * u + c * u * u }
+        5 => {
+            let (n, d) = (7.5625f32, 2.75f32);
+            if t < 1.0 / d { n * t * t }
+            else if t < 2.0 / d { let u = t - 1.5 / d; n * u * u + 0.75 }
+            else if t < 2.5 / d { let u = t - 2.25 / d; n * u * u + 0.9375 }
+            else { let u = t - 2.625 / d; n * u * u + 0.984375 }
+        }
+        // Hold: keep this key's value until the next key, like After Effects.
+        6 => if t < 1.0 { 0.0 } else { 1.0 },
+        _ => ease(t),
+    }
+}
 
 /// AI settings of a clip. `faces` is the tracked face box over source time (layer uv: cx, cy, w, h).
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -97,7 +128,7 @@ impl Overlay {
         Overlay { kind: OKind::Text(TextStyle { text: "Teks".into(), size: 0.08, color: 0xFFFFFF, style: 1, bold: true }), start, dur: 3.0, keys: Vec::new(), anim: Anim::None, fx: Vec::new() }
     }
     pub fn sticker(start: f64, emoji: &str) -> Overlay {
-        Overlay { kind: OKind::Sticker(emoji.into()), start, dur: 3.0, keys: vec![Key { t: 0.0, x: 0.0, y: -0.2, scale: 1.0, rot: 0.0 }], anim: Anim::Pulse, fx: Vec::new() }
+        Overlay { kind: OKind::Sticker(emoji.into()), start, dur: 3.0, keys: vec![Key { t: 0.0, x: 0.0, y: -0.2, scale: 1.0, rot: 0.0, op: 1.0, ease: 3 }], anim: Anim::Pulse, fx: Vec::new() }
     }
     pub fn end(&self) -> f64 { self.start + self.dur }
 }
@@ -111,13 +142,13 @@ fn ease(t: f32) -> f32 { t * t * (3.0 - 2.0 * t) }
 
 /// Keyframed position, scale and rotation at local time `lt`.
 pub fn keyed_in(keys: &[Key], lt: f64) -> Key {
-    let Some(first) = keys.first() else { return Key { t: lt, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0 } };
+    let Some(first) = keys.first() else { return Key { t: lt, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3 } };
     match keys.iter().position(|q| q.t > lt) {
         Some(0) => Key { t: lt, ..*first },
         Some(i) => {
             let (a, b) = (keys[i - 1], keys[i]);
-            let f = ease((((lt - a.t) / (b.t - a.t).max(1e-6)) as f32).clamp(0.0, 1.0));
-            Key { t: lt, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, scale: a.scale + (b.scale - a.scale) * f, rot: a.rot + (b.rot - a.rot) * f }
+            let f = ease_curve(a.ease, (((lt - a.t) / (b.t - a.t).max(1e-6)) as f32).clamp(0.0, 1.0));
+            Key { t: lt, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, scale: (a.scale + (b.scale - a.scale) * f).max(0.01), rot: a.rot + (b.rot - a.rot) * f, op: (a.op + (b.op - a.op) * f).clamp(0.0, 1.0), ease: a.ease }
         }
         None => Key { t: lt, ..*keys.last().unwrap() },
     }
@@ -175,7 +206,7 @@ fn xform(keys: &[Key], anim: Anim, fx: &[Fx], fades: (bool, bool), lt: f64, d: f
     y += m.dy / 1080.0 * kh;
     s *= m.scale;
     r += m.rot;
-    let mut o = m.opacity;
+    let mut o = m.opacity * k.op;
     if fades.0 { o = o.min((lt / FADE) as f32); }
     if fades.1 { o = o.min(((d - lt) / FADE) as f32); }
     Xform { x, y, scale: s, sx: m.sx, sy: m.sy, rot: r, opacity: o.clamp(0.0, 1.0), white: m.white, punch: m.punch }
@@ -206,12 +237,21 @@ pub const RATIOS: [(Ratio, &str); 6] = [
 ];
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Project { pub id: u64, pub clips: Vec<Clip>, pub ratio: Ratio, pub overlays: Vec<Overlay>, pub bg_blur: f32, pub name: String, pub music: Option<Music> }
+pub struct Project { pub id: u64, pub clips: Vec<Clip>, pub ratio: Ratio, pub overlays: Vec<Overlay>, pub bg_blur: f32, pub name: String, pub audios: Vec<Music> }
 
-/// Music track: plays from timeline time `start`, beginning at `src_in` of the source. With music the
-/// export uses it instead of the clips' own sound.
+/// One audio track: plays from timeline time `start`, beginning at `src_in` of the song, for `dur`
+/// seconds (0: to the end of the song). With audio tracks the export uses them instead of the clips' own sound.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Music { pub item: Item, pub src_in: f64, pub start: f64 }
+pub struct Music { pub item: Item, pub src_in: f64, pub start: f64, pub dur: f64 }
+
+impl Music {
+    /// Seconds it sounds on a timeline `total` long.
+    pub fn len(&self, total: f64) -> f64 {
+        let song = (self.item.dur - self.src_in).max(0.0);
+        let d = if self.dur > 0.0 { self.dur.min(song) } else { song };
+        d.min((total - self.start).max(0.0))
+    }
+}
 
 /// Where media unpacked from `.preset` files lives.
 pub fn media_dir() -> std::path::PathBuf { crate::data_dir().join("media") }
@@ -238,7 +278,7 @@ fn item_from(it: &Value) -> Option<Item> {
 
 impl Project {
     pub fn new(id: u64, items: Vec<Item>) -> Self {
-        Project { id, clips: items.into_iter().map(Clip::new).collect(), ratio: Ratio::Original, overlays: Vec::new(), bg_blur: 0.0, name: String::new(), music: None }
+        Project { id, clips: items.into_iter().map(Clip::new).collect(), ratio: Ratio::Original, overlays: Vec::new(), bg_blur: 0.0, name: String::new(), audios: Vec::new() }
     }
     pub fn duration(&self) -> f64 { self.clips.iter().map(|c| c.dur()).sum() }
     /// Width / height of the stage.
@@ -284,13 +324,13 @@ impl Project {
     }
 
     pub fn to_json(&self) -> Value {
-        let keys = |k: &[Key]| k.iter().map(|k| json!([k.t, k.x, k.y, k.scale, k.rot])).collect::<Vec<_>>();
+        let keys = |k: &[Key]| k.iter().map(|k| json!([k.t, k.x, k.y, k.scale, k.rot, k.op, k.ease])).collect::<Vec<_>>();
         let fxs = |f: &[Fx]| f.iter().map(Fx::to_json).collect::<Vec<_>>();
         let anim = |a: Anim| ANIMS.iter().position(|x| x.0 == a).unwrap_or(0);
         json!({
             "format": "editfly.project", "version": 2, "id": self.id, "name": self.name,
             "ratio": RATIOS.iter().position(|r| r.0 == self.ratio).unwrap_or(0), "bg_blur": self.bg_blur,
-            "music": self.music.as_ref().map(|m| json!({ "item": item_json(&m.item), "src_in": m.src_in, "start": m.start })),
+            "audios": self.audios.iter().map(|m| json!({ "item": item_json(&m.item), "src_in": m.src_in, "start": m.start, "dur": m.dur })).collect::<Vec<_>>(),
             "clips": self.clips.iter().map(|c| {
                 let f = c.filter;
                 json!({
@@ -323,7 +363,7 @@ impl Project {
             let mut k: Vec<Key> = arr(v, "keys").iter().take(500).filter_map(|q| {
                 let a = q.as_array()?;
                 let g = |i: usize, lo: f64, hi: f64| a.get(i).and_then(Value::as_f64).filter(|x| x.is_finite()).map(|x| x.clamp(lo, hi));
-                Some(Key { t: g(0, 0.0, 86400.0)?, x: g(1, -2.0, 2.0)? as f32, y: g(2, -2.0, 2.0)? as f32, scale: g(3, 0.05, 10.0)? as f32, rot: g(4, -100.0, 100.0)? as f32 })
+                Some(Key { t: g(0, 0.0, 86400.0)?, x: g(1, -2.0, 2.0)? as f32, y: g(2, -2.0, 2.0)? as f32, scale: g(3, 0.05, 10.0)? as f32, rot: g(4, -100.0, 100.0)? as f32, op: g(5, 0.0, 1.0).unwrap_or(1.0) as f32, ease: g(6, 0.0, 6.0).unwrap_or(3.0) as u8 })
             }).collect();
             k.sort_by(|a, b| a.t.total_cmp(&b.t));
             k
@@ -334,7 +374,9 @@ impl Project {
         p.name = v.get("name").and_then(Value::as_str).unwrap_or("").chars().take(60).collect();
         p.ratio = RATIOS[num(v, "ratio", 0.0, 0.0, 5.0) as usize].0;
         p.bg_blur = num(v, "bg_blur", 0.0, 0.0, 1.0) as f32;
-        p.music = v.get("music").and_then(|m| Some(Music { item: item_from(m.get("item")?)?, src_in: num(m, "src_in", 0.0, 0.0, 86400.0), start: num(m, "start", 0.0, 0.0, 86400.0) }));
+        let music = |m: &Value| Some(Music { item: item_from(m.get("item")?)?, src_in: num(m, "src_in", 0.0, 0.0, 86400.0), start: num(m, "start", 0.0, 0.0, 86400.0), dur: num(m, "dur", 0.0, 0.0, 86400.0) });
+        // Projects before multiple audio tracks had one "music" object.
+        p.audios = arr(v, "audios").iter().take(50).filter_map(music).chain(v.get("music").and_then(music)).collect();
         for c in arr(v, "clips").iter().take(500) {
             let Some(item) = c.get("item").and_then(item_from) else { continue };
             let src_out = num(c, "src_out", item.dur, 0.0, item.dur.max(0.1));
@@ -399,6 +441,27 @@ pub fn load_all() -> Vec<Project> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn ease_curves_start_at_0_and_end_at_1() {
+        for k in 0..EASES.len() as u8 {
+            assert!(ease_curve(k, 0.0).abs() < 1e-4, "{k} start");
+            assert!((ease_curve(k, 1.0) - 1.0).abs() < 1e-3, "{k} end");
+        }
+        assert!(ease_curve(4, 0.7) > 1.0, "overshoot goes past the target");
+        assert_eq!(ease_curve(6, 0.99), 0.0);
+    }
+
+    #[test]
+    fn old_keys_load_with_smooth_ease_and_full_opacity() {
+        let mut p = Project::new(1, vec![photo(1)]);
+        p.clips[0].keys.push(Key { t: 0.5, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 0.4, ease: 6 });
+        let mut v = p.to_json();
+        // Projects saved before easing and opacity had 5 numbers per key.
+        v["clips"][0]["keys"][0].as_array_mut().unwrap().truncate(5);
+        let q = Project::from_json(&v).unwrap();
+        assert_eq!((q.clips[0].keys[0].op, q.clips[0].keys[0].ease), (1.0, 3));
+    }
+
     fn photo(id: i64) -> Item { Item { id, video: false, dur: 0.0, w: 1080, h: 1920, audio: false, path: None } }
     fn video(id: i64, dur: f64) -> Item { Item { id, video: true, dur, w: 1920, h: 1080, audio: false, path: None } }
 
@@ -420,7 +483,7 @@ mod tests {
     #[test]
     fn keyframes_interpolate() {
         let mut c = Clip::new(photo(1));
-        c.keys = vec![Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0 }, Key { t: 2.0, x: 0.2, y: 0.0, scale: 2.0, rot: 0.0 }];
+        c.keys = vec![Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3 }, Key { t: 2.0, x: 0.2, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3 }];
         assert_eq!(transform(&c, 1.0, 0.56).scale, 1.5);
         assert_eq!(transform(&c, 5.0, 0.56).scale, 2.0);
         c.fade_out = true;
@@ -430,12 +493,12 @@ mod tests {
     #[test]
     fn auto_key() {
         let mut c = Clip::new(photo(1));
-        set_key(&mut c, Key { t: 1.0, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0 });
-        set_key(&mut c, Key { t: 2.0, x: 0.3, y: 0.0, scale: 1.0, rot: 0.0 });
+        set_key(&mut c, Key { t: 1.0, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3 });
+        set_key(&mut c, Key { t: 2.0, x: 0.3, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3 });
         assert_eq!(c.keys.len(), 1, "static until a second key is added");
         assert!(toggle_key(&mut c, 2.5));
         assert_eq!(c.keys.len(), 2);
-        set_key(&mut c, Key { t: 1.5, x: 0.0, y: 0.0, scale: 2.0, rot: 0.0 });
+        set_key(&mut c, Key { t: 1.5, x: 0.0, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3 });
         assert_eq!(c.keys.len(), 3);
         assert!(!toggle_key(&mut c, 1.5));
         assert_eq!(c.keys.len(), 2);
@@ -446,7 +509,7 @@ mod tests {
         let mut p = Project::new(42, vec![photo(1), video(2, 5.0)]);
         p.ratio = Ratio::R4x5;
         p.clips[1].filter = FILTERS[2].1;
-        p.clips[0].keys.push(Key { t: 1.0, x: 0.1, y: -0.1, scale: 1.2, rot: 0.3 });
+        p.clips[0].keys.push(Key { t: 1.0, x: 0.1, y: -0.1, scale: 1.2, rot: 0.3, op: 1.0, ease: 3 });
         p.clips[0].fx.push(Fx::new(crate::fx::find("glow").unwrap()));
         p.clips[1].ai.faces.push((0.5, [0.5, 0.4, 0.2, 0.3]));
         p.overlays.push(Overlay::text(1.0));

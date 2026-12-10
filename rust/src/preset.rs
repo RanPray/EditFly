@@ -61,6 +61,7 @@ pub fn pack(p: &Project, name: &str, read: impl Fn(&Item) -> Option<Vec<u8>>) ->
 fn each_item(proj: &mut Value, f: &mut dyn FnMut(&mut Value)) {
     if let Some(cs) = proj.get_mut("clips").and_then(Value::as_array_mut) { for c in cs { if let Some(it) = c.get_mut("item") { f(it); } } }
     if let Some(m) = proj.get_mut("music").and_then(|m| m.get_mut("item")) { f(m); }
+    if let Some(a) = proj.get_mut("audios").and_then(|a| a.as_array_mut()) { for m in a { if let Some(it) = m.get_mut("item") { f(it); } } }
 }
 
 fn item_of(v: &Value) -> Option<Item> {
@@ -167,7 +168,7 @@ pub fn fill(t: &Project, items: &[Item], id: u64) -> Project {
 pub fn describe(p: &Project) -> String {
     let slots = p.clips.iter().filter(|c| c.slot).count();
     let mut s = if slots > 0 { format!("{} {}", slots, crate::i18n::tr(if slots == 1 { "foto/video (1)" } else { "foto/video" })) } else { crate::i18n::tr("siap pakai").to_string() };
-    if p.music.is_some() { s.push_str(" · "); s.push_str(crate::i18n::tr("musik")); }
+    if !p.audios.is_empty() { s.push_str(" · "); s.push_str(crate::i18n::tr("musik")); }
     if !p.overlays.is_empty() { s.push_str(" · "); s.push_str(crate::i18n::tr("teks")); }
     s
 }
@@ -193,7 +194,7 @@ pub fn builtin_templates() -> Vec<(&'static str, Project)> {
         if let OKind::Text(t) = &mut o.kind { t.text = s.into(); t.style = style; t.color = color; }
         o.dur = dur;
         o.anim = Anim::ZoomIn;
-        o.keys = vec![crate::project::Key { t: 0.0, x: 0.0, y, scale: 1.0, rot: 0.0 }];
+        o.keys = vec![crate::project::Key { t: 0.0, x: 0.0, y, scale: 1.0, rot: 0.0, op: 1.0, ease: 3 }];
         o
     };
     let mk = |clips: Vec<Clip>, overlays: Vec<Overlay>, blur: f32| {
@@ -233,7 +234,7 @@ mod tests {
         let song = Item { id: 9, video: false, audio: true, dur: 30.0, w: 1, h: 1, path: None };
         let mut p = Project::new(1, vec![photo.clone(), photo.clone()]);
         p.clips[1] = Clip { slot: true, ..p.clips[1].clone() };
-        p.music = Some(Music { item: song, src_in: 2.0, start: 0.5 });
+        p.audios = vec![Music { item: song.clone(), src_in: 2.0, start: 0.5, dur: 0.0 }, Music { item: song, src_in: 0.0, start: 4.0, dur: 3.0 }];
         let bytes = pack(&p, "Beat", |it| Some(if it.audio { b"ID3song".to_vec() } else { vec![0xFF, 0xD8, 1, 2, 3] }));
         // Two clips share one photo: packed once.
         assert_eq!(bytes.len(), MAGIC.len() + 4 + u32::from_le_bytes(bytes[16..20].try_into().unwrap()) as usize + 5 + 7);
@@ -242,8 +243,9 @@ mod tests {
         let pa = q.clips[0].item.path.clone().unwrap();
         assert!(pa.ends_with(".jpg") && std::fs::read(&pa).unwrap() == vec![0xFF, 0xD8, 1, 2, 3]);
         assert!(q.clips[1].slot && q.clips[1].item.path == q.clips[0].item.path);
-        let m = q.music.unwrap();
+        let m = q.audios[0].clone();
         assert!(m.item.path.unwrap().ends_with(".mp3") && m.src_in == 2.0 && m.start == 0.5);
+        assert_eq!((q.audios.len(), q.audios[1].start, q.audios[1].dur), (2, 4.0, 3.0));
         // Cut files and lies about lengths are refused.
         assert!(unpack(&bytes[..bytes.len() - 1]).is_err());
         assert!(unpack(b"EDITFLY-PRESET2\n\xff\xff\xff\x7f").is_err());

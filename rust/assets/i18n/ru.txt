@@ -253,3 +253,24 @@ Deteksi wajah	Распознавание лиц
 Hapus latar	Удаление фона
 Video & ekspor	Видео и экспорт
 Buka file .preset, .efek atau lagu dari file manager, lalu pilih EditFly.	Откройте файл .preset, .efek или песню в файловом менеджере и выберите EditFly.
+Tambah teks	Добавить текст
+Tambah audio	Добавить аудио
+Belum ada keyframe	Ключевых кадров нет
+Easing ke keyframe berikutnya	Сглаживание до следующего
+Halus	Плавно
+Hapus audio	Удалить аудио
+Keluar pelan	Плавный выход
+Lewat	Перелёт
+Linear	Линейно
+Masuk pelan	Плавный вход
+Mulai dari lagu	Начало в треке
+Mulai di video	Начало в видео
+Panjang	Длина
+Posisi	Позиция
+Posisi X	Позиция X
+Posisi Y	Позиция Y
+Skala	Масштаб
+Tahan	Удержание
+Tambah audio lain	Добавить ещё аудио
+Audio ditambah — suara klip diganti audio saat ekspor	Аудио добавлено — заменит звук клипа при экспорте
+Tambah keyframe dulu	Сначала добавьте ключевой кадр
