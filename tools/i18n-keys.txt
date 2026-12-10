@@ -1,0 +1,423 @@
+{n} proyek
+ (salinan)
+{n} preset diimpor — lihat di Template
+Otomatis (bahasa HP)
+Terpakai {n} MB
+Buat sesuatu
+yang bergerak.
+Proyek baru
+Pilih foto & video untuk mulai edit
+Proyek
+Belum ada proyek
+Tekan “Proyek baru” atau coba salah satu template.
+Impor .preset
+Template
+Semua
+Preset saya
+Bawaan
+Belum ada preset
+Impor file .preset lewat tombol di atas atau dari Pengaturan. Kamu juga bisa membuat preset sendiri dari editor → Preset.
+Edit
+Ketuk slot untuk ganti foto. “Edit” membuka editor lengkap (keyframe, efek, hapus klip).
+Pengaturan
+Tampilan
+Bahasa
+Kurangi transparansi
+Panel solid tanpa efek kaca
+Kurangi animasi
+Matikan transisi dan efek pegas
+Preset
+Impor file .preset
+Preset muncul di tab Template
+Ekspor default
+Bantuan
+Tutorial edit mulus
+Keyframe, easing, velocity, template
+Penyimpanan
+Bersihkan media tak terpakai
+Menghitung…
+Tentang
+Open source (GPL-3.0). Gratis, tanpa premium, tanpa watermark.
+Komponen open source
+Resolusi
+Frame rate
+Kualitas
+Kanvas kosong
+Tutorial
+Ekspor
+Buka
+Ganti nama
+Nama proyek
+Duplikat
+Hapus
+Hapus proyek?
+Mengimpor media…
+Mengimpor 
+Tidak ada media yang bisa dibuka
+Hapus preset?
+Menyiapkan template…
+Tidak ada foto/video yang bisa dibuka
+Pilih file berakhiran .preset
+Gagal impor 
+Jelas
+Buram
+Standar
+Tinggi
+Maks
+Media tak terpakai dibersihkan
+Mulai proyek
+Tekan <kbd>Proyek baru</kbd>, pilih beberapa foto/video. Semuanya masuk ke track utama berurutan. Tombol <kbd>+</kbd> di ujung track utama menambah klip lagi.
+Gerakkan timeline
+Geser timeline kiri-kanan untuk memindah playhead. Cubit dua jari untuk zoom. Ketuk klip untuk memilih, tarik gagang putih di ujungnya untuk memotong durasi.
+Pindah & susun klip
+Tahan klip ± ½ detik sampai bergetar, lalu geser ke waktu atau track lain. Track lebih atas tampil di depan. Di track utama, klip otomatis rapat (magnetik).
+Keyframe ◆
+Pilih klip, taruh playhead, tekan <kbd>◆</kbd> di atas timeline. Pindah ke waktu lain lalu geser/cubit objek di preview — keyframe baru dibuat otomatis. Di <kbd>Transform</kbd> tiap properti punya ◆ sendiri.
+Easing biar mulus
+Buka <kbd>Easing</kbd> dengan playhead di antara dua keyframe. Pilih <kbd>Smooth</kbd> untuk gerak halus, <kbd>Snap</kbd>/<kbd>Punch</kbd> untuk gaya velocity, <kbd>Overshoot</kbd> untuk efek memantul, atau tarik titik putih di grafik.
+Edit velocity
+Kombinasi favorit: Animasi Masuk <kbd>Velocity</kbd> (zoom punch + motion blur), efek <kbd>Shake</kbd> kecil, dan <kbd>Flash</kbd> 0.15 detik di tiap ketukan lagu. Pakai <kbd>Beat Zoom</kbd> dan isi BPM lagumu.
+Template & .preset
+Di editor, tekan <kbd>Preset</kbd> untuk menyimpan proyek jadi file <kbd>.preset</kbd>; klip foto jadi slot. Teman mengimpor lewat <kbd>Pengaturan → Impor .preset</kbd>, lalu presetnya ada di tab <kbd>Template</kbd>: pilih foto, pratinjau, ekspor.
+Speed & kurva
+Pilih klip video → <kbd>Speed</kbd>. <kbd>Normal</kbd> untuk 0.1x–10x, <kbd>Kurva</kbd> untuk Montage, Hero, Bullet, Velocity. Audio ikut kecepatan klip.
+Transisi
+Ketuk tombol kecil di antara dua klip di timeline. Pilih Fade, Zoom, Spin, Glitch, Wipe dan lainnya, atur durasinya, atau <kbd>Terapkan ke semua</kbd>.
+Pilih klip → <kbd>Mask</kbd>: Linear, Cermin, Lingkaran atau Kotak. Atur posisi, ukuran, rotasi, feather, dan balik mask untuk efek split-screen.
+Beat sync
+Tambah lagu lewat <kbd>Audio</kbd>, pilih klip audionya → <kbd>Beat</kbd>. Beat terdeteksi otomatis, klip menempel ke beat, dan <kbd>Beat sync</kbd> memotong klip track utama tepat di ketukan.
+Ekspor 60 fps / 4K
+Tekan <kbd>Ekspor</kbd>, pilih resolusi sampai 4K dan 24–60 fps. EditFly merender frame demi frame, jadi hasil 60 fps tetap mulus meski HP lebih lambat — hanya prosesnya lebih lama. Video masuk ke galeri (Movies/EditFly).
+Menu
+Kembali
+{n} beat terdeteksi. Klip menempel ke beat saat digeser atau di-trim.
+Segmen {a}s → {b}s · {n} properti. Geser titik putih untuk kurva custom.
+perkiraan {mb} MB. Render frame-per-frame, jadi tidak ada frame yang hilang. Resolusi abu-abu tidak didukung encoder HP ini.
+Isi bingkai
+Tekan ◆ di samping nilai untuk keyframe properti itu. Kalau sudah ada keyframe, menggeser objek di preview otomatis membuat keyframe baru di posisi playhead.
+Tambah efek
+0.1x sampai 10x. Durasi klip menyesuaikan.
+Tanpa
+Tempel ke beat
+Butuh minimal 2 keyframe. Tambahkan keyframe ◆ di dua posisi, lalu taruh playhead di antaranya untuk mengatur kurva geraknya.
+Font
+Warna
+Latar teks
+Bawa ke atas
+Kirim ke bawah (belakang)
+Track lebih atas digambar di depan. Kamu juga bisa tahan klip di timeline lalu geser ke track lain.
+Slot foto (diganti pengguna)
+Belum ada foto/video. Tambahkan media dulu supaya preset punya slot.
+Sertakan media non-slot
+File .preset tersimpan di Download/EditFly dan langsung muncul di tab Template. Orang lain bisa mengimpornya lewat Pengaturan → Impor .preset.
+Selesai
+Slot
+Bertabrakan dengan klip lain
+Gagal membaca 
+Taruh playhead di tengah klip
+Dipindah ke atas
+Dipindah ke bawah
+Gagal membaca file
+Pilih klip dan taruh playhead di atasnya
+Media
+Overlay
+Audio
+Teks
+Bentuk
+Rasio
+Latar
+Efek
+Edit Teks
+Filter
+Sesuaikan
+Volume
+Blend
+Ganti
+Slot ✓
+Jadi Slot
+Urutan
+Split
+Speed
+Mask
+Beat
+Animasi
+Transform
+Easing
+Foto
+Klip jadi slot template
+Slot dilepas
+Skala
+Rotasi
+Opasitas
+Penuh (crop)
+Utuh
+Sudut bulat
+Kecerahan
+Kontras
+Saturasi
+Suhu
+Kekuatan
+Tidak
+Ya
+Kecepatan
+Normal
+Kurva
+Posisi X
+Posisi Y
+Lebar
+Sudut
+Balik: aktif
+Balik mask
+Durasi
+Terapkan ke semua
+Transisi diterapkan
+Butuh klip di track utama dan beat yang cukup
+Klip disinkron ke beat
+Beat sync track utama
+Masuk
+Keluar
+Hapus keyframe?
+Semua animasi keyframe di klip ini akan dihapus.
+Hapus semua keyframe
+Easing (Graph)
+Ukuran
+Kiri
+Tengah
+Kanan
+Jarak huruf
+Bayangan
+Kotak
+Lingkaran
+Cermin
+Urutan layer
+Simpan sebagai .preset
+Nama preset
+Klip 
+Ya (musik, stiker ikut)
+Membuat preset…
+Preset siap dibagikan
+Tersimpan: 
+Gagal: 
+Ekspor sekarang
+Menyiapkan…
+Sudah diunduh
+Dibatalkan
+Ekspor gagal
+Ekspor dibatalkan
+Bagikan
+Tutup
+Putar
+Keyframe
+Tambah ke track utama
+Batal
+Simpan
+Foto 
+File terlalu besar (maks 300 MB)
+Bukan file .preset yang valid
+Format tidak dikenal. Pilih file .preset dari EditFly.
+Preset dibuat versi EditFly yang lebih baru. Perbarui aplikasi.
+Isi preset rusak
+Zoom punch + motion blur + flash di tiap ketukan. Cocok buat lagu cepat.
+Foto masuk bergeser mulus dengan motion blur dan judul.
+RGB split dan glitch berdenyut ala edit TikTok.
+Ken Burns pelan, crossfade, letterbox dan judul film.
+Masuk berputar dengan overshoot, keluar zoom blur.
+Foto berjatuhan jadi tumpukan polaroid.
+Proyek 
+Teks kamu
+Asli
+Hangat
+Dingin
+Intensitas
+Jarak
+Berdenyut
+Geser
+Irisan
+Frekuensi
+Di akhir
+Opasitas min
+Gelap
+Tebal
+Mereda
+Sampel
+Dorong
+Geser Kiri
+Geser Kanan
+Geser Atas
+Jatuh
+Tidak bisa membuat file output
+Gagal menulis file (memori penuh?)
+Unduhan: 
+Menyiapkan media…
+Menyimpan…
+Gagal menyimpan ke galeri
+Video
+Foto sampul
+Ambil frame
+Live Photo = foto + video dalam satu file .jpg (Motion Photo). Durasi bebas, ikut panjang proyek. Bisa diputar di Google Photos dan galeri yang mendukung Motion Photo.
+Simpan satu frame sebagai foto JPG resolusi penuh.
+Simpan foto
+Tersimpan di galeri
+Video terlalu besar untuk Live Photo
+Stiker
+Rekam suara
+Reverse
+Reverse ✓
+Freeze
+Ekstrak audio
+Crop
+Chroma key
+Kanvas
+Salin gaya
+Tempel gaya
+Fade in
+Fade out
+Balik H
+Balik V
+Putar 90°
+Gaya
+Bersih
+Outline
+Stabilo
+Neon
+Pop
+Blur latar (semua klip utama)
+Isi ruang kosong di samping foto/video dengan versi blur-nya, seperti kanvas blur di editor populer. Pakai bersama Transform → Utuh.
+Freeze frame 3 detik ditambahkan
+Klip diputar mundur
+Reverse dimatikan
+Video ini tidak punya audio
+Audio dipisah ke track sendiri
+Bebas
+Atas
+Bawah
+Mati
+Aktif
+Hapus latar hijau/biru dari video atau foto, lalu taruh di atas klip lain.
+Hijau
+Biru
+Pipet
+Ketuk warna latar di preview
+Halus tepi
+Hapus pantulan warna
+Blur latar
+Terapkan ke semua klip utama
+Diterapkan
+Gaya disalin: efek, filter, sesuaikan, mask
+Gaya ditempel
+Reaksi
+Penunjuk
+Preview ikut diputar saat merekam. Pakai earphone supaya suara video tidak ikut terekam.
+Izin mikrofon ditolak
+Menyimpan rekaman…
+Rekaman gagal disimpan
+Taruh playhead di atas klip
+Rekam
+Velocity
+Ayun
+Pantul
+Denyut
+Kedip
+Gradien
+HD
+Stroke
+Invert
+Pixelate
+Zoom Blur
+Blur Arah
+Grain
+VHS
+Light Leak
+Halus kulit
+Interval
+Blur gerak
+Zoom
+Derajat/detik
+Mode
+Screen
+Ketajaman
+Kejelasan
+Arah
+Kiri-kanan
+Atas-bawah
+4 sisi
+Garis
+Jarak garis
+Geser warna
+Radius
+Gerak
+Distorsi
+Efek saya
+Simpan jadi efek
+Impor .efek
+Nama efek
+Tambahkan efek dulu, lalu simpan
+Efek disimpan di Efek saya
+Efek "{n}" dipasang
+Buatanku
+Belum ada. Pasang beberapa efek, atur nilainya, lalu tekan Simpan jadi efek. Efek bisa dipakai di klip mana pun dan dibagikan sebagai file .efek.
+{n} efek
+Hapus efek?
+Siap pakai
+Warna 1
+Warna 2
+Bukan file .efek EditFly
+File ini tidak berisi efek
+File terlalu besar
+Pilih file berakhiran .efek
+{n} efek diimpor — ada di Efek saya
+Impor file .efek
+Muncul di editor → Efek → Efek saya
+Hapus latar
+Otomatis
+Green screen
+Memuat AI hapus latar…
+Hapus latar otomatis tidak bisa dimuat di HP ini
+Otomatis: AI di HP memisahkan orang dari latarnya, tanpa internet dan tanpa green screen. Green screen: hapus latar hijau/biru. Setelah itu taruh klip di atas klip lain.
+Ambang
+Paling bagus untuk orang. Benda atau hewan pakai Green screen atau Mask.
+AI
+Tingkatkan otomatis
+Atur cahaya, kontras, dan warna dari isi gambar
+Ditingkatkan otomatis — atur lagi di Sesuaikan
+Reframe otomatis
+Isi bingkai, kamera ikut wajah
+Sensor wajah
+Blur atau mosaik semua wajah
+Blur
+Mosaik
+Potong adegan otomatis
+Split klip di setiap pergantian adegan
+Pisahkan orang dari latar
+Semua AI jalan di HP, tanpa internet.
+Prosesor: {d}
+Memuat AI wajah…
+AI wajah tidak bisa dimuat di HP ini
+Matikan Reverse dan kurva kecepatan dulu
+Tunggu media selesai dimuat
+Mencari pergantian adegan…
+Video tidak bisa dianalisis
+Tidak ada pergantian adegan
+{n} adegan dipisah
+Gepeng
+Mulai
+Melebar
+Meninggi
+Pelan
+Bolak-balik
+Kenyal
+Edit otomatis
+Gepeng pelan
+Normal ke gepeng dalam 3 detik, atur di Efek
+Gepeng dipasang — atur di Efek
+Zoom ke wajah
+Kamera pelan mendekat ke wajah
+Ken Burns
+Zoom dan geser pelan sepanjang klip
+Ken Burns dipasang
+Lainnya
+Wajah tidak ditemukan di frame ini
+Zoom ke wajah dipasang
+Watermark EditFly
+Logo dan nama aplikasi di pojok kanan bawah. Mati = tanpa watermark.
+Kontributor

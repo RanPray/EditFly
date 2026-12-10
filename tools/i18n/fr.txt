@@ -1,0 +1,423 @@
+1|{n} projets
+2| (copie)
+3|{n} presets importés — voir dans Modèles
+4|Automatique (langue du téléphone)
+5|{n} Mo utilisés
+6|Crée quelque chose
+7|qui bouge.
+8|Nouveau projet
+9|Choisis des photos et vidéos pour commencer
+10|Projets
+11|Aucun projet pour l'instant
+12|Touche « Nouveau projet » ou essaie un modèle.
+13|Importer .preset
+14|Modèles
+15|Tout
+16|Mes presets
+17|Intégrés
+18|Aucun preset pour l'instant
+19|Importe un fichier .preset avec le bouton ci-dessus ou depuis Réglages. Tu peux aussi créer ton propre preset dans l'éditeur → Preset.
+20|Modifier
+21|Touche un emplacement pour changer sa photo. « Modifier » ouvre l'éditeur complet (keyframes, effets, suppression de clips).
+22|Réglages
+23|Apparence
+24|Langue
+25|Réduire la transparence
+26|Panneaux opaques sans effet verre
+27|Réduire les animations
+28|Désactive les transitions et les effets de ressort
+29|Preset
+30|Importer un fichier .preset
+31|Les presets apparaissent dans l'onglet Modèles
+32|Export par défaut
+33|Aide
+34|Tutoriel de montage fluide
+35|Keyframes, easing, velocity, modèles
+36|Stockage
+37|Nettoyer les médias inutilisés
+38|Calcul…
+39|À propos
+40|Open source (GPL-3.0). Gratuit, sans premium, sans filigrane.
+41|Composants open source
+42|Résolution
+43|Images par seconde
+44|Qualité
+45|Toile vierge
+46|Tutoriel
+47|Exporter
+48|Ouvrir
+49|Renommer
+50|Nom du projet
+51|Dupliquer
+52|Supprimer
+53|Supprimer le projet ?
+54|Importation des médias…
+55|Importation de 
+56|Aucun média n'a pu être ouvert
+57|Supprimer le preset ?
+58|Préparation du modèle…
+59|Aucune photo ou vidéo n'a pu être ouverte
+60|Choisis un fichier qui finit par .preset
+61|Échec de l'import : 
+62|Clair
+63|Dépoli
+64|Standard
+65|Haute
+66|Max
+67|Médias inutilisés nettoyés
+68|Commencer un projet
+69|Touche <kbd>Nouveau projet</kbd> et choisis quelques photos/vidéos. Elles arrivent dans l'ordre sur la piste principale. Le bouton <kbd>+</kbd> au bout de la piste principale ajoute d'autres clips.
+70|Déplacer la timeline
+71|Fais glisser la timeline à gauche et à droite pour déplacer la tête de lecture. Pince avec deux doigts pour zoomer. Touche un clip pour le sélectionner, tire les poignées blanches aux extrémités pour couper.
+72|Déplacer et ranger les clips
+73|Maintiens un clip ½ seconde jusqu'à ce qu'il tremble, puis fais-le glisser vers un autre moment ou une autre piste. Les pistes du haut s'affichent devant. Sur la piste principale, les clips se collent (magnétique).
+74|Keyframe ◆
+75|Sélectionne un clip, place la tête de lecture, touche <kbd>◆</kbd> au-dessus de la timeline. Va à un autre moment puis déplace/pince l'objet dans l'aperçu — une nouvelle keyframe est créée automatiquement. Dans <kbd>Transformer</kbd>, chaque propriété a son propre ◆.
+76|Easing pour un mouvement fluide
+77|Ouvre <kbd>Easing</kbd> avec la tête de lecture entre deux keyframes. Choisis <kbd>Smooth</kbd> pour un mouvement doux, <kbd>Snap</kbd>/<kbd>Punch</kbd> pour le style velocity, <kbd>Overshoot</kbd> pour un rebond, ou tire les points blancs du graphique.
+78|Edit velocity
+79|Combo préféré : animation d'entrée <kbd>Velocity</kbd> (zoom punch + motion blur), un léger effet <kbd>Shake</kbd> et un <kbd>Flash</kbd> de 0.15 seconde sur chaque temps. Utilise <kbd>Beat Zoom</kbd> et indique le BPM de ta musique.
+80|Modèles et .preset
+81|Dans l'éditeur, touche <kbd>Preset</kbd> pour enregistrer le projet en fichier <kbd>.preset</kbd> ; les clips photo deviennent des emplacements. Tes amis l'importent via <kbd>Réglages → Importer .preset</kbd>, puis le preset est dans l'onglet <kbd>Modèles</kbd> : choisir les photos, prévisualiser, exporter.
+82|Vitesse et courbes
+83|Sélectionne un clip vidéo → <kbd>Vitesse</kbd>. <kbd>Normal</kbd> pour 0.1x–10x, <kbd>Courbe</kbd> pour Montage, Hero, Bullet, Velocity. L'audio suit la vitesse du clip.
+84|Transitions
+85|Touche le petit bouton entre deux clips sur la timeline. Choisis Fade, Zoom, Spin, Glitch, Wipe et d'autres, règle la durée ou <kbd>Appliquer à tout</kbd>.
+86|Sélectionne un clip → <kbd>Masque</kbd> : Linéaire, Miroir, Cercle ou Rectangle. Règle la position, la taille, la rotation, l'adoucissement et inverse le masque pour un écran partagé.
+87|Synchro sur le rythme
+88|Ajoute une musique avec <kbd>Audio</kbd>, sélectionne son clip → <kbd>Rythme</kbd>. Les temps sont détectés automatiquement, les clips s'y collent et <kbd>Synchro sur le rythme</kbd> coupe les clips de la piste principale pile sur le temps.
+89|Export 60 fps / 4K
+90|Touche <kbd>Exporter</kbd>, choisis une résolution jusqu'à 4K et 24–60 fps. EditFly rend image par image, donc le 60 fps reste fluide même sur un téléphone lent — c'est juste plus long. La vidéo arrive dans ta galerie (Movies/EditFly).
+91|Menu
+92|Retour
+93|{n} temps détectés. Les clips se collent au rythme quand tu les déplaces ou les coupes.
+94|Segment {a}s → {b}s · {n} propriétés. Tire les points blancs pour une courbe personnalisée.
+95|environ {mb} Mo. Rendu image par image, aucune image perdue. Les résolutions grisées ne sont pas prises en charge par l'encodeur de ce téléphone.
+96|Remplir le cadre
+97|Touche ◆ à côté d'une valeur pour créer une keyframe de cette propriété. S'il y a déjà des keyframes, déplacer l'objet dans l'aperçu en crée une à la tête de lecture.
+98|Ajouter un effet
+99|De 0.1x à 10x. La durée du clip s'adapte.
+100|Aucun
+101|Coller au rythme
+102|Il faut au moins 2 keyframes. Ajoute une keyframe ◆ à deux positions, puis place la tête de lecture entre elles pour régler la courbe du mouvement.
+103|Police
+104|Couleur
+105|Fond du texte
+106|Mettre au premier plan
+107|Mettre en arrière-plan
+108|Les pistes du haut sont dessinées devant. Tu peux aussi maintenir un clip sur la timeline et le glisser vers une autre piste.
+109|Emplacement photo (remplacé par l'utilisateur)
+110|Pas encore de photos/vidéos. Ajoute des médias d'abord pour que le preset ait des emplacements.
+111|Inclure les médias hors emplacement
+112|Le fichier .preset est enregistré dans Download/EditFly et apparaît tout de suite dans Modèles. Les autres peuvent l'importer via Réglages → Importer .preset.
+113|Terminé
+114|Emplacement
+115|Chevauche un autre clip
+116|Lecture impossible : 
+117|Place la tête de lecture dans le clip
+118|Déplacé vers le haut
+119|Déplacé vers le bas
+120|Impossible de lire le fichier
+121|Sélectionne un clip et place la tête de lecture dessus
+122|Médias
+123|Superposer
+124|Audio
+125|Texte
+126|Forme
+127|Format
+128|Fond
+129|Effets
+130|Modifier le texte
+131|Filtre
+132|Ajuster
+133|Volume
+134|Fusion
+135|Remplacer
+136|Emplacement ✓
+137|En faire un emplacement
+138|Ordre
+139|Couper
+140|Vitesse
+141|Masque
+142|Rythme
+143|Animation
+144|Transformer
+145|Easing
+146|Photo
+147|Le clip est maintenant un emplacement du modèle
+148|Emplacement libéré
+149|Échelle
+150|Rotation
+151|Opacité
+152|Remplir (rogner)
+153|Ajuster
+154|Coins arrondis
+155|Luminosité
+156|Contraste
+157|Saturation
+158|Température
+159|Intensité
+160|Non
+161|Oui
+162|Vitesse
+163|Normal
+164|Courbe
+165|Position X
+166|Position Y
+167|Largeur
+168|Coin
+169|Inverser : activé
+170|Inverser le masque
+171|Durée
+172|Appliquer à tout
+173|Transition appliquée
+174|Il faut des clips sur la piste principale et assez de temps détectés
+175|Clips synchronisés sur le rythme
+176|Synchro de la piste principale
+177|Entrée
+178|Sortie
+179|Supprimer les keyframes ?
+180|Toute l'animation par keyframes de ce clip sera supprimée.
+181|Supprimer toutes les keyframes
+182|Easing (graphique)
+183|Taille
+184|Gauche
+185|Centre
+186|Droite
+187|Espacement
+188|Ombre
+189|Rectangle
+190|Cercle
+191|Miroir
+192|Ordre des calques
+193|Enregistrer en .preset
+194|Nom du preset
+195|Clip 
+196|Oui (musique et stickers inclus)
+197|Création du preset…
+198|Preset prêt à partager
+199|Enregistré : 
+200|Échec : 
+201|Exporter maintenant
+202|Préparation…
+203|Déjà téléchargé
+204|Annulé
+205|Échec de l'export
+206|Export annulé
+207|Partager
+208|Fermer
+209|Lire
+210|Keyframe
+211|Ajouter à la piste principale
+212|Annuler
+213|Enregistrer
+214|Photo 
+215|Fichier trop volumineux (max 300 Mo)
+216|Ce n'est pas un fichier .preset valide
+217|Format inconnu. Choisis un fichier .preset d'EditFly.
+218|Ce preset a été créé avec une version plus récente d'EditFly. Mets l'app à jour.
+219|Le contenu du preset est endommagé
+220|Zoom punch + motion blur + flash sur chaque temps. Parfait pour les sons rapides.
+221|Les photos glissent en douceur avec motion blur et un titre.
+222|RGB split et glitch qui pulsent, style edit TikTok.
+223|Ken Burns lent, fondus, letterbox et titre de film.
+224|Entre en tournant avec overshoot, sort en zoom blur.
+225|Les photos tombent en pile de polaroïds.
+226|Projet 
+227|Ton texte
+228|Original
+229|Chaud
+230|Froid
+231|Intensité
+232|Distance
+233|Pulsation
+234|Glisser
+235|Tranches
+236|Fréquence
+237|À la fin
+238|Opacité min.
+239|Obscurité
+240|Épaisseur
+241|Atténuation
+242|Échantillons
+243|Pousser
+244|Glisser à gauche
+245|Glisser à droite
+246|Glisser vers le haut
+247|Chute
+248|Impossible de créer le fichier de sortie
+249|Impossible d'écrire le fichier (stockage plein ?)
+250|Téléchargements : 
+251|Préparation des médias…
+252|Enregistrement…
+253|Impossible d'enregistrer dans la galerie
+254|Vidéo
+255|Photo de couverture
+256|Choisir l'image
+257|Live Photo = photo + vidéo dans un seul fichier .jpg (Motion Photo). Durée libre, celle du projet. Lisible dans Google Photos et les galeries compatibles Motion Photo.
+258|Enregistre une image en photo JPG pleine résolution.
+259|Enregistrer la photo
+260|Enregistré dans la galerie
+261|Vidéo trop grande pour une Live Photo
+262|Autocollants
+263|Voix off
+264|Inverser
+265|Inverser ✓
+266|Figer
+267|Extraire l'audio
+268|Recadrer
+269|Incrustation
+270|Canevas
+271|Copier le style
+272|Coller le style
+273|Fondu entrant
+274|Fondu sortant
+275|Miroir H
+276|Miroir V
+277|Pivoter 90°
+278|Style
+279|Net
+280|Contour
+281|Surligné
+282|Néon
+283|Pop
+284|Fond flou (tous les clips principaux)
+285|Remplit l'espace vide autour d'une photo/vidéo avec une copie floue, comme le canevas flou des éditeurs connus. À utiliser avec Transformer → Entier.
+286|Image figée de 3 s ajoutée
+287|Le clip est lu à l'envers
+288|Inversion désactivée
+289|Cette vidéo n'a pas d'audio
+290|Audio placé sur sa propre piste
+291|Libre
+292|Haut
+293|Bas
+294|Désactivé
+295|Activé
+296|Retire un fond vert/bleu d'une vidéo ou photo, puis place-la au-dessus d'un autre clip.
+297|Vert
+298|Bleu
+299|Pipette
+300|Touchez la couleur du fond dans l'aperçu
+301|Douceur du bord
+302|Retirer le reflet de couleur
+303|Fond flou
+304|Appliquer à tous les clips principaux
+305|Appliqué
+306|Style copié : effets, filtre, réglages, masque
+307|Style collé
+308|Réactions
+309|Flèches
+310|L'aperçu est lu pendant l'enregistrement. Utilisez des écouteurs pour ne pas enregistrer le son de la vidéo.
+311|Accès au micro refusé
+312|Enregistrement en cours de sauvegarde…
+313|Impossible d'enregistrer l'audio
+314|Placez la tête de lecture sur le clip
+315|Enregistrer
+316|Velocity
+317|Balancement
+318|Rebond
+319|Pulsation
+320|Scintillement
+321|Dégradé
+322|HD
+323|Contour
+324|Inverser
+325|Pixeliser
+326|Flou zoom
+327|Flou directionnel
+328|Grain
+329|VHS
+330|Fuite de lumière
+331|Peau douce
+332|Intervalle
+333|Flou de mouvement
+334|Zoom
+335|Degrés/seconde
+336|Mode
+337|Superposition claire
+338|Netteté
+339|Clarté
+340|Direction
+341|Gauche-droite
+342|Haut-bas
+343|4 côtés
+344|Lignes
+345|Écart des lignes
+346|Décalage couleur
+347|Rayon
+348|Mouvement
+349|Distorsion
+350|Mes effets
+351|Enregistrer comme effet
+352|Importer .efek
+353|Nom de l'effet
+354|Ajoutez d'abord des effets, puis enregistrez
+355|Effet enregistré dans Mes effets
+356|Effet « {n} » appliqué
+357|Créés par moi
+358|Rien pour l'instant. Ajoutez quelques effets, réglez-les, puis touchez Enregistrer comme effet. Utilisez-le sur n'importe quel clip et partagez-le en fichier .efek.
+359|{n} effets
+360|Supprimer l'effet ?
+361|Prêts à l'emploi
+362|Couleur 1
+363|Couleur 2
+364|Ce n'est pas un fichier .efek EditFly
+365|Ce fichier ne contient aucun effet
+366|Fichier trop volumineux
+367|Choisissez un fichier se terminant par .efek
+368|{n} effets importés — dans Mes effets
+369|Importer un fichier .efek
+370|Apparaît dans éditeur → Effets → Mes effets
+371|Supprimer le fond
+372|Auto
+373|Fond vert
+374|Chargement du détourage…
+375|Le détourage automatique ne peut pas se charger sur ce téléphone
+376|Auto : l'IA du téléphone sépare les personnes du fond, hors ligne et sans fond vert. Fond vert : retire un fond vert/bleu. Placez ensuite le clip au-dessus d'un autre.
+377|Seuil
+378|Idéal pour les personnes. Pour les objets ou animaux, utilisez Fond vert ou Masque.
+379|IA
+380|Amélioration auto
+381|Règle lumière, contraste et couleurs selon l'image
+382|Amélioré — affinez dans Réglages
+383|Recadrage auto
+384|Remplit le cadre, la caméra suit le visage
+385|Masquer les visages
+386|Floute ou pixelise tous les visages
+387|Flou
+388|Mosaïque
+389|Découpage auto des scènes
+390|Coupe le clip à chaque changement de scène
+391|Sépare les personnes du fond
+392|Toute l'IA tourne sur votre téléphone, hors ligne.
+393|Processeur : {d}
+394|Chargement de l'IA visage…
+395|L'IA visage ne peut pas se charger sur ce téléphone
+396|Désactivez d'abord Inverser et la courbe de vitesse
+397|Attendez le chargement du média
+398|Recherche des changements de scène…
+399|Impossible d'analyser cette vidéo
+400|Aucun changement de scène
+401|{n} scènes séparées
+402|Écraser
+403|Début
+404|Plus large
+405|Plus haut
+406|Doux
+407|Aller-retour
+408|Élastique
+409|Montage auto
+410|Écrasement lent
+411|De normal à écrasé en 3 secondes, réglez dans Effets
+412|Écrasement ajouté — réglez dans Effets
+413|Zoom sur le visage
+414|La caméra s'approche lentement du visage
+415|Ken Burns
+416|Zoom et panoramique lents sur tout le clip
+417|Ken Burns ajouté
+418|Plus
+419|Aucun visage dans cette image
+420|Zoom sur le visage ajouté
+421|Filigrane EditFly
+422|Logo et nom de l'appli en bas à droite. Désactivé = sans filigrane.
+423|Contributeurs

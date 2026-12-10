@@ -1,0 +1,423 @@
+1|{n} proje
+2| (kopya)
+3|{n} hazır ayar içe aktarıldı — Şablonlar'a bak
+4|Otomatik (telefon dili)
+5|{n} MB kullanılıyor
+6|Hareket eden
+7|bir şey yap.
+8|Yeni proje
+9|Düzenlemeye başlamak için fotoğraf ve video seç
+10|Projeler
+11|Henüz proje yok
+12|“Yeni proje”ye dokun ya da bir şablon dene.
+13|.preset içe aktar
+14|Şablonlar
+15|Tümü
+16|Hazır ayarlarım
+17|Yerleşik
+18|Henüz hazır ayar yok
+19|Yukarıdaki düğmeyle veya Ayarlar'dan bir .preset dosyası içe aktar. Düzenleyici → Hazır ayar'dan kendi hazır ayarını da yapabilirsin.
+20|Düzenle
+21|Fotoğrafı değiştirmek için bir yuvaya dokun. “Düzenle” tam düzenleyiciyi açar (anahtar kareler, efektler, klip silme).
+22|Ayarlar
+23|Görünüm
+24|Dil
+25|Şeffaflığı azalt
+26|Cam efekti olmadan düz paneller
+27|Hareketi azalt
+28|Geçişleri ve yay efektlerini kapatır
+29|Hazır ayar
+30|.preset dosyası içe aktar
+31|Hazır ayarlar Şablonlar sekmesinde görünür
+32|Varsayılan dışa aktarma
+33|Yardım
+34|Akıcı düzenleme rehberi
+35|Anahtar kareler, easing, velocity, şablonlar
+36|Depolama
+37|Kullanılmayan medyayı temizle
+38|Hesaplanıyor…
+39|Hakkında
+40|Açık kaynak (GPL-3.0). Ücretsiz, premium yok, filigran yok.
+41|Açık kaynak bileşenler
+42|Çözünürlük
+43|Kare hızı
+44|Kalite
+45|Boş tuval
+46|Rehber
+47|Dışa aktar
+48|Aç
+49|Yeniden adlandır
+50|Proje adı
+51|Çoğalt
+52|Sil
+53|Proje silinsin mi?
+54|Medya içe aktarılıyor…
+55|İçe aktarılıyor: 
+56|Hiçbir medya açılamadı
+57|Hazır ayar silinsin mi?
+58|Şablon hazırlanıyor…
+59|Hiçbir fotoğraf veya video açılamadı
+60|.preset ile biten bir dosya seç
+61|İçe aktarma başarısız: 
+62|Net
+63|Buzlu
+64|Standart
+65|Yüksek
+66|Maks
+67|Kullanılmayan medya temizlendi
+68|Projeye başla
+69|<kbd>Yeni proje</kbd>'ye dokun ve birkaç fotoğraf/video seç. Hepsi sırayla ana parçaya girer. Ana parçanın sonundaki <kbd>+</kbd> düğmesi daha fazla klip ekler.
+70|Zaman çizelgesini kaydır
+71|Oynatma kafasını taşımak için zaman çizelgesini sağa sola kaydır. Yakınlaştırmak için iki parmakla sıkıştır. Seçmek için klibe dokun, kırpmak için uçlardaki beyaz tutamaçları sürükle.
+72|Klipleri taşı ve diz
+73|Klibi titreyene kadar ½ saniye basılı tut, sonra başka bir zamana veya parçaya sürükle. Üstteki parçalar önde görünür. Ana parçada klipler otomatik bitişir (manyetik).
+74|Anahtar kare ◆
+75|Bir klip seç, oynatma kafasını yerleştir, zaman çizelgesinin üstündeki <kbd>◆</kbd>'ye dokun. Başka bir zamana git ve önizlemedeki nesneyi sürükle/sıkıştır — yeni anahtar kare otomatik oluşur. <kbd>Dönüştür</kbd>'de her özelliğin kendi ◆'i vardır.
+76|Akıcılık için easing
+77|Oynatma kafası iki anahtar kare arasındayken <kbd>Easing</kbd>'i aç. Yumuşak hareket için <kbd>Smooth</kbd>, velocity tarzı için <kbd>Snap</kbd>/<kbd>Punch</kbd>, sekme için <kbd>Overshoot</kbd> seç ya da grafikteki beyaz noktaları sürükle.
+78|Velocity edit
+79|Favori kombinasyon: giriş animasyonu <kbd>Velocity</kbd> (zoom punch + motion blur), hafif bir <kbd>Shake</kbd> efekti ve her vuruşta 0.15 saniyelik <kbd>Flash</kbd>. <kbd>Beat Zoom</kbd> kullan ve şarkının BPM'ini gir.
+80|Şablonlar ve .preset
+81|Düzenleyicide projeyi <kbd>.preset</kbd> dosyası olarak kaydetmek için <kbd>Hazır ayar</kbd>'a dokun; fotoğraf klipleri yuva olur. Arkadaşların <kbd>Ayarlar → .preset içe aktar</kbd> ile alır, hazır ayar <kbd>Şablonlar</kbd> sekmesinde çıkar: fotoğraf seç, önizle, dışa aktar.
+82|Hız ve eğriler
+83|Bir video klibi seç → <kbd>Hız</kbd>. 0.1x–10x için <kbd>Normal</kbd>, Montage, Hero, Bullet, Velocity için <kbd>Eğri</kbd>. Ses klip hızını izler.
+84|Geçişler
+85|Zaman çizelgesinde iki klip arasındaki küçük düğmeye dokun. Fade, Zoom, Spin, Glitch, Wipe ve daha fazlasını seç, süreyi ayarla ya da <kbd>Tümüne uygula</kbd>.
+86|Bir klip seç → <kbd>Maske</kbd>: Doğrusal, Ayna, Daire veya Dikdörtgen. Konum, boyut, döndürme, yumuşatma ayarla ve bölünmüş ekran için maskeyi ters çevir.
+87|Ritim senkronu
+88|<kbd>Ses</kbd> ile şarkı ekle, ses klibini seç → <kbd>Ritim</kbd>. Vuruşlar otomatik algılanır, klipler vuruşlara yapışır ve <kbd>Ritim senkronu</kbd> ana parçadaki klipleri tam vuruşta keser.
+89|60 fps / 4K dışa aktar
+90|<kbd>Dışa aktar</kbd>'a dokun, 4K'ya kadar çözünürlük ve 24–60 fps seç. EditFly kare kare işler, böylece yavaş telefonlarda bile 60 fps akıcı kalır — sadece daha uzun sürer. Video galerine gider (Movies/EditFly).
+91|Menü
+92|Geri
+93|{n} vuruş algılandı. Klipler taşınırken veya kırpılırken vuruşlara yapışır.
+94|Bölüm {a}s → {b}s · {n} özellik. Özel eğri için beyaz noktaları sürükle.
+95|yaklaşık {mb} MB. Kare kare işlenir, hiç kare kaybolmaz. Gri çözünürlükler bu telefonun kodlayıcısında desteklenmez.
+96|Kareyi doldur
+97|O özelliğe anahtar kare koymak için değerin yanındaki ◆'e dokun. Anahtar kare varsa, önizlemede nesneyi taşımak oynatma kafasında yeni bir tane oluşturur.
+98|Efekt ekle
+99|0.1x ile 10x arası. Klip süresi uyum sağlar.
+100|Yok
+101|Vuruşlara yapış
+102|En az 2 anahtar kare gerekir. İki konuma anahtar kare ◆ ekle, sonra hareket eğrisini ayarlamak için oynatma kafasını aralarına koy.
+103|Yazı tipi
+104|Renk
+105|Metin arka planı
+106|Öne getir
+107|Arkaya gönder
+108|Üstteki parçalar önde çizilir. Bir klibi zaman çizelgesinde basılı tutup başka parçaya da sürükleyebilirsin.
+109|Fotoğraf yuvası (kullanıcı değiştirir)
+110|Henüz fotoğraf/video yok. Hazır ayarın yuvaları olması için önce medya ekle.
+111|Yuva dışı medyayı dahil et
+112|.preset dosyası Download/EditFly'a kaydedilir ve hemen Şablonlar sekmesinde görünür. Başkaları Ayarlar → .preset içe aktar ile alabilir.
+113|Bitti
+114|Yuva
+115|Başka bir klip ile çakışıyor
+116|Okunamadı: 
+117|Oynatma kafasını klibin içine koy
+118|Yukarı taşındı
+119|Aşağı taşındı
+120|Dosya okunamadı
+121|Bir klip seç ve oynatma kafasını üstüne koy
+122|Medya
+123|Katman
+124|Ses
+125|Metin
+126|Şekil
+127|Oran
+128|Arka plan
+129|Efektler
+130|Metni düzenle
+131|Filtre
+132|Ayarla
+133|Ses düzeyi
+134|Karışım
+135|Değiştir
+136|Yuva ✓
+137|Yuva yap
+138|Sıra
+139|Böl
+140|Hız
+141|Maske
+142|Ritim
+143|Animasyon
+144|Dönüştür
+145|Easing
+146|Fotoğraf
+147|Klip artık bir şablon yuvası
+148|Yuva kaldırıldı
+149|Ölçek
+150|Döndürme
+151|Opaklık
+152|Doldur (kırp)
+153|Sığdır
+154|Yuvarlak köşeler
+155|Parlaklık
+156|Kontrast
+157|Doygunluk
+158|Sıcaklık
+159|Güç
+160|Hayır
+161|Evet
+162|Hız
+163|Normal
+164|Eğri
+165|Konum X
+166|Konum Y
+167|Genişlik
+168|Köşe
+169|Ters: açık
+170|Maskeyi ters çevir
+171|Süre
+172|Tümüne uygula
+173|Geçiş uygulandı
+174|Ana parçada klipler ve yeterli vuruş gerekir
+175|Klipler vuruşa senkronlandı
+176|Ana parçayı ritme senkronla
+177|Giriş
+178|Çıkış
+179|Anahtar kareler silinsin mi?
+180|Bu klipteki tüm anahtar kare animasyonları silinecek.
+181|Tüm anahtar kareleri sil
+182|Easing (Grafik)
+183|Boyut
+184|Sol
+185|Orta
+186|Sağ
+187|Harf aralığı
+188|Gölge
+189|Dikdörtgen
+190|Daire
+191|Ayna
+192|Katman sırası
+193|.preset olarak kaydet
+194|Hazır ayar adı
+195|Klip 
+196|Evet (müzik ve çıkartmalar dahil)
+197|Hazır ayar oluşturuluyor…
+198|Hazır ayar paylaşıma hazır
+199|Kaydedildi: 
+200|Başarısız: 
+201|Şimdi dışa aktar
+202|Hazırlanıyor…
+203|Zaten indirildi
+204|İptal edildi
+205|Dışa aktarma başarısız
+206|Dışa aktarma iptal edildi
+207|Paylaş
+208|Kapat
+209|Oynat
+210|Anahtar kare
+211|Ana parçaya ekle
+212|İptal
+213|Kaydet
+214|Fotoğraf 
+215|Dosya çok büyük (en fazla 300 MB)
+216|Geçerli bir .preset dosyası değil
+217|Bilinmeyen biçim. EditFly'dan bir .preset dosyası seç.
+218|Bu hazır ayar daha yeni bir EditFly sürümüyle yapılmış. Uygulamayı güncelle.
+219|Hazır ayar içeriği bozuk
+220|Her vuruşta zoom punch + motion blur + flash. Hızlı şarkılar için ideal.
+221|Fotoğraflar motion blur ve başlıkla yumuşakça kayarak girer.
+222|TikTok edit tarzı atan RGB split ve glitch.
+223|Yavaş Ken Burns, geçişler, letterbox ve film başlığı.
+224|Overshoot ile dönerek girer, zoom blur ile çıkar.
+225|Fotoğraflar polaroid yığınına düşer.
+226|Proje 
+227|Metnin
+228|Orijinal
+229|Sıcak
+230|Soğuk
+231|Yoğunluk
+232|Mesafe
+233|Nabız
+234|Kaydır
+235|Dilimler
+236|Sıklık
+237|Sonda
+238|Min. opaklık
+239|Karanlık
+240|Kalınlık
+241|Sönüm
+242|Örnek
+243|İt
+244|Sola kaydır
+245|Sağa kaydır
+246|Yukarı kaydır
+247|Düşüş
+248|Çıktı dosyası oluşturulamadı
+249|Dosya yazılamadı (depolama dolu mu?)
+250|İndirilenler: 
+251|Medya hazırlanıyor…
+252|Kaydediliyor…
+253|Galeriye kaydedilemedi
+254|Video
+255|Kapak fotoğrafı
+256|Kare seç
+257|Live Photo = tek bir .jpg dosyasında fotoğraf + video (Motion Photo). Süre serbest, proje kadar. Google Fotoğraflar'da ve Motion Photo destekleyen galerilerde oynar.
+258|Bir kareyi tam çözünürlüklü JPG fotoğraf olarak kaydet.
+259|Fotoğrafı kaydet
+260|Galeriye kaydedildi
+261|Video Live Photo için çok büyük
+262|Çıkartmalar
+263|Seslendirme
+264|Ters oynat
+265|Ters oynat ✓
+266|Dondur
+267|Sesi ayır
+268|Kırp
+269|Chroma key
+270|Tuval
+271|Stili kopyala
+272|Stili yapıştır
+273|Sesi aç
+274|Sesi kıs
+275|Yatay çevir
+276|Dikey çevir
+277|90° döndür
+278|Stil
+279|Sade
+280|Kontur
+281|Fosforlu
+282|Neon
+283|Pop
+284|Arka plan bulanıklığı (tüm ana klipler)
+285|Fotoğraf/videonun yanındaki boşluğu bulanık bir kopyasıyla doldurur, popüler editörlerdeki bulanık tuval gibi. Dönüştür → Tam ile kullanın.
+286|3 saniyelik donmuş kare eklendi
+287|Klip tersten oynuyor
+288|Ters oynatma kapalı
+289|Bu videoda ses yok
+290|Ses kendi parçasına taşındı
+291|Serbest
+292|Üst
+293|Alt
+294|Kapalı
+295|Açık
+296|Video veya fotoğraftaki yeşil/mavi arka planı kaldırır, sonra başka bir klibin üstüne koyun.
+297|Yeşil
+298|Mavi
+299|Damlalık
+300|Önizlemede arka plan rengine dokunun
+301|Kenar yumuşaklığı
+302|Renk yansımasını kaldır
+303|Arka plan bulanıklığı
+304|Tüm ana kliplere uygula
+305|Uygulandı
+306|Stil kopyalandı: efektler, filtre, ayarlar, maske
+307|Stil yapıştırıldı
+308|Tepkiler
+309|İşaretler
+310|Kayıt sırasında önizleme oynar. Videonun sesi kayda girmesin diye kulaklık kullanın.
+311|Mikrofon izni reddedildi
+312|Kayıt kaydediliyor…
+313|Kayıt kaydedilemedi
+314|Oynatma çubuğunu klibin üstüne getirin
+315|Kaydet
+316|Velocity
+317|Sallanma
+318|Zıplama
+319|Nabız
+320|Titreme
+321|Gradyan
+322|HD
+323|Kontur
+324|Ters çevir
+325|Pikselleştir
+326|Zoom bulanıklığı
+327|Yönlü bulanıklık
+328|Gren
+329|VHS
+330|Işık sızıntısı
+331|Yumuşak cilt
+332|Aralık
+333|Hareket bulanıklığı
+334|Zoom
+335|Derece/saniye
+336|Mod
+337|Ekran
+338|Keskinlik
+339|Netlik
+340|Yön
+341|Sol-sağ
+342|Üst-alt
+343|4 kenar
+344|Çizgiler
+345|Çizgi aralığı
+346|Renk kayması
+347|Yarıçap
+348|Hareket
+349|Bozulma
+350|Efektlerim
+351|Efekt olarak kaydet
+352|.efek içe aktar
+353|Efekt adı
+354|Önce efekt ekleyin, sonra kaydedin
+355|Efekt Efektlerim'e kaydedildi
+356|"{n}" efekti uygulandı
+357|Benim yaptıklarım
+358|Henüz yok. Birkaç efekt ekleyin, ayarlayın ve Efekt olarak kaydet'e dokunun. Her klipte kullanın, .efek dosyası olarak paylaşın.
+359|{n} efekt
+360|Efekt silinsin mi?
+361|Hazır
+362|Renk 1
+363|Renk 2
+364|EditFly .efek dosyası değil
+365|Bu dosyada efekt yok
+366|Dosya çok büyük
+367|.efek uzantılı bir dosya seçin
+368|{n} efekt içe aktarıldı — Efektlerim'de
+369|.efek dosyası içe aktar
+370|Düzenleyici → Efektler → Efektlerim'de görünür
+371|Arka planı kaldır
+372|Otomatik
+373|Yeşil ekran
+374|Arka plan kaldırıcı yükleniyor…
+375|Otomatik arka plan kaldırma bu telefonda yüklenemiyor
+376|Otomatik: telefondaki yapay zekâ kişileri arka plandan ayırır, internetsiz ve yeşil ekransız. Yeşil ekran: yeşil/mavi arka planı kaldırır. Sonra klibi başka bir klibin üstüne koyun.
+377|Eşik
+378|En iyi insanlarda çalışır. Nesne veya hayvanlar için Yeşil ekran ya da Maske kullanın.
+379|YZ
+380|Otomatik iyileştir
+381|Işık, kontrast ve rengi görüntüye göre ayarlar
+382|İyileştirildi — Ayarla'dan ince ayar yapın
+383|Otomatik çerçeveleme
+384|Çerçeveyi doldurur, kamera yüzü izler
+385|Yüz sansürü
+386|Tüm yüzleri bulanıklaştır veya pikselleştir
+387|Bulanık
+388|Mozaik
+389|Sahneleri otomatik böl
+390|Klibi her sahne değişiminde böler
+391|Kişileri arka plandan ayır
+392|Tüm yapay zekâ telefonunda, internetsiz çalışır.
+393|İşlemci: {d}
+394|Yüz YZ yükleniyor…
+395|Yüz YZ bu telefonda yüklenemiyor
+396|Önce Ters ve hız eğrisini kapatın
+397|Medyanın yüklenmesini bekleyin
+398|Sahne değişimleri aranıyor…
+399|Bu video analiz edilemiyor
+400|Sahne değişimi yok
+401|{n} sahne bölündü
+402|Ezme
+403|Başlangıç
+404|Daha geniş
+405|Daha uzun
+406|Yumuşak
+407|Gidip gelme
+408|Esnek
+409|Otomatik kurgu
+410|Yavaş ezme
+411|3 saniyede normalden yassıya, Efektler'den ayarlayın
+412|Ezme eklendi — Efektler'den ayarlayın
+413|Yüze zoom
+414|Kamera yavaşça yüze yaklaşır
+415|Ken Burns
+416|Tüm klipte yavaş zoom ve kaydırma
+417|Ken Burns eklendi
+418|Diğer
+419|Bu karede yüz bulunamadı
+420|Yüze zoom eklendi
+421|EditFly filigranı
+422|Sağ alt köşede uygulama logosu ve adı. Kapalı = filigran yok.
+423|Katkıda bulunanlar

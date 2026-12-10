@@ -1,0 +1,423 @@
+1|{n} projects
+2| (copy)
+3|{n} presets imported — see Templates
+4|Automatic (phone language)
+5|Using {n} MB
+6|Make something
+7|that moves.
+8|New project
+9|Pick photos & videos to start editing
+10|Projects
+11|No projects yet
+12|Tap “New project” or try one of the templates.
+13|Import .preset
+14|Templates
+15|All
+16|My presets
+17|Built-in
+18|No presets yet
+19|Import a .preset file with the button above or from Settings. You can also make your own preset in the editor → Preset.
+20|Edit
+21|Tap a slot to change its photo. “Edit” opens the full editor (keyframes, effects, delete clips).
+22|Settings
+23|Appearance
+24|Language
+25|Reduce transparency
+26|Solid panels without the glass effect
+27|Reduce motion
+28|Turn off transitions and spring effects
+29|Preset
+30|Import .preset file
+31|Presets appear in the Templates tab
+32|Default export
+33|Help
+34|Smooth editing tutorial
+35|Keyframes, easing, velocity, templates
+36|Storage
+37|Clean up unused media
+38|Calculating…
+39|About
+40|Open source (GPL-3.0). Free, no premium, no watermark.
+41|Open source components
+42|Resolution
+43|Frame rate
+44|Quality
+45|Blank canvas
+46|Tutorial
+47|Export
+48|Open
+49|Rename
+50|Project name
+51|Duplicate
+52|Delete
+53|Delete project?
+54|Importing media…
+55|Importing 
+56|No media could be opened
+57|Delete preset?
+58|Preparing template…
+59|No photos or videos could be opened
+60|Pick a file ending in .preset
+61|Import failed: 
+62|Clear
+63|Frosted
+64|Standard
+65|High
+66|Max
+67|Unused media cleaned up
+68|Start a project
+69|Tap <kbd>New project</kbd> and pick a few photos/videos. They go onto the main track in order. The <kbd>+</kbd> button at the end of the main track adds more clips.
+70|Move the timeline
+71|Drag the timeline left and right to move the playhead. Pinch with two fingers to zoom. Tap a clip to select it, drag the white handles at its ends to trim.
+72|Move & arrange clips
+73|Hold a clip for about ½ second until it wiggles, then drag it to another time or track. Higher tracks show in front. On the main track, clips snap together (magnetic).
+74|Keyframe ◆
+75|Select a clip, place the playhead, tap <kbd>◆</kbd> above the timeline. Move to another time and drag/pinch the object in the preview — a new keyframe is made automatically. In <kbd>Transform</kbd> every property has its own ◆.
+76|Easing for smooth motion
+77|Open <kbd>Easing</kbd> with the playhead between two keyframes. Pick <kbd>Smooth</kbd> for soft motion, <kbd>Snap</kbd>/<kbd>Punch</kbd> for velocity style, <kbd>Overshoot</kbd> for a bounce, or drag the white points on the graph.
+78|Velocity edit
+79|Favorite combo: In animation <kbd>Velocity</kbd> (zoom punch + motion blur), a small <kbd>Shake</kbd> effect, and a 0.15 second <kbd>Flash</kbd> on every beat. Use <kbd>Beat Zoom</kbd> and enter your song's BPM.
+80|Templates & .preset
+81|In the editor, tap <kbd>Preset</kbd> to save the project as a <kbd>.preset</kbd> file; photo clips become slots. Friends import it via <kbd>Settings → Import .preset</kbd>, then the preset is in the <kbd>Templates</kbd> tab: pick photos, preview, export.
+82|Speed & curves
+83|Select a video clip → <kbd>Speed</kbd>. <kbd>Normal</kbd> for 0.1x–10x, <kbd>Curve</kbd> for Montage, Hero, Bullet, Velocity. Audio follows the clip speed.
+84|Transitions
+85|Tap the small button between two clips on the timeline. Pick Fade, Zoom, Spin, Glitch, Wipe and more, set the duration, or <kbd>Apply to all</kbd>.
+86|Select a clip → <kbd>Mask</kbd>: Linear, Mirror, Circle or Rectangle. Set position, size, rotation, feather, and invert the mask for split-screen effects.
+87|Beat sync
+88|Add a song with <kbd>Audio</kbd>, select its audio clip → <kbd>Beat</kbd>. Beats are detected automatically, clips snap to beats, and <kbd>Beat sync</kbd> cuts the main track clips right on the beat.
+89|Export 60 fps / 4K
+90|Tap <kbd>Export</kbd>, pick a resolution up to 4K and 24–60 fps. EditFly renders frame by frame, so 60 fps stays smooth even on slower phones — it only takes longer. The video goes to your gallery (Movies/EditFly).
+91|Menu
+92|Back
+93|{n} beats detected. Clips snap to beats when you move or trim them.
+94|Segment {a}s → {b}s · {n} properties. Drag the white points for a custom curve.
+95|about {mb} MB. Rendered frame by frame, so no frames are dropped. Greyed-out resolutions are not supported by this phone's encoder.
+96|Fill frame
+97|Tap ◆ next to a value to keyframe that property. Once a keyframe exists, moving the object in the preview makes a new keyframe at the playhead.
+98|Add effect
+99|0.1x to 10x. Clip duration adjusts.
+100|None
+101|Snap to beats
+102|Needs at least 2 keyframes. Add a keyframe ◆ at two positions, then place the playhead between them to set the motion curve.
+103|Font
+104|Color
+105|Text background
+106|Bring to front
+107|Send to back
+108|Higher tracks are drawn in front. You can also hold a clip on the timeline and drag it to another track.
+109|Photo slot (replaced by the user)
+110|No photos/videos yet. Add media first so the preset has slots.
+111|Include non-slot media
+112|The .preset file is saved in Download/EditFly and shows up in the Templates tab right away. Others can import it via Settings → Import .preset.
+113|Done
+114|Slot
+115|Overlaps another clip
+116|Could not read 
+117|Put the playhead inside the clip
+118|Moved up
+119|Moved down
+120|Could not read the file
+121|Select a clip and put the playhead over it
+122|Media
+123|Overlay
+124|Audio
+125|Text
+126|Shape
+127|Ratio
+128|Background
+129|Effects
+130|Edit text
+131|Filter
+132|Adjust
+133|Volume
+134|Blend
+135|Replace
+136|Slot ✓
+137|Make slot
+138|Order
+139|Split
+140|Speed
+141|Mask
+142|Beat
+143|Animation
+144|Transform
+145|Easing
+146|Photo
+147|Clip is now a template slot
+148|Slot released
+149|Scale
+150|Rotation
+151|Opacity
+152|Fill (crop)
+153|Fit
+154|Rounded corners
+155|Brightness
+156|Contrast
+157|Saturation
+158|Temperature
+159|Strength
+160|No
+161|Yes
+162|Speed
+163|Normal
+164|Curve
+165|Position X
+166|Position Y
+167|Width
+168|Corner
+169|Invert: on
+170|Invert mask
+171|Duration
+172|Apply to all
+173|Transition applied
+174|Needs clips on the main track and enough beats
+175|Clips synced to the beat
+176|Beat sync main track
+177|In
+178|Out
+179|Delete keyframes?
+180|All keyframe animation on this clip will be deleted.
+181|Delete all keyframes
+182|Easing (Graph)
+183|Size
+184|Left
+185|Center
+186|Right
+187|Letter spacing
+188|Shadow
+189|Rectangle
+190|Circle
+191|Mirror
+192|Layer order
+193|Save as .preset
+194|Preset name
+195|Clip 
+196|Yes (music and stickers included)
+197|Creating preset…
+198|Preset ready to share
+199|Saved: 
+200|Failed: 
+201|Export now
+202|Preparing…
+203|Already downloaded
+204|Cancelled
+205|Export failed
+206|Export cancelled
+207|Share
+208|Close
+209|Play
+210|Keyframe
+211|Add to main track
+212|Cancel
+213|Save
+214|Photo 
+215|File too large (max 300 MB)
+216|Not a valid .preset file
+217|Unknown format. Pick a .preset file from EditFly.
+218|This preset was made with a newer EditFly. Update the app.
+219|Preset content is damaged
+220|Zoom punch + motion blur + flash on every beat. Great for fast songs.
+221|Photos slide in smoothly with motion blur and a title.
+222|Pulsing RGB split and glitch, TikTok edit style.
+223|Slow Ken Burns, crossfades, letterbox and a movie title.
+224|Spins in with overshoot, exits with a zoom blur.
+225|Photos fall into a polaroid stack.
+226|Project 
+227|Your text
+228|Original
+229|Warm
+230|Cool
+231|Intensity
+232|Distance
+233|Pulse
+234|Slide
+235|Slices
+236|Frequency
+237|At the end
+238|Min opacity
+239|Darkness
+240|Thickness
+241|Decay
+242|Samples
+243|Push
+244|Slide left
+245|Slide right
+246|Slide up
+247|Drop
+248|Could not create the output file
+249|Could not write the file (storage full?)
+250|Downloads: 
+251|Preparing media…
+252|Saving…
+253|Could not save to the gallery
+254|Video
+255|Cover photo
+256|Pick frame
+257|Live Photo = photo + video in one .jpg file (Motion Photo). Any length, follows the project. Plays in Google Photos and galleries that support Motion Photos.
+258|Save one frame as a full-resolution JPG photo.
+259|Save photo
+260|Saved to gallery
+261|Video too large for Live Photo
+262|Stickers
+263|Voiceover
+264|Reverse
+265|Reverse ✓
+266|Freeze
+267|Extract audio
+268|Crop
+269|Chroma key
+270|Canvas
+271|Copy style
+272|Paste style
+273|Fade in
+274|Fade out
+275|Flip H
+276|Flip V
+277|Rotate 90°
+278|Style
+279|Clean
+280|Outline
+281|Highlight
+282|Neon
+283|Pop
+284|Background blur (all main clips)
+285|Fill the empty space beside a photo/video with a blurred copy of it, like the blur canvas in popular editors. Use it with Transform → Fit.
+286|3-second freeze frame added
+287|Clip plays backwards
+288|Reverse turned off
+289|This video has no audio
+290|Audio moved to its own track
+291|Free
+292|Top
+293|Bottom
+294|Off
+295|On
+296|Remove a green/blue background from a video or photo, then place it over another clip.
+297|Green
+298|Blue
+299|Eyedropper
+300|Tap the background color in the preview
+301|Edge softness
+302|Remove color spill
+303|Background blur
+304|Apply to all main clips
+305|Applied
+306|Style copied: effects, filter, adjust, mask
+307|Style pasted
+308|Reactions
+309|Pointers
+310|The preview plays while you record. Use earphones so the video's sound isn't recorded.
+311|Microphone permission denied
+312|Saving recording…
+313|Couldn't save the recording
+314|Put the playhead over the clip
+315|Record
+316|Velocity
+317|Swing
+318|Bounce
+319|Pulse
+320|Flicker
+321|Gradient
+322|HD
+323|Stroke
+324|Invert
+325|Pixelate
+326|Zoom Blur
+327|Directional Blur
+328|Grain
+329|VHS
+330|Light Leak
+331|Soft skin
+332|Interval
+333|Motion blur
+334|Zoom
+335|Degrees/second
+336|Mode
+337|Screen
+338|Sharpness
+339|Clarity
+340|Direction
+341|Left-right
+342|Top-bottom
+343|4 sides
+344|Lines
+345|Line spacing
+346|Color shift
+347|Radius
+348|Motion
+349|Distortion
+350|My effects
+351|Save as effect
+352|Import .efek
+353|Effect name
+354|Add effects first, then save
+355|Effect saved to My effects
+356|Effect "{n}" applied
+357|Made by me
+358|None yet. Add a few effects, tune them, then tap Save as effect. Use it on any clip and share it as a .efek file.
+359|{n} effects
+360|Delete effect?
+361|Ready-made
+362|Color 1
+363|Color 2
+364|Not an EditFly .efek file
+365|This file has no effects
+366|File too large
+367|Choose a file ending in .efek
+368|{n} effects imported — see My effects
+369|Import .efek file
+370|Appears in editor → Effects → My effects
+371|Remove background
+372|Auto
+373|Green screen
+374|Loading background remover…
+375|Automatic background removal can't load on this phone
+376|Auto: on-device AI separates people from the background, offline and with no green screen. Green screen: removes a green/blue background. Then put the clip over another clip.
+377|Threshold
+378|Works best on people. For objects or animals use Green screen or Mask.
+379|AI
+380|Auto enhance
+381|Fix light, contrast and color from the picture itself
+382|Auto enhanced — fine-tune in Adjust
+383|Auto reframe
+384|Fill the frame, camera follows the face
+385|Face censor
+386|Blur or pixelate every face
+387|Blur
+388|Pixelate
+389|Auto scene split
+390|Split the clip at every scene change
+391|Separate people from the background
+392|All AI runs on your phone, offline.
+393|Processor: {d}
+394|Loading face AI…
+395|Face AI can't load on this phone
+396|Turn off Reverse and speed curve first
+397|Wait for the media to load
+398|Finding scene changes…
+399|This video can't be analyzed
+400|No scene changes found
+401|{n} scenes split
+402|Squash
+403|Start
+404|Wider
+405|Taller
+406|Smooth
+407|Ping-pong
+408|Springy
+409|Auto edit
+410|Slow squash
+411|Normal to flat in 3 seconds, tune it in Effects
+412|Squash added — tune it in Effects
+413|Zoom to face
+414|Camera slowly moves in on the face
+415|Ken Burns
+416|Slow zoom and pan over the whole clip
+417|Ken Burns added
+418|More
+419|No face found in this frame
+420|Zoom to face added
+421|EditFly watermark
+422|App logo and name in the bottom-right corner. Off = no watermark.
+423|Contributors

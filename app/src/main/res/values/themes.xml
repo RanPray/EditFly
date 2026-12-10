@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.EditFly" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ef_bg</item>
+        <item name="android:statusBarColor">@color/ef_bg</item>
+        <item name="android:navigationBarColor">@color/ef_bg</item>
+        <item name="android:colorAccent">@color/ef_lime</item>
+    </style>
+</resources>

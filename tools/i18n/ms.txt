@@ -1,0 +1,423 @@
+1|{n} projek
+2| (salinan)
+3|{n} preset diimport — lihat di Templat
+4|Automatik (bahasa telefon)
+5|Menggunakan {n} MB
+6|Hasilkan sesuatu
+7|yang bergerak.
+8|Projek baharu
+9|Pilih foto & video untuk mula menyunting
+10|Projek
+11|Belum ada projek
+12|Tekan “Projek baharu” atau cuba salah satu templat.
+13|Import .preset
+14|Templat
+15|Semua
+16|Preset saya
+17|Terbina dalam
+18|Belum ada preset
+19|Import fail .preset dengan butang di atas atau dari Tetapan. Anda juga boleh membuat preset sendiri dalam editor → Preset.
+20|Sunting
+21|Ketik slot untuk menukar foto. “Sunting” membuka editor penuh (keyframe, kesan, padam klip).
+22|Tetapan
+23|Paparan
+24|Bahasa
+25|Kurangkan ketelusan
+26|Panel padu tanpa kesan kaca
+27|Kurangkan animasi
+28|Matikan peralihan dan kesan pegas
+29|Preset
+30|Import fail .preset
+31|Preset muncul di tab Templat
+32|Eksport lalai
+33|Bantuan
+34|Tutorial suntingan lancar
+35|Keyframe, easing, velocity, templat
+36|Storan
+37|Bersihkan media tidak digunakan
+38|Mengira…
+39|Perihal
+40|Sumber terbuka (GPL-3.0). Percuma, tanpa premium, tanpa tera air.
+41|Komponen sumber terbuka
+42|Resolusi
+43|Kadar bingkai
+44|Kualiti
+45|Kanvas kosong
+46|Tutorial
+47|Eksport
+48|Buka
+49|Namakan semula
+50|Nama projek
+51|Pendua
+52|Padam
+53|Padam projek?
+54|Mengimport media…
+55|Mengimport 
+56|Tiada media yang dapat dibuka
+57|Padam preset?
+58|Menyediakan templat…
+59|Tiada foto/video yang dapat dibuka
+60|Pilih fail berakhiran .preset
+61|Gagal import: 
+62|Jernih
+63|Kabur
+64|Standard
+65|Tinggi
+66|Maks
+67|Media tidak digunakan dibersihkan
+68|Mulakan projek
+69|Tekan <kbd>Projek baharu</kbd>, pilih beberapa foto/video. Semuanya masuk ke trek utama mengikut urutan. Butang <kbd>+</kbd> di hujung trek utama menambah klip lagi.
+70|Gerakkan garis masa
+71|Leret garis masa ke kiri dan kanan untuk mengalih kepala main. Cubit dengan dua jari untuk zum. Ketik klip untuk memilih, tarik pemegang putih di hujungnya untuk memotong.
+72|Alih & susun klip
+73|Tahan klip ± ½ saat sehingga bergegar, kemudian seret ke masa atau trek lain. Trek lebih atas dipaparkan di hadapan. Di trek utama, klip rapat secara automatik (magnetik).
+74|Keyframe ◆
+75|Pilih klip, letak kepala main, tekan <kbd>◆</kbd> di atas garis masa. Pergi ke masa lain dan seret/cubit objek dalam pratonton — keyframe baharu dibuat automatik. Dalam <kbd>Transformasi</kbd> setiap sifat ada ◆ sendiri.
+76|Easing supaya lancar
+77|Buka <kbd>Easing</kbd> dengan kepala main di antara dua keyframe. Pilih <kbd>Smooth</kbd> untuk gerakan halus, <kbd>Snap</kbd>/<kbd>Punch</kbd> untuk gaya velocity, <kbd>Overshoot</kbd> untuk kesan melantun, atau tarik titik putih pada graf.
+78|Suntingan velocity
+79|Kombinasi kegemaran: animasi masuk <kbd>Velocity</kbd> (zoom punch + motion blur), kesan <kbd>Shake</kbd> sedikit, dan <kbd>Flash</kbd> 0.15 saat pada setiap rentak lagu. Guna <kbd>Beat Zoom</kbd> dan isi BPM lagu anda.
+80|Templat & .preset
+81|Dalam editor, tekan <kbd>Preset</kbd> untuk menyimpan projek sebagai fail <kbd>.preset</kbd>; klip foto menjadi slot. Rakan mengimport melalui <kbd>Tetapan → Import .preset</kbd>, kemudian preset ada di tab <kbd>Templat</kbd>: pilih foto, pratonton, eksport.
+82|Kelajuan & lengkung
+83|Pilih klip video → <kbd>Kelajuan</kbd>. <kbd>Normal</kbd> untuk 0.1x–10x, <kbd>Lengkung</kbd> untuk Montage, Hero, Bullet, Velocity. Audio mengikut kelajuan klip.
+84|Peralihan
+85|Ketik butang kecil di antara dua klip pada garis masa. Pilih Fade, Zoom, Spin, Glitch, Wipe dan lain-lain, atur tempoh, atau <kbd>Guna pada semua</kbd>.
+86|Pilih klip → <kbd>Topeng</kbd>: Linear, Cermin, Bulatan atau Segi empat. Atur kedudukan, saiz, putaran, kelembutan tepi, dan terbalikkan topeng untuk kesan skrin terbahagi.
+87|Segerak rentak
+88|Tambah lagu melalui <kbd>Audio</kbd>, pilih klip audionya → <kbd>Rentak</kbd>. Rentak dikesan automatik, klip melekat pada rentak, dan <kbd>Segerak rentak</kbd> memotong klip trek utama tepat pada rentak.
+89|Eksport 60 fps / 4K
+90|Tekan <kbd>Eksport</kbd>, pilih resolusi sehingga 4K dan 24–60 fps. EditFly memaparkan bingkai demi bingkai, jadi 60 fps tetap lancar walaupun telefon lebih perlahan — cuma prosesnya lebih lama. Video masuk ke galeri (Movies/EditFly).
+91|Menu
+92|Kembali
+93|{n} rentak dikesan. Klip melekat pada rentak semasa dialih atau dipotong.
+94|Segmen {a}s → {b}s · {n} sifat. Tarik titik putih untuk lengkung tersuai.
+95|anggaran {mb} MB. Dipaparkan bingkai demi bingkai, tiada bingkai hilang. Resolusi kelabu tidak disokong pengekod telefon ini.
+96|Penuhkan bingkai
+97|Tekan ◆ di sebelah nilai untuk keyframe sifat itu. Jika sudah ada keyframe, mengalih objek dalam pratonton akan membuat keyframe baharu di kepala main.
+98|Tambah kesan
+99|0.1x hingga 10x. Tempoh klip menyesuaikan.
+100|Tiada
+101|Lekat pada rentak
+102|Perlu sekurang-kurangnya 2 keyframe. Tambah keyframe ◆ di dua kedudukan, kemudian letak kepala main di antaranya untuk mengatur lengkung gerakan.
+103|Fon
+104|Warna
+105|Latar teks
+106|Bawa ke depan
+107|Hantar ke belakang
+108|Trek lebih atas dilukis di hadapan. Anda juga boleh tahan klip pada garis masa dan seret ke trek lain.
+109|Slot foto (diganti pengguna)
+110|Belum ada foto/video. Tambah media dahulu supaya preset ada slot.
+111|Sertakan media bukan slot
+112|Fail .preset disimpan di Download/EditFly dan terus muncul di tab Templat. Orang lain boleh mengimportnya melalui Tetapan → Import .preset.
+113|Selesai
+114|Slot
+115|Bertindih dengan klip lain
+116|Gagal membaca 
+117|Letak kepala main di dalam klip
+118|Dialih ke atas
+119|Dialih ke bawah
+120|Gagal membaca fail
+121|Pilih klip dan letak kepala main di atasnya
+122|Media
+123|Tindihan
+124|Audio
+125|Teks
+126|Bentuk
+127|Nisbah
+128|Latar
+129|Kesan
+130|Sunting teks
+131|Penapis
+132|Laraskan
+133|Kelantangan
+134|Adunan
+135|Ganti
+136|Slot ✓
+137|Jadikan slot
+138|Susunan
+139|Pisah
+140|Kelajuan
+141|Topeng
+142|Rentak
+143|Animasi
+144|Transformasi
+145|Easing
+146|Foto
+147|Klip kini slot templat
+148|Slot dilepaskan
+149|Skala
+150|Putaran
+151|Kelegapan
+152|Penuh (pangkas)
+153|Muat
+154|Bucu bulat
+155|Kecerahan
+156|Kontras
+157|Ketepuan
+158|Suhu
+159|Kekuatan
+160|Tidak
+161|Ya
+162|Kelajuan
+163|Normal
+164|Lengkung
+165|Kedudukan X
+166|Kedudukan Y
+167|Lebar
+168|Bucu
+169|Terbalik: aktif
+170|Terbalikkan topeng
+171|Tempoh
+172|Guna pada semua
+173|Peralihan digunakan
+174|Perlu klip di trek utama dan rentak yang cukup
+175|Klip disegerakkan dengan rentak
+176|Segerak rentak trek utama
+177|Masuk
+178|Keluar
+179|Padam keyframe?
+180|Semua animasi keyframe dalam klip ini akan dipadam.
+181|Padam semua keyframe
+182|Easing (Graf)
+183|Saiz
+184|Kiri
+185|Tengah
+186|Kanan
+187|Jarak huruf
+188|Bayang
+189|Segi empat
+190|Bulatan
+191|Cermin
+192|Susunan lapisan
+193|Simpan sebagai .preset
+194|Nama preset
+195|Klip 
+196|Ya (muzik dan pelekat disertakan)
+197|Membuat preset…
+198|Preset sedia dikongsi
+199|Disimpan: 
+200|Gagal: 
+201|Eksport sekarang
+202|Menyediakan…
+203|Sudah dimuat turun
+204|Dibatalkan
+205|Eksport gagal
+206|Eksport dibatalkan
+207|Kongsi
+208|Tutup
+209|Main
+210|Keyframe
+211|Tambah ke trek utama
+212|Batal
+213|Simpan
+214|Foto 
+215|Fail terlalu besar (maks 300 MB)
+216|Bukan fail .preset yang sah
+217|Format tidak dikenali. Pilih fail .preset daripada EditFly.
+218|Preset ini dibuat dengan versi EditFly yang lebih baharu. Kemas kini aplikasi.
+219|Kandungan preset rosak
+220|Zoom punch + motion blur + flash pada setiap rentak. Sesuai untuk lagu laju.
+221|Foto masuk menggelongsor lancar dengan motion blur dan tajuk.
+222|RGB split dan glitch berdenyut gaya suntingan TikTok.
+223|Ken Burns perlahan, crossfade, letterbox dan tajuk filem.
+224|Masuk berpusing dengan overshoot, keluar dengan zoom blur.
+225|Foto jatuh menjadi timbunan polaroid.
+226|Projek 
+227|Teks anda
+228|Asal
+229|Hangat
+230|Sejuk
+231|Keamatan
+232|Jarak
+233|Berdenyut
+234|Gelongsor
+235|Hirisan
+236|Kekerapan
+237|Di hujung
+238|Kelegapan min
+239|Kegelapan
+240|Ketebalan
+241|Reda
+242|Sampel
+243|Tolak
+244|Gelongsor kiri
+245|Gelongsor kanan
+246|Gelongsor atas
+247|Jatuh
+248|Tidak dapat membuat fail output
+249|Gagal menulis fail (storan penuh?)
+250|Muat turun: 
+251|Menyediakan media…
+252|Menyimpan…
+253|Gagal menyimpan ke galeri
+254|Video
+255|Foto muka depan
+256|Ambil bingkai
+257|Live Photo = foto + video dalam satu fail .jpg (Motion Photo). Tempoh bebas, ikut panjang projek. Boleh dimainkan di Google Photos dan galeri yang menyokong Motion Photo.
+258|Simpan satu bingkai sebagai foto JPG resolusi penuh.
+259|Simpan foto
+260|Disimpan ke galeri
+261|Video terlalu besar untuk Live Photo
+262|Pelekat
+263|Rakam suara
+264|Undur
+265|Undur ✓
+266|Beku
+267|Ekstrak audio
+268|Pangkas
+269|Chroma key
+270|Kanvas
+271|Salin gaya
+272|Tampal gaya
+273|Fade in
+274|Fade out
+275|Balik H
+276|Balik V
+277|Putar 90°
+278|Gaya
+279|Bersih
+280|Garis luar
+281|Penyerlah
+282|Neon
+283|Pop
+284|Kabur latar (semua klip utama)
+285|Isi ruang kosong di sebelah foto/video dengan versi kaburnya, seperti kanvas kabur dalam editor popular. Guna bersama Transform → Penuh muat.
+286|Bingkai beku 3 saat ditambah
+287|Klip dimainkan terbalik
+288|Undur dimatikan
+289|Video ini tiada audio
+290|Audio dipindah ke trek sendiri
+291|Bebas
+292|Atas
+293|Bawah
+294|Mati
+295|Aktif
+296|Buang latar hijau/biru daripada video atau foto, kemudian letak di atas klip lain.
+297|Hijau
+298|Biru
+299|Penitis warna
+300|Ketik warna latar dalam pratonton
+301|Kelembutan tepi
+302|Buang limpahan warna
+303|Kabur latar
+304|Guna pada semua klip utama
+305|Digunakan
+306|Gaya disalin: kesan, penapis, laras, mask
+307|Gaya ditampal
+308|Reaksi
+309|Penunjuk
+310|Pratonton dimainkan semasa merakam. Guna fon telinga supaya bunyi video tidak terakam.
+311|Kebenaran mikrofon ditolak
+312|Menyimpan rakaman…
+313|Rakaman gagal disimpan
+314|Letak kepala main di atas klip
+315|Rakam
+316|Velocity
+317|Hayun
+318|Lantun
+319|Denyut
+320|Kelip
+321|Gradien
+322|HD
+323|Strok
+324|Songsang
+325|Piksel
+326|Kabur zum
+327|Kabur arah
+328|Butiran
+329|VHS
+330|Kebocoran cahaya
+331|Kulit lembut
+332|Selang
+333|Kabur gerakan
+334|Zum
+335|Darjah/saat
+336|Mod
+337|Skrin
+338|Ketajaman
+339|Kejelasan
+340|Arah
+341|Kiri-kanan
+342|Atas-bawah
+343|4 sisi
+344|Garis
+345|Jarak garis
+346|Anjakan warna
+347|Jejari
+348|Gerakan
+349|Herotan
+350|Kesan saya
+351|Simpan sebagai kesan
+352|Import .efek
+353|Nama kesan
+354|Tambah kesan dahulu, kemudian simpan
+355|Kesan disimpan dalam Kesan saya
+356|Kesan "{n}" dipasang
+357|Buatan saya
+358|Belum ada. Pasang beberapa kesan, laraskan, kemudian ketik Simpan sebagai kesan. Guna pada mana-mana klip dan kongsi sebagai fail .efek.
+359|{n} kesan
+360|Padam kesan?
+361|Sedia ada
+362|Warna 1
+363|Warna 2
+364|Bukan fail .efek EditFly
+365|Fail ini tiada kesan
+366|Fail terlalu besar
+367|Pilih fail berakhiran .efek
+368|{n} kesan diimport — dalam Kesan saya
+369|Import fail .efek
+370|Muncul di editor → Kesan → Kesan saya
+371|Buang latar
+372|Automatik
+373|Skrin hijau
+374|Memuatkan pembuang latar…
+375|Pembuang latar automatik tidak dapat dimuatkan pada telefon ini
+376|Automatik: AI dalam telefon memisahkan orang daripada latar, tanpa internet dan tanpa skrin hijau. Skrin hijau: buang latar hijau/biru. Kemudian letak klip di atas klip lain.
+377|Ambang
+378|Paling sesuai untuk orang. Untuk objek atau haiwan guna Skrin hijau atau Mask.
+379|AI
+380|Tingkatkan automatik
+381|Laras cahaya, kontras dan warna daripada gambar
+382|Ditingkatkan — laras lagi dalam Laraskan
+383|Bingkai semula automatik
+384|Isi bingkai, kamera ikut wajah
+385|Tapis wajah
+386|Kabur atau mozek semua wajah
+387|Kabur
+388|Mozek
+389|Pisah babak automatik
+390|Belah klip pada setiap pertukaran babak
+391|Pisahkan orang daripada latar
+392|Semua AI berjalan dalam telefon, tanpa internet.
+393|Pemproses: {d}
+394|Memuatkan AI wajah…
+395|AI wajah tidak dapat dimuatkan pada telefon ini
+396|Matikan Undur dan lengkung kelajuan dahulu
+397|Tunggu media selesai dimuatkan
+398|Mencari pertukaran babak…
+399|Video ini tidak dapat dianalisis
+400|Tiada pertukaran babak
+401|{n} babak dipisah
+402|Leper
+403|Mula
+404|Lebih lebar
+405|Lebih tinggi
+406|Lembut
+407|Ulang-alik
+408|Kenyal
+409|Edit automatik
+410|Leper perlahan
+411|Normal ke leper dalam 3 saat, laras dalam Kesan
+412|Leper dipasang — laras dalam Kesan
+413|Zum ke wajah
+414|Kamera perlahan mendekati wajah
+415|Ken Burns
+416|Zum dan anjak perlahan sepanjang klip
+417|Ken Burns dipasang
+418|Lain-lain
+419|Tiada wajah dalam bingkai ini
+420|Zum ke wajah dipasang
+421|Tera air EditFly
+422|Logo dan nama aplikasi di penjuru kanan bawah. Mati = tanpa tera air.
+423|Penyumbang
