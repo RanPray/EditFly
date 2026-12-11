@@ -16,6 +16,8 @@ pub mod project;
 pub mod scene;
 pub mod text;
 pub mod ui;
+#[cfg(target_os = "android")]
+pub mod zerocopy;
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -44,15 +46,15 @@ pub async fn device(instance: &wgpu::Instance, surface: Option<&wgpu::Surface<'_
         .await
         .ok()?;
     log::info!("GPU: {:?}", adapter.get_info());
-    let (d, q) = adapter
-        .request_device(&wgpu::DeviceDescriptor {
-            label: Some("editfly"),
-            required_limits: wgpu::Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits()),
-            memory_hints: wgpu::MemoryHints::MemoryUsage,
-            ..Default::default()
-        })
-        .await
-        .ok()?;
+    let desc = wgpu::DeviceDescriptor {
+        label: Some("editfly"),
+        required_limits: wgpu::Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits()),
+        memory_hints: wgpu::MemoryHints::MemoryUsage,
+        ..Default::default()
+    };
+    #[cfg(target_os = "android")]
+    if let Some((d, q)) = zerocopy::open(&adapter, &desc) { return Some((adapter, d, q)); }
+    let (d, q) = adapter.request_device(&desc).await.ok()?;
     Some((adapter, d, q))
 }
 

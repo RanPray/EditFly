@@ -305,3 +305,5 @@ Suara klip dinyalakan	클립 소리 켬
 Foto tidak punya suara	사진에는 소리가 없습니다
 Audio ditambah	오디오 추가됨
 Ke atas	위로
+Ulang	반복
+Siklik mati	순환 끄기

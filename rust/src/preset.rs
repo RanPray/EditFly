@@ -194,7 +194,7 @@ pub fn builtin_templates() -> Vec<(&'static str, Project)> {
         if let OKind::Text(t) = &mut o.kind { t.text = s.into(); t.style = style; t.color = color; }
         o.dur = dur;
         o.anim = Anim::ZoomIn;
-        o.keys = vec![crate::project::Key { t: 0.0, x: 0.0, y, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0] }];
+        o.keys = vec![crate::project::Key { t: 0.0, x: 0.0, y, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }];
         o
     };
     let mk = |clips: Vec<Clip>, overlays: Vec<Overlay>, blur: f32| {

@@ -52,6 +52,8 @@ pub struct Comp {
     frame: u64,
     /// Bumped whenever the output texture is recreated, so a cached bind group to it can be refreshed.
     pub generation: u64,
+    #[cfg(target_os = "android")]
+    zc: Option<crate::zerocopy::ZeroCopy>,
 }
 
 fn make_tex(device: &wgpu::Device, w: u32, h: u32, label: &str) -> Slot {
@@ -125,7 +127,7 @@ impl Comp {
         );
         let ucap = STRIDE * 8;
         let ubuf = device.create_buffer(&wgpu::BufferDescriptor { label: Some("comp layers"), size: ucap, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
-        Comp { device: device.clone(), queue: queue.clone(), pipe, bgl, sampler, ubuf, ucap, slots: HashMap::new(), white, target: None, frame: 0, generation: 0 }
+        Comp { device: device.clone(), queue: queue.clone(), pipe, bgl, sampler, ubuf, ucap, slots: HashMap::new(), white, target: None, frame: 0, generation: 0, #[cfg(target_os = "android")] zc: None }
     }
 
     pub fn max_side(&self) -> u32 { self.device.limits().max_texture_dimension_2d.min(4096) }
@@ -145,6 +147,36 @@ impl Comp {
             wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(img.w * 4), rows_per_image: Some(img.h) },
             wgpu::Extent3d { width: img.w, height: img.h, depth_or_array_layers: 1 },
         );
+    }
+
+    /// Lets preview video frames skip the CPU (Android, Vulkan with the needed extensions). Preview only:
+    /// export keeps the CPU path.
+    pub fn enable_zero_copy(&mut self) {
+        #[cfg(target_os = "android")]
+        {
+            self.zc = crate::zerocopy::ZeroCopy::new(&self.device);
+            crate::media::ZERO_COPY.store(self.zc.is_some(), std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+
+    /// Stores a GPU video frame under `key`. On failure zero-copy turns off for good and the slot is
+    /// dropped, so the editor asks again and gets a CPU frame.
+    pub fn put_hw(&mut self, key: u64, f: &crate::media::HwFrame) {
+        #[cfg(target_os = "android")]
+        {
+            // The decoder was replaced while this frame was on its way: its buffer is gone, not broken.
+            if f.img.hardware_buffer().is_err() { self.slots.remove(&key); return; }
+        }
+        #[cfg(target_os = "android")]
+        if let Some(tex) = self.zc.as_mut().and_then(|z| z.import(f)) {
+            let view = tex.create_view(&Default::default());
+            self.slots.insert(key, Slot { tex, view, w: f.w.max(1), h: f.h.max(1), used: self.frame });
+            return;
+        }
+        let _ = f;
+        log::warn!("video: zero-copy frame failed, back to the CPU path");
+        crate::media::ZERO_COPY.store(false, std::sync::atomic::Ordering::Relaxed);
+        self.slots.remove(&key);
     }
 
     pub fn has(&self, key: u64) -> bool { self.slots.contains_key(&key) }

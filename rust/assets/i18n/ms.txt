@@ -305,3 +305,5 @@ Suara klip dinyalakan	Bunyi klip dihidupkan
 Foto tidak punya suara	Foto tiada bunyi
 Audio ditambah	Audio ditambah
 Ke atas	Ke atas
+Ulang	Ulang
+Siklik mati	Kitaran mati

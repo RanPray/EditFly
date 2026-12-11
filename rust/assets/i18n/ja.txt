@@ -305,3 +305,5 @@ Suara klip dinyalakan	クリップの音をオン
 Foto tidak punya suara	写真には音がありません
 Audio ditambah	オーディオを追加
 Ke atas	上へ
+Ulang	繰り返し
+Siklik mati	サイクルなし

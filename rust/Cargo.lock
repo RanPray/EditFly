@@ -526,6 +526,7 @@ version = "1.0.0"
 dependencies = [
  "ab_glyph",
  "android_logger",
+ "ash",
  "bytemuck",
  "env_logger",
  "jni",

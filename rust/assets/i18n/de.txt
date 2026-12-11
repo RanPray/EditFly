@@ -305,3 +305,5 @@ Suara klip dinyalakan	Clip-Ton an
 Foto tidak punya suara	Fotos haben keinen Ton
 Audio ditambah	Audio hinzugefügt
 Ke atas	Nach oben
+Ulang	Wiederholen
+Siklik mati	Zyklisch aus

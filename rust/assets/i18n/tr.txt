@@ -305,3 +305,5 @@ Suara klip dinyalakan	Klip sesi açık
 Foto tidak punya suara	Fotoğrafların sesi yok
 Audio ditambah	Ses eklendi
 Ke atas	Yukarı
+Ulang	Tekrarla
+Siklik mati	Döngü kapalı

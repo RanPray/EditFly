@@ -305,3 +305,5 @@ Suara klip dinyalakan	เปิดเสียงคลิปแล้ว
 Foto tidak punya suara	รูปภาพไม่มีเสียง
 Audio ditambah	เพิ่มเสียงแล้ว
 Ke atas	ขึ้นบน
+Ulang	วนซ้ำ
+Siklik mati	ปิดวนรอบ

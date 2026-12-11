@@ -305,3 +305,5 @@ Suara klip dinyalakan	क्लिप की आवाज़ चालू
 Foto tidak punya suara	फ़ोटो में आवाज़ नहीं होती
 Audio ditambah	ऑडियो जोड़ा गया
 Ke atas	ऊपर की ओर
+Ulang	दोहराएँ
+Siklik mati	चक्रीय बंद

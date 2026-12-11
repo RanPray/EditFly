@@ -37,6 +37,8 @@ pub struct Key {
     pub bz: [f32; 4],
     /// Wiggle (After Effects `wiggle()`): position amount (stage fraction), rotation in degrees, speed in Hz.
     pub wig: [f32; 3],
+    /// Cyclic (Alight Motion): [repeats, 0 = off; mode, 0 = repeat (sawtooth), 1 = back and forth].
+    pub cyc: [f32; 2],
 }
 
 /// Default custom curve: ease in-out.
@@ -47,7 +49,16 @@ pub const BZ0: [f32; 4] = [0.42, 0.0, 0.58, 1.0];
 pub const EASES: [&str; 8] = ["Linear", "Masuk pelan", "Keluar pelan", "Halus", "Lewat", "Pantul", "Tahan", "Kustom"];
 
 /// Progress through a segment starting at key `k`, including its custom curve.
-pub fn key_curve(k: &Key, t: f32) -> f32 { if k.ease == 7 { bezier(k.bz, t) } else { ease_curve(k.ease, t) } }
+pub fn key_curve(k: &Key, t: f32) -> f32 {
+    let one = |u: f32| if k.ease == 7 { bezier(k.bz, u) } else { ease_curve(k.ease, u) };
+    let n = k.cyc[0].round();
+    if n < 2.0 { return one(t); }
+    // Cyclic: the curve runs `n` times inside the segment, restarting or bouncing back each time.
+    let s = t.clamp(0.0, 1.0) * n;
+    let i = s.floor().min(n - 1.0);
+    let f = s - i;
+    if k.cyc[1] > 0.5 && i as i32 % 2 == 1 { 1.0 - one(f) } else { one(f) }
+}
 
 /// Cubic bezier from (0,0) to (1,1) with handles `b`; x is solved by bisection (handles keep x in 0..1).
 pub fn bezier(b: [f32; 4], t: f32) -> f32 {
@@ -167,7 +178,7 @@ impl Overlay {
         Overlay { kind: OKind::Text(TextStyle { text: "Teks".into(), size: 0.08, color: 0xFFFFFF, style: 1, bold: true }), start, dur: 3.0, keys: Vec::new(), anim: Anim::None, fx: Vec::new() }
     }
     pub fn sticker(start: f64, emoji: &str) -> Overlay {
-        Overlay { kind: OKind::Sticker(emoji.into()), start, dur: 3.0, keys: vec![Key { t: 0.0, x: 0.0, y: -0.2, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0] }], anim: Anim::Pulse, fx: Vec::new() }
+        Overlay { kind: OKind::Sticker(emoji.into()), start, dur: 3.0, keys: vec![Key { t: 0.0, x: 0.0, y: -0.2, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }], anim: Anim::Pulse, fx: Vec::new() }
     }
     pub fn end(&self) -> f64 { self.start + self.dur }
 }
@@ -181,13 +192,13 @@ fn ease(t: f32) -> f32 { t * t * (3.0 - 2.0 * t) }
 
 /// Keyframed position, scale and rotation at local time `lt`.
 pub fn keyed_in(keys: &[Key], lt: f64) -> Key {
-    let Some(first) = keys.first() else { return Key { t: lt, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0] } };
+    let Some(first) = keys.first() else { return Key { t: lt, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] } };
     match keys.iter().position(|q| q.t > lt) {
         Some(0) => Key { t: lt, ..*first },
         Some(i) => {
             let (a, b) = (keys[i - 1], keys[i]);
             let f = key_curve(&a, (((lt - a.t) / (b.t - a.t).max(1e-6)) as f32).clamp(0.0, 1.0));
-            Key { t: lt, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, scale: (a.scale + (b.scale - a.scale) * f).max(0.01), rot: a.rot + (b.rot - a.rot) * f, op: (a.op + (b.op - a.op) * f).clamp(0.0, 1.0), ease: a.ease, bz: a.bz, wig: [0, 1, 2].map(|j| a.wig[j] + (b.wig[j] - a.wig[j]) * f) }
+            Key { t: lt, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, scale: (a.scale + (b.scale - a.scale) * f).max(0.01), rot: a.rot + (b.rot - a.rot) * f, op: (a.op + (b.op - a.op) * f).clamp(0.0, 1.0), ease: a.ease, bz: a.bz, wig: [0, 1, 2].map(|j| a.wig[j] + (b.wig[j] - a.wig[j]) * f), cyc: a.cyc }
         }
         None => Key { t: lt, ..*keys.last().unwrap() },
     }
@@ -376,7 +387,7 @@ impl Project {
     }
 
     pub fn to_json(&self) -> Value {
-        let keys = |k: &[Key]| k.iter().map(|k| json!([k.t, k.x, k.y, k.scale, k.rot, k.op, k.ease, k.bz[0], k.bz[1], k.bz[2], k.bz[3], k.wig[0], k.wig[1], k.wig[2]])).collect::<Vec<_>>();
+        let keys = |k: &[Key]| k.iter().map(|k| json!([k.t, k.x, k.y, k.scale, k.rot, k.op, k.ease, k.bz[0], k.bz[1], k.bz[2], k.bz[3], k.wig[0], k.wig[1], k.wig[2], k.cyc[0], k.cyc[1]])).collect::<Vec<_>>();
         let fxs = |f: &[Fx]| f.iter().map(Fx::to_json).collect::<Vec<_>>();
         let anim = |a: Anim| ANIMS.iter().position(|x| x.0 == a).unwrap_or(0);
         json!({
@@ -415,7 +426,7 @@ impl Project {
             let mut k: Vec<Key> = arr(v, "keys").iter().take(500).filter_map(|q| {
                 let a = q.as_array()?;
                 let g = |i: usize, lo: f64, hi: f64| a.get(i).and_then(Value::as_f64).filter(|x| x.is_finite()).map(|x| x.clamp(lo, hi));
-                Some(Key { t: g(0, 0.0, 86400.0)?, x: g(1, -2.0, 2.0)? as f32, y: g(2, -2.0, 2.0)? as f32, scale: g(3, 0.05, 10.0)? as f32, rot: g(4, -100.0, 100.0)? as f32, op: g(5, 0.0, 1.0).unwrap_or(1.0) as f32, ease: g(6, 0.0, 7.0).unwrap_or(3.0) as u8, bz: match (g(7, 0.0, 1.0), g(8, -1.0, 2.0), g(9, 0.0, 1.0), g(10, -1.0, 2.0)) { (Some(a), Some(b), Some(c), Some(d)) => [a as f32, b as f32, c as f32, d as f32], _ => BZ0 }, wig: [g(11, 0.0, 0.3).unwrap_or(0.0) as f32, g(12, 0.0, 45.0).unwrap_or(0.0) as f32, g(13, 0.2, 12.0).unwrap_or(2.0) as f32] })
+                Some(Key { t: g(0, 0.0, 86400.0)?, x: g(1, -2.0, 2.0)? as f32, y: g(2, -2.0, 2.0)? as f32, scale: g(3, 0.05, 10.0)? as f32, rot: g(4, -100.0, 100.0)? as f32, op: g(5, 0.0, 1.0).unwrap_or(1.0) as f32, ease: g(6, 0.0, 7.0).unwrap_or(3.0) as u8, bz: match (g(7, 0.0, 1.0), g(8, -1.0, 2.0), g(9, 0.0, 1.0), g(10, -1.0, 2.0)) { (Some(a), Some(b), Some(c), Some(d)) => [a as f32, b as f32, c as f32, d as f32], _ => BZ0 }, wig: [g(11, 0.0, 0.3).unwrap_or(0.0) as f32, g(12, 0.0, 45.0).unwrap_or(0.0) as f32, g(13, 0.2, 12.0).unwrap_or(2.0) as f32], cyc: [g(14, 0.0, 12.0).unwrap_or(0.0).round() as f32, g(15, 0.0, 1.0).unwrap_or(0.0).round() as f32] })
             }).collect();
             k.sort_by(|a, b| a.t.total_cmp(&b.t));
             k
@@ -508,7 +519,7 @@ mod tests {
         assert!((bezier([0.0, 0.0, 1.0, 1.0], 0.3) - 0.3).abs() < 1e-3, "straight handles are linear");
         assert!(bezier(BZ0, 0.25) < 0.25, "ease in-out starts slow");
         let mut c = Project::new(1, vec![photo(1)]);
-        c.clips[0].keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 7, bz: [0.1, 0.9, 0.2, 1.1], wig: [0.05, 10.0, 3.0] });
+        c.clips[0].keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 7, bz: [0.1, 0.9, 0.2, 1.1], wig: [0.05, 10.0, 3.0], cyc: [0.0, 0.0] });
         let q = Project::from_json(&c.to_json()).expect("loads");
         assert_eq!((q.clips[0].keys[0].bz, q.clips[0].keys[0].wig), ([0.1, 0.9, 0.2, 1.1], [0.05, 10.0, 3.0]), "curve and wiggle survive save");
         let mut c = Project::new(1, vec![photo(1)]);
@@ -526,7 +537,7 @@ mod tests {
     #[test]
     fn old_keys_load_with_smooth_ease_and_full_opacity() {
         let mut p = Project::new(1, vec![photo(1)]);
-        p.clips[0].keys.push(Key { t: 0.5, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 0.4, ease: 6, bz: BZ0, wig: [0.0, 0.0, 2.0] });
+        p.clips[0].keys.push(Key { t: 0.5, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 0.4, ease: 6, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
         let mut v = p.to_json();
         // Projects saved before easing and opacity had 5 numbers per key.
         v["clips"][0]["keys"][0].as_array_mut().unwrap().truncate(5);
@@ -555,7 +566,7 @@ mod tests {
     #[test]
     fn keyframes_interpolate() {
         let mut c = Clip::new(photo(1));
-        c.keys = vec![Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0] }, Key { t: 2.0, x: 0.2, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0] }];
+        c.keys = vec![Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }, Key { t: 2.0, x: 0.2, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }];
         assert_eq!(transform(&c, 1.0, 0.56).scale, 1.5);
         assert_eq!(transform(&c, 5.0, 0.56).scale, 2.0);
         c.fade_out = true;
@@ -565,12 +576,12 @@ mod tests {
     #[test]
     fn auto_key() {
         let mut c = Clip::new(photo(1));
-        set_key(&mut c, Key { t: 1.0, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0] });
-        set_key(&mut c, Key { t: 2.0, x: 0.3, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0] });
+        set_key(&mut c, Key { t: 1.0, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
+        set_key(&mut c, Key { t: 2.0, x: 0.3, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
         assert_eq!(c.keys.len(), 1, "static until a second key is added");
         assert!(toggle_key(&mut c, 2.5));
         assert_eq!(c.keys.len(), 2);
-        set_key(&mut c, Key { t: 1.5, x: 0.0, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0] });
+        set_key(&mut c, Key { t: 1.5, x: 0.0, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
         assert_eq!(c.keys.len(), 3);
         assert!(!toggle_key(&mut c, 1.5));
         assert_eq!(c.keys.len(), 2);
@@ -581,7 +592,7 @@ mod tests {
         let mut p = Project::new(42, vec![photo(1), video(2, 5.0)]);
         p.ratio = Ratio::R4x5;
         p.clips[1].filter = FILTERS[2].1;
-        p.clips[0].keys.push(Key { t: 1.0, x: 0.1, y: -0.1, scale: 1.2, rot: 0.3, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0] });
+        p.clips[0].keys.push(Key { t: 1.0, x: 0.1, y: -0.1, scale: 1.2, rot: 0.3, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
         p.clips[0].fx.push(Fx::new(crate::fx::find("glow").unwrap()));
         p.clips[1].ai.faces.push((0.5, [0.5, 0.4, 0.2, 0.3]));
         p.overlays.push(Overlay::text(1.0));
@@ -612,5 +623,29 @@ mod place_tests {
         assert!((cy + h / 2.0 - 1263.75).abs() < 0.01 && (cy - h / 2.0).abs() < 0.01);
         let (_, cy, _, h) = place(1920.0, 1080.0, 1080.0, 1920.0, &xf(0.0, 1.0));
         assert!((cy - 960.0).abs() < 0.01 && (h - 607.5).abs() < 0.01);
+    }
+}
+
+#[cfg(test)]
+mod cyclic_tests {
+    use super::*;
+    fn k(n: f32, mode: f32) -> Key { Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 0, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [n, mode] } }
+    #[test]
+    fn cyclic_repeats_and_bounces() {
+        // Repeat x4, linear: a sawtooth that ends at the target.
+        assert!((key_curve(&k(4.0, 0.0), 0.125) - 0.5).abs() < 1e-5);
+        assert!((key_curve(&k(4.0, 0.0), 0.3) - 0.2).abs() < 1e-4);
+        assert_eq!(key_curve(&k(4.0, 0.0), 1.0), 1.0);
+        // Back and forth x5: up, down, up, down, up.
+        assert!((key_curve(&k(5.0, 1.0), 0.3) - 0.5).abs() < 1e-4);
+        assert_eq!(key_curve(&k(5.0, 1.0), 1.0), 1.0);
+        assert_eq!(key_curve(&k(0.0, 0.0), 0.5), 0.5);
+        // Saved and read back.
+        let mut p = Project::new(1, vec![]);
+        let mut c = Clip::new(crate::media::Item { id: 1, video: false, dur: 0.0, w: 100, h: 100, audio: false, path: None });
+        c.keys.push(k(6.0, 1.0));
+        p.clips.push(c);
+        let q = Project::from_json(&p.to_json()).unwrap();
+        assert_eq!(q.clips[0].keys[0].cyc, [6.0, 1.0]);
     }
 }

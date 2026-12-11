@@ -333,6 +333,7 @@ impl Ui {
                 Res::Audio(list) => if let Some(e) = &mut self.editor { e.music_list = Some(list); },
                 Res::Still(id, img, m) => if let Some(e) = &mut self.editor { e.on_still(id, img, m); },
                 Res::Frame { id, t, img, mask } => if let Some(e) = &mut self.editor { e.on_frame(id, t, img, mask); },
+                Res::HwFrame { id, t, f } => if let Some(e) = &mut self.editor { e.on_hw_frame(id, t, f); },
                 Res::Ai(id, out) => if let Some(e) = &mut self.editor { e.on_ai(id, out); },
             }
         }

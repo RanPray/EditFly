@@ -14,6 +14,8 @@
 
 The interface is drawn natively on the GPU with [wgpu](https://wgpu.rs). It uses Liquid Glass in the iOS 27 style: frosted glass that bends what is behind it at its edges, with a rim light and a darker inner edge so it never turns see-through. The app redraws only while something moves, so it stays light on RAM and battery.
 
+<p align="center"><img src="docs/images/editor-motion.svg" alt="Animated: Gepeng stretch filling a 9:16 frame, a custom keyframe curve, and layers with audio on the timeline" width="100%"></p>
+
 <p align="center"><img src="docs/images/hero.jpg" alt="EditFly home, template and settings screens with the Liquid Glass tab bar" width="100%"></p>
 
 ## Status
@@ -30,17 +32,23 @@ Version **1.0.0**. Everything below runs in the native Rust app.
   - Live GPU preview and a timeline with thumbnails, trim handles, pinch zoom and a centred playhead.
   - Split, duplicate, delete, undo/redo, photo duration, speed 0.25x to 4x, 8 animations, fade transitions.
   - 6 filters with brightness, contrast, saturation, warmth and vignette.
-  - Keyframes: drag or pinch the preview to move, scale and rotate.
+  - **Keyframes like Alight Motion:** position, scale, rotation and opacity. Drag or pinch the preview, or set exact values.
+    - 7 easings plus **Custom**: a graph editor with two handles, overshoot allowed.
+    - **Wiggle** (position, rotation, speed), itself keyframable.
+    - Jump between keyframes, copy and paste them onto another clip or layer.
+  - **Crop** freely or to 9:16, 16:9, 1:1, 4:5, 3:4 or 4:3, and flip horizontally or vertically.
   - Aspect ratios and a blurred canvas to fill the empty space.
   - **Text layers** in 6 styles (plain, outline, box, highlight, shadow, neon) and **stickers** drawn with the phone's own emoji.
-  - **Music** from the phone or imported songs.
-- **30 effects** in four groups (Motion, Blur, Light, Style), including velocity, squash, shake, motion and zoom blur, glow, light leak, RGB split, glitch, VHS, grain, HD and gradient. Effects run as GPU shaders and stack on any clip or layer.
+  - **Audio:** as many music, song and sound tracks as you like. Place each one anywhere and pick where the song starts. Mute any clip.
+  - Every track is mixed on export, whatever its format, so nothing goes silent.
+- **30 effects** in four groups (Motion, Blur, Light, Style), including velocity, Gepeng (squash wide, tall or upward until it fills the frame), shake, motion and zoom blur, glow, light leak, RGB split, glitch, VHS, grain, HD and gradient. Effects run as GPU shaders and stack on any clip or layer.
 - **Your own effects:** save a stack as a `.efek` file, share it, import it and reuse it.
 - **On-device AI:** offline, on the phone's CPU, with small open models.
   - Face blur or pixelate that follows the face.
   - Background removal without a green screen.
   - Auto reframe and slow zoom to the face.
   - Auto colour fix and automatic scene split.
+  - **AI upscale to 4K** on export (Qualcomm QuickSRNet).
 - **Templates:** 8 built-in templates and `.preset` files. A preset carries its own photos, videos and music. Fill the slots with your pictures and edit from there.
 - **Export:**
   - MP4 H.264 with the phone's hardware encoder, 720p to 4K, 24/30/60 fps.
@@ -69,7 +77,7 @@ EditFly adapts to tablets instead of stretching the phone layout.
 
 ## Coming next
 
-Sound for sped-up clips, voiceover, beat sync, reverse, freeze frame, chroma key, masks, speed curves and shape layers. See the [roadmap](docs/roadmap.md).
+Zero-copy video playback (decoder frames straight to the GPU), sound for sped-up clips, voiceover, beat sync, reverse, freeze frame, chroma key, masks, parenting, speed curves and shape layers. See the [roadmap](docs/roadmap.md).
 
 ## Download
 

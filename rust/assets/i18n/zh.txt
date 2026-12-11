@@ -305,3 +305,5 @@ Suara klip dinyalakan	片段已取消静音
 Foto tidak punya suara	照片没有声音
 Audio ditambah	已添加音频
 Ke atas	向上
+Ulang	重复
+Siklik mati	循环关闭

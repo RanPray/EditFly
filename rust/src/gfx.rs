@@ -36,7 +36,7 @@ pub struct Frame {
     pub comp: Option<CompJob>,
 }
 
-pub struct CompJob { pub w: u32, pub h: u32, pub layers: Vec<crate::comp::DrawLayer>, pub puts: Vec<(u64, crate::media::Image)> }
+pub struct CompJob { pub w: u32, pub h: u32, pub layers: Vec<crate::comp::DrawLayer>, pub puts: Vec<(u64, crate::media::Image)>, pub hw: Vec<(u64, crate::media::HwFrame)> }
 
 /// RGBA8 pixels to put in a picture texture before drawing.
 pub struct Upload { pub target: PicTarget, pub x: u32, pub y: u32, pub w: u32, pub h: u32, pub rgba: Vec<u8> }
@@ -176,7 +176,8 @@ impl Renderer {
         let glass_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("glass"), entries: &[entry_uniform(), entry_tex(1), entry_sampler(), entry_tex(3)] });
         let blit_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("blit"), entries: &[entry_uniform(), entry_tex(1), entry_sampler()] });
         let shape_bg = Self::make_shape_bg(&device, &shape_bgl, &globals, &atlas_view, &sampler, &pics.view, [&stage[0].0.view, &stage[1].0.view]);
-        let comp = crate::comp::Comp::new(&device, &queue);
+        let mut comp = crate::comp::Comp::new(&device, &queue);
+        comp.enable_zero_copy();
 
         let module = |label: &str, src: &str| device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some(label), source: wgpu::ShaderSource::Wgsl(src.into()) });
         let shape_shader = module("shape", include_str!("shaders/shape.wgsl"));
@@ -282,6 +283,7 @@ impl Renderer {
 
     fn run_comp(&mut self, job: &CompJob) {
         for (k, img) in &job.puts { self.comp.put(*k, img); }
+        for (k, f) in &job.hw { self.comp.put_hw(*k, f); }
         let mut layers = job.layers.clone();
         crate::scene::size_layers(&mut layers, |k| self.comp.size(k));
         self.comp.render(job.w, job.h, &layers);

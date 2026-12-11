@@ -296,7 +296,7 @@ enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker,
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
-    Back, Export, Play, Undo, Redo, Tool(Tool), Deselect, KeyToggle, KeyPrev, KeyNext, KeyProp(usize), Ease(u8), KeyCopy, KeyPaste, CropRatio(usize), Flip(u8), Clip(usize), Fade(usize), Add, CloseSheet,
+    Back, Export, Play, Undo, Redo, Tool(Tool), Deselect, KeyToggle, KeyPrev, KeyNext, KeyProp(usize), Ease(u8), Cyc(u8), KeyCopy, KeyPaste, CropRatio(usize), Flip(u8), Clip(usize), Fade(usize), Add, CloseSheet,
     Speed(f32), Dur(f32), Anim(usize), Filter(usize), Ratio(usize), Res(usize), Fps(usize), Mark, StartExport, Cancel, Blank,
     Overlay(usize), FxGroup(usize), FxAdd(usize), FxStack(usize), FxEdit(usize), FxOpt(usize, usize), FxColor(usize, usize), FxRemove, FxSave, FxImport,
     TextType, TextStyle(usize), TextColor(usize), TextBold, Emoji(usize), Sticker(usize),
@@ -368,6 +368,8 @@ pub struct Editor {
     /// Textures the compositor holds (from the renderer, last frame) and pictures to give it next frame.
     pub comp_keys: HashSet<u64>,
     puts: Vec<(u64, Image)>,
+    /// Preview video frames still on the GPU, waiting for the compositor.
+    hw_puts: Vec<(u64, crate::media::HwFrame)>,
     frame_req: Option<(i64, f64, f64)>,
     /// Smoothed time from frame request to picture (s).
     frame_lat: f64,
@@ -408,7 +410,7 @@ impl Editor {
     pub fn new(p: Project) -> Self {
         Editor {
             p, t: 0.0, playing: false, sel: None, pps: 64.0, tl_vel: 0.0, undo: Vec::new(), redo: Vec::new(),
-            sheet: None, sheet_open: Spring::new(0.0, 420.0, 30.0), tools_k: Spring::new(1.0, 260.0, 24.0), tools_mode: 0, key_prop: 0, asel: None, bz_box: Rect::default(), last_tool: None, key_copy: Vec::new(), stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), frame_req: None, frame_lat: 0.05, still_req: None,
+            sheet: None, sheet_open: Spring::new(0.0, 420.0, 30.0), tools_k: Spring::new(1.0, 260.0, 24.0), tools_mode: 0, key_prop: 0, asel: None, bz_box: Rect::default(), last_tool: None, key_copy: Vec::new(), stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), hw_puts: Vec::new(), frame_req: None, frame_lat: 0.05, still_req: None,
             touches: Vec::new(), gesture: Gesture::None, tools_scroll: 0.0, stage: Rect::default(), tl: Rect::default(), tools: Rect::default(), sheet_r: Rect::default(),
             hits: Vec::new(), sliders: Vec::new(), pressed: None, scale: 1.0, clock: 0.0, res: 1, fps: 1, mark: false,
             export: ExportState { progress: 0.0, running: false }, out: Vec::new(), dirty: false,
@@ -501,6 +503,7 @@ impl Editor {
         self.stage_img = Some((id, t, img.w, img.h));
         let key = crate::scene::clip_key(id);
         self.puts.retain(|p| p.0 != key);
+        self.hw_puts.retain(|p| p.0 != key);
         self.puts.push((key, img));
         if let Some(m) = mask { self.puts.push((crate::scene::mask_key(id), m)); }
     }
@@ -520,18 +523,29 @@ impl Editor {
         self.show(id, t, img, mask);
     }
 
+    pub fn on_hw_frame(&mut self, id: i64, t: f64, f: crate::media::HwFrame) {
+        if let Some((_, _, at)) = self.frame_req { self.frame_lat = self.frame_lat * 0.8 + (self.clock - at) * 0.2; }
+        self.frame_req = None;
+        self.stage_img = Some((id, t, f.w, f.h));
+        let key = crate::scene::clip_key(id);
+        self.puts.retain(|p| p.0 != key);
+        self.hw_puts.retain(|p| p.0 != key);
+        self.hw_puts.push((key, f));
+    }
+
     /// Compositor job for this frame: the project at the playhead, at the stage's pixel size.
     fn comp_job(&mut self) -> Option<CompJob> {
         if self.p.clips.is_empty() { return None; }
         let (w, h) = (((self.stage.w * self.scale) as u32 / 2 * 2).max(2), ((self.stage.h * self.scale) as u32 / 2 * 2).max(2));
         let b = crate::scene::build(&self.p, self.t, w, h, false);
         let mut puts = std::mem::take(&mut self.puts);
+        let hw = std::mem::take(&mut self.hw_puts);
         for n in b.needs {
             if let crate::scene::Need::Text { key, kind, px } = n {
                 if !self.comp_keys.contains(&key) && !puts.iter().any(|p| p.0 == key) { puts.push((key, crate::text::raster(&kind, px))); }
             }
         }
-        Some(CompJob { w, h, layers: b.layers, puts })
+        Some(CompJob { w, h, layers: b.layers, puts, hw })
     }
 
     // ----- time -----
@@ -1051,6 +1065,23 @@ impl Editor {
                 }
                 self.dirty = true;
             }
+            // Cyclic easing of the segment under the playhead: 0 off, 1 repeat, 2 back and forth, 3 more repeats.
+            Act::Cyc(m) => {
+                let Some(lt) = self.tgt_lt() else { return };
+                self.snap();
+                if let Some(keys) = self.tgt_keys_mut() {
+                    let i = keys.iter().rposition(|k| k.t <= lt + 0.05).unwrap_or(0);
+                    if let Some(k) = keys.get_mut(i) {
+                        let c = &mut k.cyc;
+                        match m {
+                            0 => c[0] = 0.0,
+                            1 | 2 => { if c[0] < 2.0 { c[0] = 4.0; } c[1] = if m == 2 { 1.0 } else { 0.0 }; }
+                            _ => c[0] = if c[0] < 2.0 { 4.0 } else if c[0] >= 12.0 { 2.0 } else { c[0] + 1.0 },
+                        }
+                    } else { self.out.push(Out::Toast("Tambah keyframe dulu".into())); }
+                }
+                self.dirty = true;
+            }
         }
     }
 
@@ -1066,7 +1097,7 @@ impl Editor {
         if let Some(o) = self.sel_ov() {
             match t {
                 Tool::Delete => { self.snap(); self.p.overlays.remove(o); self.osel = None; }
-                Tool::Copy => { self.snap(); let mut c = self.p.overlays[o].clone(); c.keys.iter_mut().for_each(|k| k.y += 0.08); if c.keys.is_empty() { c.keys.push(Key { t: 0.0, x: 0.0, y: 0.08, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0] }); } self.p.overlays.push(c); self.osel = Some(self.p.overlays.len() - 1); }
+                Tool::Copy => { self.snap(); let mut c = self.p.overlays[o].clone(); c.keys.iter_mut().for_each(|k| k.y += 0.08); if c.keys.is_empty() { c.keys.push(Key { t: 0.0, x: 0.0, y: 0.08, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }); } self.p.overlays.push(c); self.osel = Some(self.p.overlays.len() - 1); }
                 Tool::Key => { let _ = o; self.open_sheet(Sheet::Key); }
                 Tool::Effects => self.open_sheet(Sheet::Effects),
                 Tool::Anim => self.open_sheet(Sheet::Anim),
@@ -1205,7 +1236,7 @@ impl Editor {
             let (fw, fh) = (iw * k * scale, ih * k * scale);
             let mx = ((fw - sw) / 2.0).max(0.0) / sw;
             let my = ((fh - sh) / 2.0).max(0.0) / sh;
-            Key { t: lt, x: (-(f[0] - 0.5) * fw / sw).clamp(-mx, mx), y: (-(f[1] - 0.5) * fh / sh).clamp(-my, my), scale, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0] }
+            Key { t: lt, x: (-(f[0] - 0.5) * fw / sw).clamp(-mx, mx), y: (-(f[1] - 0.5) * fh / sh).clamp(-my, my), scale, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }
         };
         let face_on = c.ai.face;
         c.ai.face = 1; // face_at needs it on; restored below
@@ -1213,7 +1244,7 @@ impl Editor {
         let d = c.dur();
         if zoom {
             let end = d.min(3.0);
-            c.keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0] });
+            c.keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
             if let Some(f) = at(c, end) { c.keys.push(key(end, cover.max(1.0) * 1.6, f)); }
         } else {
             let mut t = 0.0;
@@ -1989,9 +2020,19 @@ impl Editor {
                     }
                     self.hits.push((Rect::new(tx0, y - 2.0, tw, 48.0), Act::Ease(e as u8)));
                 }
+                y += 56.0;
+                // Cyclic (Alight Motion): the curve repeats inside the segment, restarting or bouncing back.
+                let cyc = seg.map(|i| keys[i].cyc).unwrap_or([0.0, 0.0]);
+                let on = cyc[0] >= 2.0;
+                let items = vec![
+                    (crate::i18n::tr("Siklik mati").to_string(), !on, Act::Cyc(0)),
+                    (crate::i18n::tr("Ulang").to_string(), on && cyc[1] < 0.5, Act::Cyc(1)),
+                    (crate::i18n::tr("Bolak-balik").to_string(), on && cyc[1] >= 0.5, Act::Cyc(2)),
+                    (format!("\u{00D7}{}", if on { cyc[0] as i32 } else { 4 }), on, Act::Cyc(3)),
+                ];
+                y = chips(d, &mut self.hits, y, items);
                 if cur == 7 && seg.is_some() {
                     // Graph editor (After Effects / Alight Motion): drag the two handles to shape the curve.
-                    y += 56.0;
                     let b = Rect::new(x0, y, iw, 150.0);
                     self.bz_box = b;
                     d.rect(Layer::Over, b.x, b.y, b.w, b.h, 14.0, rgba(0xFFFFFF, 0.05 * a));

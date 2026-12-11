@@ -31,6 +31,29 @@ impl Item {
 #[derive(Clone)]
 pub struct Image { pub w: u32, pub h: u32, pub rgba: Vec<u8> }
 
+/// Preview video frames go straight from the decoder to the GPU (see `zerocopy.rs`) while this is set.
+pub static ZERO_COPY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[cfg(target_os = "android")]
+pub use crate::zerocopy::HwFrame;
+/// Never made off Android.
+#[cfg(not(target_os = "android"))]
+pub struct HwFrame { pub w: u32, pub h: u32 }
+
+/// Maps display uv to buffer uv, [m00, m01, m10, m11, ox, oy], for a `bw` x `bh` buffer whose `crop`
+/// (l, t, r, b) is shown rotated clockwise by `rot` (the same turn as `yuv_to_rgba`).
+pub fn uv_map(bw: u32, bh: u32, crop: (i32, i32, i32, i32), rot: i32) -> [f32; 6] {
+    let (m, c) = match rot.rem_euclid(360) {
+        90 => ([0.0, 1.0, -1.0, 0.0], [0.0, 1.0]),
+        180 => ([-1.0, 0.0, 0.0, -1.0], [1.0, 1.0]),
+        270 => ([0.0, -1.0, 1.0, 0.0], [1.0, 0.0]),
+        _ => ([1.0, 0.0, 0.0, 1.0], [0.0, 0.0]),
+    };
+    let (sx, sy) = ((crop.2 - crop.0) as f32 / bw.max(1) as f32, (crop.3 - crop.1) as f32 / bh.max(1) as f32);
+    let (ox, oy) = (crop.0 as f32 / bw.max(1) as f32, crop.1 as f32 / bh.max(1) as f32);
+    [m[0] * sx, m[1] * sx, m[2] * sy, m[3] * sy, ox + c[0] * sx, oy + c[1] * sy]
+}
+
 pub enum Req {
     List,
     AskPermission,
@@ -56,6 +79,7 @@ pub enum Res {
     Thumb(i64, Image),
     Still(i64, Image, Option<Image>),
     Frame { id: i64, t: f64, img: Image, mask: Option<Image> },
+    HwFrame { id: i64, t: f64, f: HwFrame },
     Ai(i64, AiOut),
     Audio(Vec<(Item, String)>),
 }
@@ -67,6 +91,8 @@ pub trait Source {
     fn thumb(&mut self, item: &Item, size: u32) -> Option<Image>;
     fn still(&mut self, item: &Item, max: u32) -> Option<Image>;
     fn frame(&mut self, item: &Item, t: f64, max: u32) -> Option<Image>;
+    /// A preview frame that stays on the GPU; None = use `frame`.
+    fn frame_hw(&mut self, _item: &Item, _t: f64, _max: u32) -> Option<HwFrame> { None }
     fn list_audio(&mut self) -> Vec<(Item, String)> { Vec::new() }
 }
 
@@ -120,7 +146,9 @@ pub fn spawn(wake: Arc<dyn Fn() + Send + Sync>) -> (Sender<Req>, Receiver<Res>) 
                     Req::Thumb(it) => src.thumb(&it, crate::gfx::THUMB).map(|img| Res::Thumb(it.id, img)),
                     Req::Still { item, max, mask } => src.still(&item, max).map(|img| { let m = mask.then(|| crate::ai::person_mask(&img)).flatten(); Res::Still(item.id, img, m) }),
                     Req::Frame { item, t, max, mask } => {
-                        if Some(i) != last_frame { None } else { src.frame(&item, t, max).map(|img| { let m = mask.then(|| crate::ai::person_mask(&img)).flatten(); Res::Frame { id: item.id, t, img, mask: m } }) }
+                        if Some(i) != last_frame { None }
+                        else if let Some(f) = (!mask && ZERO_COPY.load(std::sync::atomic::Ordering::Relaxed)).then(|| src.frame_hw(&item, t, max)).flatten() { Some(Res::HwFrame { id: item.id, t, f }) }
+                        else { src.frame(&item, t, max).map(|img| { let m = mask.then(|| crate::ai::person_mask(&img)).flatten(); Res::Frame { id: item.id, t, img, mask: m } }) }
                     }
                     Req::ListAudio => Some(Res::Audio(src.list_audio())),
                     Req::Ai { item, job, from, to } => Some(Res::Ai(item.id, analyze(src.as_mut(), &item, job, from, to))),
@@ -392,5 +420,19 @@ mod yuv_tests {
         assert_eq!((r.w, r.h), (2, 4), "rotated 90");
         let red = super::yuv_to_rgba((&[81u8; 8], 4), (&[90u8, 240, 90, 240], 4, 2), (&[240u8, 90, 240, 90][..], 4, 2), 4, 2, 0, 4096);
         assert!(red.rgba[0] > 200 && red.rgba[1] < 40 && red.rgba[2] < 40, "red {:?}", &red.rgba[..4]);
+    }
+}
+
+#[cfg(test)]
+mod uv_tests {
+    #[test]
+    fn uv_map_rotates_and_crops() {
+        // 100x200 buffer, crop 0..100 x 0..180, shown rotated 90: display top-left samples buffer (0, 0.9).
+        let m = super::uv_map(100, 200, (0, 0, 100, 180), 90);
+        let at = |x: f32, y: f32| (m[0] * x + m[1] * y + m[4], m[2] * x + m[3] * y + m[5]);
+        assert_eq!(at(0.0, 0.0), (0.0, 0.9));
+        assert_eq!(at(1.0, 0.0), (0.0, 0.0));
+        assert_eq!(at(0.0, 1.0), (1.0, 0.9));
+        assert_eq!(super::uv_map(10, 10, (0, 0, 10, 10), 0), [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
     }
 }

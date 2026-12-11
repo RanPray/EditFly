@@ -204,12 +204,15 @@ struct Decoder {
     /// The end-of-stream output came out: no more frames until the next seek.
     done: bool,
     cache: Option<(i64, u32, Image)>,
+    /// GPU mode: frames stay in hardware buffers and come out through `hw_out` (zero-copy preview).
+    hw: bool,
+    hw_out: Option<media::HwFrame>,
     /// Video track length in µs; the container (and MediaStore) duration can run past the last frame.
     end: Option<i64>,
 }
 
 impl Decoder {
-    fn open(it: &Item, surface: bool) -> Option<Self> {
+    fn open(it: &Item, surface: bool, hw: bool) -> Option<Self> {
         let ex = Extractor::open(open_fd(it)?)?;
         let (_, mut fmt) = ex.track("video/")?;
         let mime = fmt.str("mime")?.to_string();
@@ -217,8 +220,12 @@ impl Decoder {
         let rot = fmt.i32("rotation-degrees").unwrap_or(0);
         let end = fmt.i64("durationUs").filter(|d| *d > 0);
         let codec = MediaCodec::from_decoder_type(&mime)?;
-        let reader = if surface {
-            let reader = ImageReader::new(w, h, ImageFormat::YUV_420_888, 3).ok()?;
+        let reader = if surface || hw {
+            let reader = if hw {
+                ImageReader::new_with_usage(w, h, ImageFormat::PRIVATE, ndk::hardware_buffer::HardwareBufferUsage::GPU_SAMPLED_IMAGE, 4).ok()?
+            } else {
+                ImageReader::new(w, h, ImageFormat::YUV_420_888, 3).ok()?
+            };
             let win = reader.window().ok()?;
             codec.configure(&fmt, Some(&win), MediaCodecDirection::Decoder).ok()?;
             Some(reader)
@@ -228,7 +235,7 @@ impl Decoder {
             None
         };
         codec.start().ok()?;
-        Some(Decoder { id: it.id, ex, codec, reader, rot, last: None, in_eos: false, done: false, cache: None, end })
+        Some(Decoder { id: it.id, ex, codec, reader, rot, last: None, in_eos: false, done: false, cache: None, hw, hw_out: None, end })
     }
 
     fn frame(&mut self, t: f64, max: u32) -> Option<Image> {
@@ -282,7 +289,7 @@ impl Decoder {
                         if !empty {
                             if self.reader.is_some() { img = self.grab(max); }
                             if let Some(img) = img {
-                                self.cache = Some((target, max, img.clone()));
+                                if !self.hw { self.cache = Some((target, max, img.clone())); }
                                 return Some(img);
                             }
                         }
@@ -323,10 +330,27 @@ impl Decoder {
         }
     }
 
-    fn grab(&self, max: u32) -> Option<Image> {
+    /// GPU mode: the next frame as a hardware buffer, shown at most `max` pixels on its long side.
+    fn frame_hw(&mut self, t: f64, max: u32) -> Option<media::HwFrame> {
+        self.hw_out = None;
+        self.frame(t, max)?;
+        self.hw_out.take()
+    }
+
+    fn grab(&mut self, max: u32) -> Option<Image> {
         let reader = self.reader.as_ref()?;
         for _ in 0..100 {
             match reader.acquire_latest_image() {
+                Ok(AcquireResult::Image(img)) if self.hw => {
+                    let c = img.crop_rect().ok()?;
+                    let (cw, ch) = ((c.right - c.left).max(2) as u32, (c.bottom - c.top).max(2) as u32);
+                    let (dw, dh) = if self.rot % 180 == 0 { (cw, ch) } else { (ch, cw) };
+                    let k = (max as f32 / dw.max(dh) as f32).min(1.0);
+                    let (w, h) = (((dw as f32 * k) as u32).max(1), ((dh as f32 * k) as u32).max(1));
+                    self.hw_out = Some(media::HwFrame { img, w, h, crop: (c.left, c.top, c.right, c.bottom), rot: self.rot });
+                    // Placeholder: the pixels are in `hw_out`.
+                    return Some(Image { w, h, rgba: Vec::new() });
+                }
                 Ok(AcquireResult::Image(img)) => {
                     let crop = img.crop_rect().ok()?;
                     let (l, t) = (crop.left.max(0) as usize, crop.top.max(0) as usize);
@@ -351,10 +375,11 @@ impl Drop for Decoder {
     fn drop(&mut self) { let _ = self.codec.stop(); }
 }
 
-pub struct PhoneSource { dec: Option<Decoder>, buffer_mode: bool }
+/// `hw`: a second decoder for zero-copy preview frames, so it never fights the CPU one.
+pub struct PhoneSource { dec: Option<Decoder>, hw: Option<Decoder>, buffer_mode: bool }
 
 impl PhoneSource {
-    pub fn new() -> Self { PhoneSource { dec: None, buffer_mode: false } }
+    pub fn new() -> Self { PhoneSource { dec: None, hw: None, buffer_mode: false } }
 }
 
 impl Source for PhoneSource {
@@ -446,12 +471,23 @@ impl Source for PhoneSource {
         load_scaled(item, max, max)
     }
 
+    fn frame_hw(&mut self, item: &Item, t: f64, max: u32) -> Option<media::HwFrame> {
+        let t = t.min((item.dur - 0.1).max(0.0));
+        if self.hw.as_ref().map(|d| d.id) != Some(item.id) {
+            self.hw = None;
+            self.hw = Decoder::open(item, true, true);
+        }
+        let f = self.hw.as_mut().and_then(|d| d.frame_hw(t, max));
+        if f.is_none() { self.hw = None; }
+        f
+    }
+
     fn frame(&mut self, item: &Item, t: f64, max: u32) -> Option<Image> {
         // The last frame starts up to one frame before the duration: never ask beyond it.
         let t = t.min((item.dur - 0.1).max(0.0));
         if self.dec.as_ref().map(|d| d.id) != Some(item.id) {
             self.dec = None;
-            self.dec = Decoder::open(item, !self.buffer_mode);
+            self.dec = Decoder::open(item, !self.buffer_mode, false);
         }
         let mut img = self.dec.as_mut().and_then(|d| d.frame(t, max));
         // Near the end a fresh decoder can reach end of stream before any frame it wants: step back once.
@@ -462,7 +498,7 @@ impl Source for PhoneSource {
                 // This phone's decoder could not fill the ImageReader: read its output buffers instead, from now on.
                 log::warn!("video: surface decode gave no frame, switching to buffer mode");
                 self.buffer_mode = true;
-                self.dec = Decoder::open(item, false);
+                self.dec = Decoder::open(item, false, false);
                 let img = self.dec.as_mut().and_then(|d| d.frame(t, max));
                 if img.is_none() { self.dec = None; }
                 return img;

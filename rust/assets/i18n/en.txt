@@ -305,3 +305,5 @@ Suara klip dinyalakan	Clip sound on
 Foto tidak punya suara	Photos have no sound
 Audio ditambah	Audio added
 Ke atas	Upward
+Ulang	Repeat
+Siklik mati	Cyclic off

@@ -305,3 +305,5 @@ Suara klip dinyalakan	Звук клипа включён
 Foto tidak punya suara	У фото нет звука
 Audio ditambah	Аудио добавлено
 Ke atas	Вверх
+Ulang	Повтор
+Siklik mati	Цикл выкл.

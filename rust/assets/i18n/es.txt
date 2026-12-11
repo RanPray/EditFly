@@ -305,3 +305,5 @@ Suara klip dinyalakan	Sonido del clip activado
 Foto tidak punya suara	Las fotos no tienen sonido
 Audio ditambah	Audio añadido
 Ke atas	Hacia arriba
+Ulang	Repetir
+Siklik mati	Cíclico no

@@ -305,3 +305,5 @@ Suara klip dinyalakan	Đã bật tiếng clip
 Foto tidak punya suara	Ảnh không có âm thanh
 Audio ditambah	Đã thêm âm thanh
 Ke atas	Lên trên
+Ulang	Lặp lại
+Siklik mati	Tắt chu kỳ

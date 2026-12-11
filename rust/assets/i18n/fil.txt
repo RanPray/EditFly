@@ -305,3 +305,5 @@ Suara klip dinyalakan	Naka-on ang tunog ng clip
 Foto tidak punya suara	Walang tunog ang larawan
 Audio ditambah	Naidagdag ang audio
 Ke atas	Pataas
+Ulang	Ulitin
+Siklik mati	Cyclic off
