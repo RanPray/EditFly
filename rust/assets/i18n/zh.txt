@@ -307,3 +307,22 @@ Audio ditambah	已添加音频
 Ke atas	向上
 Ulang	重复
 Siklik mati	循环关闭
+Font	字体
+Bawaan HP	系统默认
+Impor font (.ttf/.otf)	导入字体 (.ttf/.otf)
+Font diimpor:	已导入字体：
+Font tidak bisa dibaca	无法读取字体
+Gagal mengunduh font — cek internet	下载失败——请检查网络
+Kamera 3D	3D 相机
+Zoom	缩放
+Orbit	环绕
+3D	3D
+Orbit X	环绕 X
+Orbit Y	环绕 Y
+Maju / mundur	推近 / 拉远
+Putar X	旋转 X
+Putar Y	旋转 Y
+Kedalaman	深度
+Teks 3D	3D 文字
+Ketebalan	厚度
+Warna sisi	侧面颜色

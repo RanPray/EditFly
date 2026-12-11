@@ -307,3 +307,22 @@ Audio ditambah	Аудио добавлено
 Ke atas	Вверх
 Ulang	Повтор
 Siklik mati	Цикл выкл.
+Font	Шрифт
+Bawaan HP	Системный
+Impor font (.ttf/.otf)	Импорт шрифта (.ttf/.otf)
+Font diimpor:	Шрифт импортирован:
+Font tidak bisa dibaca	Не удалось прочитать шрифт
+Gagal mengunduh font — cek internet	Не удалось скачать — проверьте интернет
+Kamera 3D	3D-камера
+Zoom	Зум
+Orbit	Орбита
+3D	3D
+Orbit X	Орбита X
+Orbit Y	Орбита Y
+Maju / mundur	Вперёд / назад
+Putar X	Поворот X
+Putar Y	Поворот Y
+Kedalaman	Глубина
+Teks 3D	3D-текст
+Ketebalan	Толщина
+Warna sisi	Цвет граней

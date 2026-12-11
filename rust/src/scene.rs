@@ -36,8 +36,12 @@ fn margin(c_fx: &[crate::fx::Fx], refs: f32) -> f32 {
     m * refs
 }
 
-fn fill(l: &mut DrawLayer, xf: &project::Xform, cx: f32, cy: f32, fw: f32, fh: f32, fx: &[crate::fx::Fx], w: u32, h: u32, lt: f64) {
+fn fill(l: &mut DrawLayer, xf: &project::Xform, cam: &[[f32; 4]; 2], cx: f32, cy: f32, fw: f32, fh: f32, fx: &[crate::fx::Fx], w: u32, h: u32, lt: f64) {
     let refs = w.min(h) as f32 / 1080.0;
+    let short = w.min(h) as f32;
+    l.u.p3 = [xf.rx, xf.ry, xf.z * short, 1.5 * w.max(h) as f32];
+    l.u.cam = cam[0];
+    l.u.cam2 = cam[1];
     let m = crate::fx::Motion { dx: 0.0, dy: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: xf.white, punch: xf.punch, pin: 0.0, fill: 0.0, over: 0.0 };
     let (n, packed) = crate::fx::pack(fx, &m);
     l.u.xf = [cx, cy, fw, fh];
@@ -65,6 +69,11 @@ pub fn build(p: &Project, t: f64, w: u32, h: u32, watermark: bool) -> Built {
     let mut layers = Vec::new();
     let mut needs = Vec::new();
     let mut clip = None;
+    // 3D camera uniforms shared by every clip and overlay layer.
+    let cam = match project::camera(p, t) {
+        Some(k) => [[k.d3[0].to_radians(), k.d3[1].to_radians(), k.scale, k.rot], [k.x * sw, k.y * sh, k.d3[2] * short, 0.0]],
+        None => [[0.0; 4]; 2],
+    };
     if let Some((ci, lt)) = p.at(t) {
         let c = &p.clips[ci];
         let st = c.src_time(lt);
@@ -87,7 +96,7 @@ pub fn build(p: &Project, t: f64, w: u32, h: u32, watermark: bool) -> Built {
         }
         let (cx, cy, fw, fh) = project::place(iw, ih, sw, sh, &xf);
         let mut l = DrawLayer::new(key);
-        fill(&mut l, &xf, cx, cy, fw, fh, &c.fx, w, h, lt);
+        fill(&mut l, &xf, &cam, cx, cy, fw, fh, &c.fx, w, h, lt);
         l.u.crop = win;
         let f = c.filter;
         l.u.grade = [f.bright, f.contrast, f.sat, f.warm];
@@ -114,7 +123,20 @@ pub fn build(p: &Project, t: f64, w: u32, h: u32, watermark: bool) -> Built {
         needs.push(Need::Text { key, kind: o.kind.clone(), px });
         // Size is filled in by the caller once the picture exists (see `size_layers`).
         let mut l = DrawLayer::new(key);
-        fill(&mut l, &xf, sw / 2.0 + xf.x * sw, sh / 2.0 + xf.y * sh, xf.scale * xf.sx, xf.scale * xf.sy, &o.fx, w, h, lt);
+        fill(&mut l, &xf, &cam, sw / 2.0 + xf.x * sw, sh / 2.0 + xf.y * sh, xf.scale * xf.sx, xf.scale * xf.sy, &o.fx, w, h, lt);
+        // 3D text: copies stepping back along the layer's normal, tinted, form the extruded sides.
+        if let Some(e) = o.fx.iter().find(|e| e.spec().id == "extrude") {
+            let depth = e.get("depth") * short / 1080.0;
+            let n = (depth / 1.5).ceil().clamp(2.0, 32.0) as usize;
+            let c = crate::fx::rgb(e.c[0]);
+            for i in (1..=n).rev() {
+                let mut s = l.clone();
+                s.u.cam2[3] = depth * i as f32 / n as f32;
+                s.u.side = [c[0], c[1], c[2], e.get("shade")];
+                s.u.grade2[1] = 0.0;
+                layers.push(s);
+            }
+        }
         layers.push(l);
     }
     if watermark {

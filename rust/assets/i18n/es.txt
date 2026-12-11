@@ -307,3 +307,22 @@ Audio ditambah	Audio añadido
 Ke atas	Hacia arriba
 Ulang	Repetir
 Siklik mati	Cíclico no
+Font	Fuente
+Bawaan HP	Del teléfono
+Impor font (.ttf/.otf)	Importar fuente (.ttf/.otf)
+Font diimpor:	Fuente importada:
+Font tidak bisa dibaca	No se puede leer la fuente
+Gagal mengunduh font — cek internet	Error al descargar — revisa internet
+Kamera 3D	Cámara 3D
+Zoom	Zoom
+Orbit	Órbita
+3D	3D
+Orbit X	Órbita X
+Orbit Y	Órbita Y
+Maju / mundur	Acercar / alejar
+Putar X	Rotar X
+Putar Y	Rotar Y
+Kedalaman	Profundidad
+Teks 3D	Texto 3D
+Ketebalan	Grosor
+Warna sisi	Color lateral

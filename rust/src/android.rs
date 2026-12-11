@@ -519,6 +519,9 @@ fn decode_into(a: &AudioPart, mix: &mut Vec<f32>) {
     let (s_in, s_out) = ((a.src_in * 1e6) as i64, (a.src_out * 1e6) as i64);
     ex.seek(s_in);
     let mut in_eos = false;
+    // All PCM first, then one resample into the mix: resampling each decoder buffer on its own and
+    // placing it by its timestamp left gaps and clicks at every buffer edge.
+    let (mut pcm, mut first, mut float) = (Vec::<i16>::new(), None::<i64>, false);
     let deadline = Instant::now() + Duration::from_secs(120);
     while Instant::now() < deadline {
         if !in_eos {
@@ -536,6 +539,7 @@ fn decode_into(a: &AudioPart, mix: &mut Vec<f32>) {
                 let o = codec.output_format();
                 sr = o.i32("sample-rate").unwrap_or(sr as i32) as u32;
                 ch = o.i32("channel-count").unwrap_or(ch as i32) as usize;
+                float = o.i32("pcm-encoding") == Some(4);
             }
             Ok(DequeuedOutputBufferInfoResult::Buffer(ob)) => {
                 let info = *ob.info();
@@ -544,9 +548,12 @@ fn decode_into(a: &AudioPart, mix: &mut Vec<f32>) {
                 if info.size() > 0 && t >= s_in && t < s_out {
                     let off = info.offset().max(0) as usize;
                     let bytes = ob.buffer().get(off..off + info.size() as usize).unwrap_or(&[]);
-                    let pcm: Vec<i16> = bytes.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])).collect();
-                    let at = ((a.start + (t - s_in) as f64 / 1e6) * crate::export::MIX_RATE as f64) as usize;
-                    crate::export::mix_into(mix, at, &pcm, ch, sr);
+                    first.get_or_insert(t);
+                    if float {
+                        pcm.extend(bytes.chunks_exact(4).map(|b| (f32::from_le_bytes([b[0], b[1], b[2], b[3]]).clamp(-1.0, 1.0) * 32767.0) as i16));
+                    } else {
+                        pcm.extend(bytes.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])));
+                    }
                 }
                 let _ = codec.release_output_buffer(ob, false);
                 if eos { break; }
@@ -556,6 +563,13 @@ fn decode_into(a: &AudioPart, mix: &mut Vec<f32>) {
         }
     }
     let _ = codec.stop();
+    if let Some(t) = first {
+        // Trim to the part's length so the next part does not overlap it.
+        let keep = (((s_out - t).max(0) as f64 / 1e6) * sr as f64) as usize * ch.max(1);
+        pcm.truncate(keep);
+        let at = ((a.start + (t - s_in) as f64 / 1e6) * crate::export::MIX_RATE as f64) as usize;
+        crate::export::mix_into(mix, at, &pcm, ch, sr);
+    }
 }
 
 /// Encodes the stereo mix to AAC-LC; returns the track format and the packets.
@@ -1110,6 +1124,17 @@ pub fn ime_height() -> i32 {
         let i = env.call_method(&ins, jni_str!("getInsets"), jni_sig!("(I)Landroid/graphics/Insets;"), &[JValue::Int(ime)])?.l()?;
         env.get_field(&i, jni_str!("bottom"), jni_sig!("I"))?.i()
     }).unwrap_or(0)
+}
+
+/// Downloads a small file through MainActivity.downloadBytes (blocking).
+pub fn http_bytes(url: &str) -> Option<Vec<u8>> {
+    with_env(|env, act| {
+        let u = jstr(env, url)?;
+        let r = env.call_method(act, jni_str!("downloadBytes"), jni_sig!("(Ljava/lang/String;)[B"), &[JValue::Object(&u)])?.l()?;
+        if r.is_null() { return Ok(None); }
+        let arr = env.cast_local::<jni::objects::JByteArray>(r)?;
+        Ok(Some(env.convert_byte_array(&arr)?))
+    }).flatten()
 }
 
 /// HTTPS GET through HttpURLConnection: (status, body). Body is empty unless the status is 200.

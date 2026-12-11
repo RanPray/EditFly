@@ -290,6 +290,14 @@ impl Ui {
                 Ok(n) => { self.tpls = all_templates(); self.set_tab(1); self.toast(&format!("{} \u{201C}{n}\u{201D}", crate::i18n::tr("Template diimpor:"))); }
                 Err(e) => self.toast(&e),
             }
+        } else if crate::text::is_font(&bytes) {
+            match crate::text::install(name, &bytes) {
+                Ok(f) => {
+                    if let Some(e) = &mut self.editor { e.font_added(&f); }
+                    self.toast(&format!("{} \u{201C}{f}\u{201D}", crate::i18n::tr("Font diimpor:")));
+                }
+                Err(e) => self.toast(&e),
+            }
         } else if let Some(st) = std::str::from_utf8(&bytes).ok().and_then(crate::fx::efek_parse) {
             let dir = crate::data_dir().join("effects");
             let _ = std::fs::create_dir_all(&dir);

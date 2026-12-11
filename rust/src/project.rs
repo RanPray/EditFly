@@ -39,6 +39,9 @@ pub struct Key {
     pub wig: [f32; 3],
     /// Cyclic (Alight Motion): [repeats, 0 = off; mode, 0 = repeat (sawtooth), 1 = back and forth].
     pub cyc: [f32; 2],
+    /// 3D (After Effects style): rotate X and Y in degrees, depth z as a fraction of the stage's
+    /// short side (positive: away from the camera). On the camera: orbit X, orbit Y, dolly.
+    pub d3: [f32; 3],
 }
 
 /// Default custom curve: ease in-out.
@@ -161,9 +164,10 @@ impl Clip {
 
 /// Text layer look. `size` is the text height as a fraction of the stage's short side.
 #[derive(Clone, Debug, PartialEq)]
-pub struct TextStyle { pub text: String, pub size: f32, pub color: u32, pub style: u8, pub bold: bool }
+/// `font`: file name in the fonts folder (downloaded or imported); empty for the phone's own font.
+pub struct TextStyle { pub text: String, pub size: f32, pub color: u32, pub style: u8, pub bold: bool, pub font: String }
 
-pub const TEXT_STYLES: [&str; 6] = ["Polos", "Outline", "Kotak", "Stabilo", "Bayangan", "Neon"];
+pub const TEXT_STYLES: [&str; 7] = ["Polos", "Outline", "Kotak", "Stabilo", "Bayangan", "Neon", "Kaca"];
 pub const TEXT_COLORS: [u32; 10] = [0xFFFFFF, 0x111114, 0xC8FF2E, 0xFF4D5E, 0xFF9F45, 0xFFD60A, 0x34C759, 0x4D9BFF, 0xAF52DE, 0xFF6FB5];
 
 #[derive(Clone, Debug, PartialEq)]
@@ -175,16 +179,16 @@ pub struct Overlay { pub kind: OKind, pub start: f64, pub dur: f64, pub keys: Ve
 
 impl Overlay {
     pub fn text(start: f64) -> Overlay {
-        Overlay { kind: OKind::Text(TextStyle { text: "Teks".into(), size: 0.08, color: 0xFFFFFF, style: 1, bold: true }), start, dur: 3.0, keys: Vec::new(), anim: Anim::None, fx: Vec::new() }
+        Overlay { kind: OKind::Text(TextStyle { text: "Teks".into(), size: 0.08, color: 0xFFFFFF, style: 1, bold: true, font: String::new() }), start, dur: 3.0, keys: Vec::new(), anim: Anim::None, fx: Vec::new() }
     }
     pub fn sticker(start: f64, emoji: &str) -> Overlay {
-        Overlay { kind: OKind::Sticker(emoji.into()), start, dur: 3.0, keys: vec![Key { t: 0.0, x: 0.0, y: -0.2, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }], anim: Anim::Pulse, fx: Vec::new() }
+        Overlay { kind: OKind::Sticker(emoji.into()), start, dur: 3.0, keys: vec![Key { t: 0.0, x: 0.0, y: -0.2, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] }], anim: Anim::Pulse, fx: Vec::new() }
     }
     pub fn end(&self) -> f64 { self.start + self.dur }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Xform { pub pin: f32, pub fill: f32, pub over: f32, pub x: f32, pub y: f32, pub scale: f32, pub sx: f32, pub sy: f32, pub rot: f32, pub opacity: f32, pub white: f32, pub punch: f32 }
+pub struct Xform { pub rx: f32, pub ry: f32, pub z: f32, pub pin: f32, pub fill: f32, pub over: f32, pub x: f32, pub y: f32, pub scale: f32, pub sx: f32, pub sy: f32, pub rot: f32, pub opacity: f32, pub white: f32, pub punch: f32 }
 
 pub const FADE: f64 = 0.4;
 
@@ -192,19 +196,22 @@ fn ease(t: f32) -> f32 { t * t * (3.0 - 2.0 * t) }
 
 /// Keyframed position, scale and rotation at local time `lt`.
 pub fn keyed_in(keys: &[Key], lt: f64) -> Key {
-    let Some(first) = keys.first() else { return Key { t: lt, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] } };
+    let Some(first) = keys.first() else { return Key { t: lt, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] } };
     match keys.iter().position(|q| q.t > lt) {
         Some(0) => Key { t: lt, ..*first },
         Some(i) => {
             let (a, b) = (keys[i - 1], keys[i]);
             let f = key_curve(&a, (((lt - a.t) / (b.t - a.t).max(1e-6)) as f32).clamp(0.0, 1.0));
-            Key { t: lt, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, scale: (a.scale + (b.scale - a.scale) * f).max(0.01), rot: a.rot + (b.rot - a.rot) * f, op: (a.op + (b.op - a.op) * f).clamp(0.0, 1.0), ease: a.ease, bz: a.bz, wig: [0, 1, 2].map(|j| a.wig[j] + (b.wig[j] - a.wig[j]) * f), cyc: a.cyc }
+            Key { t: lt, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, scale: (a.scale + (b.scale - a.scale) * f).max(0.01), rot: a.rot + (b.rot - a.rot) * f, op: (a.op + (b.op - a.op) * f).clamp(0.0, 1.0), ease: a.ease, bz: a.bz, wig: [0, 1, 2].map(|j| a.wig[j] + (b.wig[j] - a.wig[j]) * f), cyc: a.cyc, d3: [0, 1, 2].map(|j| a.d3[j] + (b.d3[j] - a.d3[j]) * f) }
         }
         None => Key { t: lt, ..*keys.last().unwrap() },
     }
 }
 
 pub fn keyed(c: &Clip, lt: f64) -> Key { keyed_in(&c.keys, lt) }
+
+/// The 3D camera at timeline time `t`, or None when the project has no camera keys.
+pub fn camera(p: &Project, t: f64) -> Option<Key> { (!p.cam.is_empty()).then(|| keyed_in(&p.cam, t)) }
 
 /// Applies a transform edit made at `k.t`. With fewer than two keyframes the layer stays static (the
 /// single key is its placement); once the user has added a second key with the diamond button,
@@ -267,7 +274,7 @@ fn xform(keys: &[Key], anim: Anim, fx: &[Fx], fades: (bool, bool), lt: f64, d: f
     let mut o = m.opacity * k.op;
     if fades.0 { o = o.min((lt / FADE) as f32); }
     if fades.1 { o = o.min(((d - lt) / FADE) as f32); }
-    Xform { pin: m.pin, fill: m.fill, over: m.over, x, y, scale: s, sx: m.sx, sy: m.sy, rot: r, opacity: o.clamp(0.0, 1.0), white: m.white, punch: m.punch }
+    Xform { rx: k.d3[0].to_radians(), ry: k.d3[1].to_radians(), z: k.d3[2], pin: m.pin, fill: m.fill, over: m.over, x, y, scale: s, sx: m.sx, sy: m.sy, rot: r, opacity: o.clamp(0.0, 1.0), white: m.white, punch: m.punch }
 }
 
 pub fn transform(c: &Clip, lt: f64, aspect: f32) -> Xform { xform(&c.keys, c.anim, &c.fx, (c.fade_in, c.fade_out), lt, c.dur(), aspect) }
@@ -303,7 +310,9 @@ pub const RATIOS: [(Ratio, &str); 6] = [
 ];
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Project { pub id: u64, pub clips: Vec<Clip>, pub ratio: Ratio, pub overlays: Vec<Overlay>, pub bg_blur: f32, pub name: String, pub audios: Vec<Music> }
+pub struct Project { pub id: u64, pub clips: Vec<Clip>, pub ratio: Ratio, pub overlays: Vec<Overlay>, pub bg_blur: f32, pub name: String, pub audios: Vec<Music>,
+    /// 3D camera keyframes on the timeline: x, y pan; scale zoom; rot roll; d3 orbit X, orbit Y, dolly.
+    pub cam: Vec<Key> }
 
 /// One audio track: plays from timeline time `start`, beginning at `src_in` of the song, for `dur`
 /// seconds (0: to the end of the song). With audio tracks the export uses them instead of the clips' own sound.
@@ -344,7 +353,7 @@ fn item_from(it: &Value) -> Option<Item> {
 
 impl Project {
     pub fn new(id: u64, items: Vec<Item>) -> Self {
-        Project { id, clips: items.into_iter().map(Clip::new).collect(), ratio: Ratio::Original, overlays: Vec::new(), bg_blur: 0.0, name: String::new(), audios: Vec::new() }
+        Project { id, clips: items.into_iter().map(Clip::new).collect(), ratio: Ratio::Original, overlays: Vec::new(), bg_blur: 0.0, name: String::new(), audios: Vec::new(), cam: Vec::new() }
     }
     pub fn duration(&self) -> f64 { self.clips.iter().map(|c| c.dur()).sum() }
     /// Width / height of the stage.
@@ -390,12 +399,13 @@ impl Project {
     }
 
     pub fn to_json(&self) -> Value {
-        let keys = |k: &[Key]| k.iter().map(|k| json!([k.t, k.x, k.y, k.scale, k.rot, k.op, k.ease, k.bz[0], k.bz[1], k.bz[2], k.bz[3], k.wig[0], k.wig[1], k.wig[2], k.cyc[0], k.cyc[1]])).collect::<Vec<_>>();
+        let keys = |k: &[Key]| k.iter().map(|k| json!([k.t, k.x, k.y, k.scale, k.rot, k.op, k.ease, k.bz[0], k.bz[1], k.bz[2], k.bz[3], k.wig[0], k.wig[1], k.wig[2], k.cyc[0], k.cyc[1], k.d3[0], k.d3[1], k.d3[2]])).collect::<Vec<_>>();
         let fxs = |f: &[Fx]| f.iter().map(Fx::to_json).collect::<Vec<_>>();
         let anim = |a: Anim| ANIMS.iter().position(|x| x.0 == a).unwrap_or(0);
         json!({
             "format": "editfly.project", "version": 2, "id": self.id, "name": self.name,
             "ratio": RATIOS.iter().position(|r| r.0 == self.ratio).unwrap_or(0), "bg_blur": self.bg_blur,
+            "cam": keys(&self.cam),
             "audios": self.audios.iter().map(|m| json!({ "item": item_json(&m.item), "src_in": m.src_in, "start": m.start, "dur": m.dur })).collect::<Vec<_>>(),
             "clips": self.clips.iter().map(|c| {
                 let f = c.filter;
@@ -410,7 +420,7 @@ impl Project {
             "overlays": self.overlays.iter().map(|o| {
                 let mut v = json!({ "start": o.start, "dur": o.dur, "keys": keys(&o.keys), "anim": anim(o.anim), "fx": fxs(&o.fx) });
                 match &o.kind {
-                    OKind::Text(t) => v["text"] = json!({ "text": t.text, "size": t.size, "color": crate::fx::hex(t.color), "style": t.style, "bold": t.bold }),
+                    OKind::Text(t) => v["text"] = json!({ "text": t.text, "size": t.size, "color": crate::fx::hex(t.color), "style": t.style, "bold": t.bold, "font": t.font }),
                     OKind::Sticker(e) => v["sticker"] = json!(e),
                 }
                 v
@@ -429,7 +439,7 @@ impl Project {
             let mut k: Vec<Key> = arr(v, "keys").iter().take(500).filter_map(|q| {
                 let a = q.as_array()?;
                 let g = |i: usize, lo: f64, hi: f64| a.get(i).and_then(Value::as_f64).filter(|x| x.is_finite()).map(|x| x.clamp(lo, hi));
-                Some(Key { t: g(0, 0.0, 86400.0)?, x: g(1, -2.0, 2.0)? as f32, y: g(2, -2.0, 2.0)? as f32, scale: g(3, 0.05, 10.0)? as f32, rot: g(4, -100.0, 100.0)? as f32, op: g(5, 0.0, 1.0).unwrap_or(1.0) as f32, ease: g(6, 0.0, 7.0).unwrap_or(3.0) as u8, bz: match (g(7, 0.0, 1.0), g(8, -1.0, 2.0), g(9, 0.0, 1.0), g(10, -1.0, 2.0)) { (Some(a), Some(b), Some(c), Some(d)) => [a as f32, b as f32, c as f32, d as f32], _ => BZ0 }, wig: [g(11, 0.0, 0.3).unwrap_or(0.0) as f32, g(12, 0.0, 45.0).unwrap_or(0.0) as f32, g(13, 0.2, 12.0).unwrap_or(2.0) as f32], cyc: [g(14, 0.0, 12.0).unwrap_or(0.0).round() as f32, g(15, 0.0, 1.0).unwrap_or(0.0).round() as f32] })
+                Some(Key { t: g(0, 0.0, 86400.0)?, x: g(1, -2.0, 2.0)? as f32, y: g(2, -2.0, 2.0)? as f32, scale: g(3, 0.05, 10.0)? as f32, rot: g(4, -100.0, 100.0)? as f32, op: g(5, 0.0, 1.0).unwrap_or(1.0) as f32, ease: g(6, 0.0, 7.0).unwrap_or(3.0) as u8, bz: match (g(7, 0.0, 1.0), g(8, -1.0, 2.0), g(9, 0.0, 1.0), g(10, -1.0, 2.0)) { (Some(a), Some(b), Some(c), Some(d)) => [a as f32, b as f32, c as f32, d as f32], _ => BZ0 }, wig: [g(11, 0.0, 0.3).unwrap_or(0.0) as f32, g(12, 0.0, 45.0).unwrap_or(0.0) as f32, g(13, 0.2, 12.0).unwrap_or(2.0) as f32], cyc: [g(14, 0.0, 12.0).unwrap_or(0.0).round() as f32, g(15, 0.0, 1.0).unwrap_or(0.0).round() as f32], d3: [g(16, -360.0, 360.0).unwrap_or(0.0) as f32, g(17, -360.0, 360.0).unwrap_or(0.0) as f32, g(18, -5.0, 5.0).unwrap_or(0.0) as f32] })
             }).collect();
             k.sort_by(|a, b| a.t.total_cmp(&b.t));
             k
@@ -442,6 +452,7 @@ impl Project {
         p.bg_blur = num(v, "bg_blur", 0.0, 0.0, 1.0) as f32;
         let music = |m: &Value| Some(Music { item: item_from(m.get("item")?)?, src_in: num(m, "src_in", 0.0, 0.0, 86400.0), start: num(m, "start", 0.0, 0.0, 86400.0), dur: num(m, "dur", 0.0, 0.0, 86400.0) });
         // Projects before multiple audio tracks had one "music" object.
+        p.cam = keys(&json!({ "keys": v.get("cam").cloned().unwrap_or_default() }));
         p.audios = arr(v, "audios").iter().take(50).filter_map(music).chain(v.get("music").and_then(music)).collect();
         for c in arr(v, "clips").iter().take(500) {
             let Some(item) = c.get("item").and_then(item_from) else { continue };
@@ -470,7 +481,8 @@ impl Project {
                 let text: String = t.get("text").and_then(Value::as_str).unwrap_or("").chars().take(500).collect();
                 OKind::Text(TextStyle {
                     text, size: num(t, "size", 0.08, 0.02, 0.5) as f32, color: t.get("color").and_then(Value::as_str).and_then(crate::fx::parse_hex).unwrap_or(0xFFFFFF),
-                    style: num(t, "style", 0.0, 0.0, 5.0) as u8, bold: flag(t, "bold"),
+                    style: num(t, "style", 0.0, 0.0, 6.0) as u8, bold: flag(t, "bold"),
+                    font: t.get("font").and_then(Value::as_str).map(crate::text::safe_font).unwrap_or_default(),
                 })
             } else if let Some(e) = o.get("sticker").and_then(Value::as_str) {
                 OKind::Sticker(e.chars().take(8).collect())
@@ -522,7 +534,7 @@ mod tests {
         assert!((bezier([0.0, 0.0, 1.0, 1.0], 0.3) - 0.3).abs() < 1e-3, "straight handles are linear");
         assert!(bezier(BZ0, 0.25) < 0.25, "ease in-out starts slow");
         let mut c = Project::new(1, vec![photo(1)]);
-        c.clips[0].keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 7, bz: [0.1, 0.9, 0.2, 1.1], wig: [0.05, 10.0, 3.0], cyc: [0.0, 0.0] });
+        c.clips[0].keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 7, bz: [0.1, 0.9, 0.2, 1.1], wig: [0.05, 10.0, 3.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] });
         let q = Project::from_json(&c.to_json()).expect("loads");
         assert_eq!((q.clips[0].keys[0].bz, q.clips[0].keys[0].wig), ([0.1, 0.9, 0.2, 1.1], [0.05, 10.0, 3.0]), "curve and wiggle survive save");
         let mut c = Project::new(1, vec![photo(1)]);
@@ -540,7 +552,7 @@ mod tests {
     #[test]
     fn old_keys_load_with_smooth_ease_and_full_opacity() {
         let mut p = Project::new(1, vec![photo(1)]);
-        p.clips[0].keys.push(Key { t: 0.5, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 0.4, ease: 6, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
+        p.clips[0].keys.push(Key { t: 0.5, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 0.4, ease: 6, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] });
         let mut v = p.to_json();
         // Projects saved before easing and opacity had 5 numbers per key.
         v["clips"][0]["keys"][0].as_array_mut().unwrap().truncate(5);
@@ -569,7 +581,7 @@ mod tests {
     #[test]
     fn keyframes_interpolate() {
         let mut c = Clip::new(photo(1));
-        c.keys = vec![Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }, Key { t: 2.0, x: 0.2, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }];
+        c.keys = vec![Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] }, Key { t: 2.0, x: 0.2, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] }];
         assert_eq!(transform(&c, 1.0, 0.56).scale, 1.5);
         assert_eq!(transform(&c, 5.0, 0.56).scale, 2.0);
         c.fade_out = true;
@@ -579,12 +591,12 @@ mod tests {
     #[test]
     fn auto_key() {
         let mut c = Clip::new(photo(1));
-        set_key(&mut c, Key { t: 1.0, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
-        set_key(&mut c, Key { t: 2.0, x: 0.3, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
+        set_key(&mut c, Key { t: 1.0, x: 0.1, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] });
+        set_key(&mut c, Key { t: 2.0, x: 0.3, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] });
         assert_eq!(c.keys.len(), 1, "static until a second key is added");
         assert!(toggle_key(&mut c, 2.5));
         assert_eq!(c.keys.len(), 2);
-        set_key(&mut c, Key { t: 1.5, x: 0.0, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
+        set_key(&mut c, Key { t: 1.5, x: 0.0, y: 0.0, scale: 2.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] });
         assert_eq!(c.keys.len(), 3);
         assert!(!toggle_key(&mut c, 1.5));
         assert_eq!(c.keys.len(), 2);
@@ -595,7 +607,7 @@ mod tests {
         let mut p = Project::new(42, vec![photo(1), video(2, 5.0)]);
         p.ratio = Ratio::R4x5;
         p.clips[1].filter = FILTERS[2].1;
-        p.clips[0].keys.push(Key { t: 1.0, x: 0.1, y: -0.1, scale: 1.2, rot: 0.3, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
+        p.clips[0].keys.push(Key { t: 1.0, x: 0.1, y: -0.1, scale: 1.2, rot: 0.3, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] });
         p.clips[0].fx.push(Fx::new(crate::fx::find("glow").unwrap()));
         p.clips[1].ai.faces.push((0.5, [0.5, 0.4, 0.2, 0.3]));
         p.overlays.push(Overlay::text(1.0));
@@ -615,7 +627,7 @@ mod tests {
 #[cfg(test)]
 mod place_tests {
     use super::*;
-    fn xf(fill: f32, pin: f32) -> Xform { Xform { pin, fill, over: 0.45, x: 0.0, y: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: 0.0, punch: 0.0 } }
+    fn xf(fill: f32, pin: f32) -> Xform { Xform { rx: 0.0, ry: 0.0, z: 0.0, pin, fill, over: 0.45, x: 0.0, y: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: 0.0, punch: 0.0 } }
     #[test]
     fn gepeng_fills_9x16() {
         // 1920x1080 clip in a 1080x1920 frame: 1080x607.5 centred at y=960.
@@ -635,7 +647,7 @@ mod place_tests {
 #[cfg(test)]
 mod cyclic_tests {
     use super::*;
-    fn k(n: f32, mode: f32) -> Key { Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 0, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [n, mode] } }
+    fn k(n: f32, mode: f32) -> Key { Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 0, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [n, mode], d3: [0.0, 0.0, 0.0] } }
     #[test]
     fn cyclic_repeats_and_bounces() {
         // Repeat x4, linear: a sawtooth that ends at the target.

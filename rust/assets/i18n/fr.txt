@@ -307,3 +307,22 @@ Audio ditambah	Audio ajouté
 Ke atas	Vers le haut
 Ulang	Répéter
 Siklik mati	Cyclique désactivé
+Font	Police
+Bawaan HP	Par défaut
+Impor font (.ttf/.otf)	Importer une police (.ttf/.otf)
+Font diimpor:	Police importée :
+Font tidak bisa dibaca	Police illisible
+Gagal mengunduh font — cek internet	Échec du téléchargement — vérifiez Internet
+Kamera 3D	Caméra 3D
+Zoom	Zoom
+Orbit	Orbite
+3D	3D
+Orbit X	Orbite X
+Orbit Y	Orbite Y
+Maju / mundur	Avancer / reculer
+Putar X	Rotation X
+Putar Y	Rotation Y
+Kedalaman	Profondeur
+Teks 3D	Texte 3D
+Ketebalan	Épaisseur
+Warna sisi	Couleur des côtés

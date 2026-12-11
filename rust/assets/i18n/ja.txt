@@ -307,3 +307,22 @@ Audio ditambah	オーディオを追加
 Ke atas	上へ
 Ulang	繰り返し
 Siklik mati	サイクルなし
+Font	フォント
+Bawaan HP	端末標準
+Impor font (.ttf/.otf)	フォントを読み込む (.ttf/.otf)
+Font diimpor:	フォントを読み込みました:
+Font tidak bisa dibaca	フォントを読めません
+Gagal mengunduh font — cek internet	ダウンロード失敗 — 通信を確認
+Kamera 3D	3Dカメラ
+Zoom	ズーム
+Orbit	軌道
+3D	3D
+Orbit X	軌道 X
+Orbit Y	軌道 Y
+Maju / mundur	前進 / 後退
+Putar X	回転 X
+Putar Y	回転 Y
+Kedalaman	奥行き
+Teks 3D	3Dテキスト
+Ketebalan	厚さ
+Warna sisi	側面の色

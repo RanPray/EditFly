@@ -307,3 +307,22 @@ Audio ditambah	ऑडियो जोड़ा गया
 Ke atas	ऊपर की ओर
 Ulang	दोहराएँ
 Siklik mati	चक्रीय बंद
+Font	फ़ॉन्ट
+Bawaan HP	फ़ोन डिफ़ॉल्ट
+Impor font (.ttf/.otf)	फ़ॉन्ट आयात (.ttf/.otf)
+Font diimpor:	फ़ॉन्ट आयात हुआ:
+Font tidak bisa dibaca	फ़ॉन्ट पढ़ा नहीं जा सका
+Gagal mengunduh font — cek internet	डाउनलोड विफल — इंटरनेट जाँचें
+Kamera 3D	3D कैमरा
+Zoom	ज़ूम
+Orbit	ऑर्बिट
+3D	3D
+Orbit X	ऑर्बिट X
+Orbit Y	ऑर्बिट Y
+Maju / mundur	आगे / पीछे
+Putar X	घुमाएँ X
+Putar Y	घुमाएँ Y
+Kedalaman	गहराई
+Teks 3D	3D टेक्स्ट
+Ketebalan	मोटाई
+Warna sisi	किनारे का रंग

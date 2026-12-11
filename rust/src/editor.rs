@@ -292,19 +292,19 @@ impl Gallery {
 /// Crop presets: label and ratio (0 = free, whole picture).
 const CROP_RATIOS: [(&str, f32, f32); 7] = [("Bebas", 0.0, 0.0), ("9:16", 9.0, 16.0), ("16:9", 16.0, 9.0), ("1:1", 1.0, 1.0), ("4:5", 4.0, 5.0), ("3:4", 3.0, 4.0), ("4:3", 4.0, 3.0)];
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker, Ai, Canvas, Music, Key, Crop }
+enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker, Ai, Canvas, Music, Key, Crop, Font }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
     Back, Export, Play, Undo, Redo, Tool(Tool), Deselect, KeyToggle, KeyPrev, KeyNext, KeyProp(usize), Ease(u8), Cyc(u8), KeyCopy, KeyPaste, CropRatio(usize), Flip(u8), Clip(usize), Fade(usize), Add, CloseSheet,
     Speed(f32), Dur(f32), Anim(usize), Filter(usize), Ratio(usize), Res(usize), Fps(usize), Mark, StartExport, Cancel, Blank,
     Overlay(usize), FxGroup(usize), FxAdd(usize), FxStack(usize), FxEdit(usize), FxOpt(usize, usize), FxColor(usize, usize), FxRemove, FxSave, FxImport,
-    TextType, TextStyle(usize), TextColor(usize), TextBold, Emoji(usize), Sticker(usize),
+    TextType, TextStyle(usize), TextColor(usize), TextBold, Emoji(usize), Sticker(usize), FontSheet, FontDefault, FontImport, FontUse(usize), FontGet(usize),
     AiFace(u8), AiCutout, AiUpscale, AiEnhance, AiScenes, AiReframe, AiZoom, Canvas(usize), Kind(usize), Music(usize), MusicOff, Audio(usize),
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Tool { EditClip, Add, Ratio, Split, Crop, Mute, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot }
+enum Tool { EditClip, Add, Ratio, Split, Crop, Mute, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot, Camera }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum SliderId { Speed, Dur, Bright, Contrast, Sat, Warm, Vig, Fx(usize), TextSize, FaceAmt, Cover, MusicIn, MusicStart, MusicLen, Key(usize), Bez(usize), Crop(usize) }
@@ -406,6 +406,11 @@ pub struct Editor {
     ai_wait: Option<(i64, Act)>,
     /// Soft keyboard height (dp), set by the app while typing.
     pub ime: f32,
+    /// Fonts in the fonts folder, and a catalog download in progress.
+    pub fonts: Vec<String>,
+    font_job: Option<(usize, std::sync::mpsc::Receiver<Result<String, String>>)>,
+    /// The keyframe sheet edits the 3D camera instead of the selected layer.
+    cam_mode: bool,
 }
 
 impl Editor {
@@ -416,7 +421,7 @@ impl Editor {
             touches: Vec::new(), gesture: Gesture::None, tools_scroll: 0.0, stage: Rect::default(), tl: Rect::default(), tools: Rect::default(), sheet_r: Rect::default(),
             hits: Vec::new(), sliders: Vec::new(), pressed: None, scale: 1.0, clock: 0.0, res: 1, fps: 1, mark: false,
             export: ExportState { progress: 0.0, running: false }, out: Vec::new(), dirty: false,
-            osel: None, fx_group: 0, fx_edit: 0, saved: crate::fx::builtin(), typing: false, kind: 0, cover: 0.0, music_list: None, ai_wait: None, ime: 0.0,
+            osel: None, fx_group: 0, fx_edit: 0, saved: crate::fx::builtin(), typing: false, kind: 0, cover: 0.0, music_list: None, ai_wait: None, ime: 0.0, fonts: crate::text::installed(), font_job: None, cam_mode: false,
         }
     }
 
@@ -432,20 +437,24 @@ impl Editor {
 
     /// Local time of the selected layer (clip or overlay) at the playhead.
     fn tgt_lt(&self) -> Option<f64> {
+        if self.cam_mode { return Some(self.t); }
         if let Some(o) = self.sel_ov() { return Some(self.t - self.p.overlays[o].start); }
         self.sel_clip().map(|ci| self.t - self.p.start_of(ci))
     }
     fn tgt_keys(&self) -> Option<&Vec<Key>> {
+        if self.cam_mode { return Some(&self.p.cam); }
         if let Some(o) = self.sel_ov() { return Some(&self.p.overlays[o].keys); }
         self.sel_clip().map(|ci| &self.p.clips[ci].keys)
     }
     fn tgt_keys_mut(&mut self) -> Option<&mut Vec<Key>> {
+        if self.cam_mode { return Some(&mut self.p.cam); }
         if let Some(o) = self.sel_ov() { return Some(&mut self.p.overlays[o].keys); }
         let ci = self.sel_clip()?;
         Some(&mut self.p.clips[ci].keys)
     }
     /// Timeline start of the selected layer.
     fn tgt_start(&self) -> Option<f64> {
+        if self.cam_mode { return Some(0.0); }
         if let Some(o) = self.sel_ov() { return Some(self.p.overlays[o].start); }
         self.sel_clip().map(|ci| self.p.start_of(ci))
     }
@@ -459,6 +468,12 @@ impl Editor {
         let ci = self.sel_clip()?;
         Some(&mut self.p.clips[ci].fx)
     }
+    /// A font file was imported: list it and use it on the selected text.
+    pub fn font_added(&mut self, f: &str) {
+        self.fonts = crate::text::installed();
+        if let Some(i) = self.fonts.iter().position(|x| x == f) { self.act(Act::FontUse(i)); }
+    }
+
     fn tgt_text(&mut self) -> Option<&mut project::TextStyle> {
         let o = self.sel_ov()?;
         match &mut self.p.overlays[o].kind { project::OKind::Text(t) => Some(t), _ => None }
@@ -571,6 +586,17 @@ impl Editor {
     pub fn update(&mut self, dt: f32) -> bool {
         self.clock += dt as f64;
         let mut m = self.sheet_open.step(dt) | self.tools_k.step(dt);
+        if let Some((i, rx)) = &self.font_job {
+            let i = *i;
+            if let Ok(r) = rx.try_recv() {
+                self.font_job = None;
+                match r {
+                    Ok(f) => { self.fonts = crate::text::installed(); self.act(Act::FontUse(self.fonts.iter().position(|x| *x == f).unwrap_or(0))); let _ = i; }
+                    Err(e) => self.out.push(Out::Toast(e)),
+                }
+            }
+            m = true;
+        }
         if self.playing {
             self.t += dt as f64;
             let d = self.p.duration();
@@ -816,6 +842,10 @@ impl Editor {
                     4 => k.op = (slider_value(r, x, 0.0, 1.0) * 100.0).round() / 100.0,
                     5 => k.wig[0] = (slider_value(r, x, 0.0, 0.3) * 1000.0).round() / 1000.0,
                     6 => k.wig[1] = slider_value(r, x, 0.0, 45.0).round(),
+                    8 => k.d3[0] = slider_value(r, x, if self.cam_mode { -90.0 } else { -180.0 }, if self.cam_mode { 90.0 } else { 180.0 }).round(),
+                    9 => k.d3[1] = slider_value(r, x, -180.0, 180.0).round(),
+                    10 if self.cam_mode => k.d3[2] = -(slider_value(r, x, -1.0, 1.0) * 100.0).round() / 100.0,
+                    10 => k.d3[2] = (slider_value(r, x, -1.0, 2.0) * 100.0).round() / 100.0,
                     _ => k.wig[2] = (slider_value(r, x, 0.2, 12.0) * 10.0).round() / 10.0,
                 }
                 self.apply_key(k);
@@ -876,6 +906,7 @@ impl Editor {
         self.sheet = Some(s);
         self.sheet_open.target = 1.0;
         self.playing = false;
+        self.cam_mode = false;
     }
 
     fn act(&mut self, a: Act) {
@@ -927,6 +958,15 @@ impl Editor {
             Act::TextType => if self.typing { self.type_done() } else { self.typing = true },
             Act::TextStyle(i) => { self.snap(); if let Some(t) = self.tgt_text() { t.style = i as u8; } }
             Act::TextColor(i) => { self.snap(); if let Some(t) = self.tgt_text() { t.color = project::TEXT_COLORS[i]; } }
+            Act::FontSheet => { self.fonts = crate::text::installed(); self.open_sheet(Sheet::Font); }
+            Act::FontDefault => { self.snap(); if let Some(t) = self.tgt_text() { t.font.clear(); } self.dirty = true; }
+            Act::FontImport => self.out.push(Out::Import),
+            Act::FontUse(i) => if let Some(f) = self.fonts.get(i).cloned() { self.snap(); if let Some(t) = self.tgt_text() { t.font = f; } self.dirty = true; },
+            Act::FontGet(i) => if self.font_job.is_none() {
+                let (tx, rx) = std::sync::mpsc::channel();
+                std::thread::spawn(move || { let _ = tx.send(crate::text::download(i)); });
+                self.font_job = Some((i, rx));
+            },
             Act::TextBold => { self.snap(); if let Some(t) = self.tgt_text() { t.bold = !t.bold; } }
             Act::Emoji(i) => { if let Some(t) = self.tgt_text() { if t.text.chars().count() < 200 { t.text.push_str(EMOJI[i]); } } self.dirty = true; }
             Act::Sticker(i) => {
@@ -1104,7 +1144,7 @@ impl Editor {
         if let Some(o) = self.sel_ov() {
             match t {
                 Tool::Delete => { self.snap(); self.p.overlays.remove(o); self.osel = None; }
-                Tool::Copy => { self.snap(); let mut c = self.p.overlays[o].clone(); c.keys.iter_mut().for_each(|k| k.y += 0.08); if c.keys.is_empty() { c.keys.push(Key { t: 0.0, x: 0.0, y: 0.08, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }); } self.p.overlays.push(c); self.osel = Some(self.p.overlays.len() - 1); }
+                Tool::Copy => { self.snap(); let mut c = self.p.overlays[o].clone(); c.keys.iter_mut().for_each(|k| k.y += 0.08); if c.keys.is_empty() { c.keys.push(Key { t: 0.0, x: 0.0, y: 0.08, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] }); } self.p.overlays.push(c); self.osel = Some(self.p.overlays.len() - 1); }
                 Tool::Key => { let _ = o; self.open_sheet(Sheet::Key); }
                 Tool::Effects => self.open_sheet(Sheet::Effects),
                 Tool::Anim => self.open_sheet(Sheet::Anim),
@@ -1133,6 +1173,7 @@ impl Editor {
             Tool::Canvas => self.open_sheet(Sheet::Canvas),
             Tool::Music => { if self.music_list.is_none() { self.out.push(Out::ListMusic); } self.open_sheet(Sheet::Music); }
             Tool::Preset => self.out.push(Out::SavePreset),
+            Tool::Camera => { self.sheet = Some(Sheet::Key); self.sheet_open.target = 1.0; self.playing = false; self.cam_mode = true; }
             Tool::Slot => match ci {
                 Some(i) => {
                     self.snap();
@@ -1243,7 +1284,7 @@ impl Editor {
             let (fw, fh) = (iw * k * scale, ih * k * scale);
             let mx = ((fw - sw) / 2.0).max(0.0) / sw;
             let my = ((fh - sh) / 2.0).max(0.0) / sh;
-            Key { t: lt, x: (-(f[0] - 0.5) * fw / sw).clamp(-mx, mx), y: (-(f[1] - 0.5) * fh / sh).clamp(-my, my), scale, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] }
+            Key { t: lt, x: (-(f[0] - 0.5) * fw / sw).clamp(-mx, mx), y: (-(f[1] - 0.5) * fh / sh).clamp(-my, my), scale, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] }
         };
         let face_on = c.ai.face;
         c.ai.face = 1; // face_at needs it on; restored below
@@ -1251,7 +1292,7 @@ impl Editor {
         let d = c.dur();
         if zoom {
             let end = d.min(3.0);
-            c.keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0] });
+            c.keys.push(Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: project::BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] });
             if let Some(f) = at(c, end) { c.keys.push(key(end, cover.max(1.0) * 1.6, f)); }
         } else {
             let mut t = 0.0;
@@ -1325,7 +1366,7 @@ impl Editor {
         // Phones: an open sheet pushes the preview up (CapCut style) instead of covering it.
         let open = if tablet || self.sheet.is_none() { 0.0 } else { self.sheet_open.x.clamp(0.0, 1.0) };
         // The keyframe sheet holds the graph editor, so it gets more room.
-        let sheet_h = if matches!(self.sheet, Some(Sheet::Key)) { (h * 0.76).clamp(300.0, 720.0) } else if matches!(self.sheet, Some(Sheet::Crop | Sheet::Effects | Sheet::FxEdit)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
+        let sheet_h = if matches!(self.sheet, Some(Sheet::Key | Sheet::Font)) { (h * 0.76).clamp(300.0, 720.0) } else if matches!(self.sheet, Some(Sheet::Crop | Sheet::Effects | Sheet::FxEdit)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
         let sheet_top = h - bottom - 8.0 - sheet_h;
         let area_bottom = (self.tl.y - ctl_h - 4.0) * (1.0 - open) + (sheet_top - 10.0) * open;
         let area = Rect::new(16.0, head, w - panel_w - 32.0, area_bottom - head);
@@ -1583,7 +1624,7 @@ impl Editor {
             vec![
                 ("scissors", "Edit", Tool::EditClip), ("music", "Audio", Tool::Music), ("type", "Teks", Tool::Text), ("smile", "Stiker", Tool::Sticker),
                 ("wand-sparkles", "Efek", Tool::Effects), ("palette", "Filter", Tool::Filter), ("proportions", "Rasio", Tool::Ratio), ("layers", "Kanvas", Tool::Canvas),
-                ("plus", "Tambah", Tool::Add), ("save", "Simpan .preset", Tool::Preset),
+                ("video", "Kamera 3D", Tool::Camera), ("plus", "Tambah", Tool::Add), ("save", "Simpan .preset", Tool::Preset),
             ]
         }
     }
@@ -1666,7 +1707,7 @@ impl Editor {
     fn sheet_ui(&mut self, d: &mut Draw, th: &mut Thumbs, tablet: bool) {
         let open = self.sheet_open.x.clamp(0.0, 1.2);
         if open < 0.01 {
-            if self.sheet_open.target == 0.0 { self.sheet = None; }
+            if self.sheet_open.target == 0.0 { self.sheet = None; self.cam_mode = false; }
             return;
         }
         let Some(sheet) = self.sheet else { return };
@@ -1683,7 +1724,7 @@ impl Editor {
         let fx_name = self.tgt_fx().and_then(|l| l.get(fe).map(|f| f.spec().name)).unwrap_or("Efek");
         let title = match sheet {
             Sheet::Speed => "Kecepatan", Sheet::Anim => "Animasi", Sheet::Filter => "Filter", Sheet::Ratio => "Rasio", Sheet::Export => "Ekspor",
-            Sheet::Effects => "Efek", Sheet::FxEdit => fx_name, Sheet::Text => "Teks", Sheet::Sticker => "Stiker", Sheet::Ai => "AI di HP", Sheet::Canvas => "Kanvas", Sheet::Music => "Musik", Sheet::Key => "Keyframe", Sheet::Crop => "Pangkas",
+            Sheet::Effects => "Efek", Sheet::FxEdit => fx_name, Sheet::Text => "Teks", Sheet::Sticker => "Stiker", Sheet::Ai => "AI di HP", Sheet::Canvas => "Kanvas", Sheet::Music => "Musik", Sheet::Key => if self.cam_mode { "Kamera 3D" } else { "Keyframe" }, Sheet::Crop => "Pangkas", Sheet::Font => "Font",
         };
         let title = crate::i18n::tr(title);
         let photo = self.sel_clip().map(|i| !self.p.clips[i].item.video).unwrap_or(false);
@@ -1895,7 +1936,38 @@ impl Editor {
                 slider(d, sr, crate::i18n::tr("Ukuran"), &format!("{:.0}", t.size * 100.0), t.size, 0.03, 0.3, None, a);
                 self.sliders.push((Rect::new(sr.x, sr.y + 10.0, sr.w, 36.0), SliderId::TextSize));
                 y += 54.0;
+                // Font row: opens the font list (downloads and imports, like CapCut).
+                let fname = if t.font.is_empty() { crate::i18n::tr("Bawaan HP").to_string() } else { t.font.rsplit_once('.').map(|x| x.0).unwrap_or(&t.font).to_string() };
+                d.rect(Layer::Over, x0, y, iw, 40.0, 12.0, rgba(0xFFFFFF, 0.08 * a));
+                d.icon(Layer::Over, "type", x0 + 10.0, y + 10.0, 20.0, white);
+                d.text(Layer::Over, x0 + 40.0, y + 12.0, 13.5, FontW::Bold, white, &format!("{}: {fname}", crate::i18n::tr("Font")));
+                d.icon(Layer::Over, "chevron-right", x0 + iw - 30.0, y + 10.0, 20.0, rgba(MUTED, a));
+                self.hits.push((Rect::new(x0, y, iw, 40.0), Act::FontSheet));
+                y += 50.0;
                 self.emoji_grid(d, th, x0, y, iw, r.y + r.h - 8.0, a, true);
+            }
+            Sheet::Font => {
+                let cur = self.sel_ov().and_then(|o| match &self.p.overlays[o].kind { project::OKind::Text(t) => Some(t.font.clone()), _ => None }).unwrap_or_default();
+                let items = vec![(crate::i18n::tr("Bawaan HP").to_string(), cur.is_empty(), Act::FontDefault), (crate::i18n::tr("Impor font (.ttf/.otf)").to_string(), false, Act::FontImport)];
+                y = chips(d, &mut self.hits, y, items) + 4.0;
+                // Installed fonts first, then the catalog ones still to download; two columns.
+                let mut tiles: Vec<(String, bool, bool, Act)> = self.fonts.iter().enumerate().map(|(i, f)| (f.rsplit_once('.').map(|x| x.0).unwrap_or(f).to_string(), *f == cur, true, Act::FontUse(i))).collect();
+                for (i, (name, _)) in crate::text::CATALOG.iter().enumerate() {
+                    if !self.fonts.contains(&crate::text::catalog_file(i)) { tiles.push((name.to_string(), false, false, Act::FontGet(i))); }
+                }
+                let busy = self.font_job.as_ref().map(|j| j.0);
+                let cw = (iw - 8.0) / 2.0;
+                for (k, (name, on, have, act)) in tiles.iter().enumerate() {
+                    let (cx, cy) = (x0 + (k % 2) as f32 * (cw + 8.0), y + (k / 2) as f32 * 44.0);
+                    if cy + 38.0 > r.y + r.h - 6.0 { break; }
+                    d.rect(Layer::Over, cx, cy, cw, 38.0, 12.0, if *on { rgba(LIME, 0.22 * a) } else { rgba(0xFFFFFF, 0.07 * a) });
+                    let nm: String = name.chars().take(18).collect();
+                    d.text(Layer::Over, cx + 12.0, cy + 11.0, 13.0, FontW::Bold, if *on { rgba(LIME, a) } else if *have { white } else { rgba(0xFFFFFF, 0.7 * a) }, &nm);
+                    let ic = if *have { if *on { "check" } else { "" } } else if busy == Some(match act { Act::FontGet(i) => *i, _ => usize::MAX }) { "" } else { "download" };
+                    if !ic.is_empty() { d.icon(Layer::Over, ic, cx + cw - 28.0, cy + 10.0, 18.0, rgba(if *on { LIME } else { MUTED }, a)); }
+                    if !*have && busy == Some(match act { Act::FontGet(i) => *i, _ => usize::MAX }) { d.text(Layer::Over, cx + cw - 30.0, cy + 10.0, 14.0, FontW::Bold, rgba(LIME, a), "…"); }
+                    self.hits.push((Rect::new(cx, cy, cw, 38.0), *act));
+                }
             }
             Sheet::Sticker => self.emoji_grid(d, th, x0, y, iw, r.y + r.h - 8.0, a, false),
             Sheet::Ai => if let Some(ci) = ci {
@@ -1982,14 +2054,26 @@ impl Editor {
                 }
                 d.text(Layer::Over, x0, y + 44.0, 11.5, FontW::Bold, rgba(MUTED, a), &info);
                 y += 70.0;
-                let props = ["Posisi", "Skala", "Rotasi", "Opasitas", "Wiggle"];
-                let items = props.iter().enumerate().map(|(i, l)| (crate::i18n::tr(l).to_string(), self.key_prop == i, Act::KeyProp(i))).collect();
+                // The camera has no opacity or wiggle; its 3D tab orbits instead of tilting a layer.
+                let props: &[(&str, usize)] = if self.cam_mode { &[("Geser", 0), ("Zoom", 1), ("Putar", 2), ("Orbit", 5)] } else { &[("Posisi", 0), ("Skala", 1), ("Rotasi", 2), ("Opasitas", 3), ("Wiggle", 4), ("3D", 5)] };
+                if !props.iter().any(|p| p.1 == self.key_prop) { self.key_prop = 0; }
+                let items = props.iter().map(|(l, i)| (crate::i18n::tr(l).to_string(), self.key_prop == *i, Act::KeyProp(*i))).collect();
                 y = chips(d, &mut self.hits, y, items) + 2.0;
                 let rows: Vec<(&str, String, f32, f32, f32, Option<f32>, usize)> = match self.key_prop {
                     0 => vec![("Posisi X", format!("{:+.2}", k.x), k.x, -1.0, 1.0, Some(0.0), 0), ("Posisi Y", format!("{:+.2}", k.y), k.y, -1.0, 1.0, Some(0.0), 1)],
                     1 => vec![("Skala", format!("{:.2}x", k.scale), k.scale, 0.1, 4.0, Some(1.0), 2)],
                     2 => vec![("Rotasi", format!("{:.0}°", k.rot.to_degrees()), k.rot.to_degrees(), -180.0, 180.0, Some(0.0), 3)],
                     3 => vec![("Opasitas", format!("{:.0}%", k.op * 100.0), k.op, 0.0, 1.0, None, 4)],
+                    5 if self.cam_mode => vec![
+                        ("Orbit X", format!("{:.0}°", k.d3[0]), k.d3[0], -90.0, 90.0, Some(0.0), 8),
+                        ("Orbit Y", format!("{:.0}°", k.d3[1]), k.d3[1], -180.0, 180.0, Some(0.0), 9),
+                        ("Maju / mundur", format!("{:+.2}", -k.d3[2]), -k.d3[2], -1.0, 1.0, Some(0.0), 10),
+                    ],
+                    5 => vec![
+                        ("Putar X", format!("{:.0}°", k.d3[0]), k.d3[0], -180.0, 180.0, Some(0.0), 8),
+                        ("Putar Y", format!("{:.0}°", k.d3[1]), k.d3[1], -180.0, 180.0, Some(0.0), 9),
+                        ("Kedalaman", format!("{:+.2}", k.d3[2]), k.d3[2], -1.0, 2.0, Some(0.0), 10),
+                    ],
                     _ => vec![
                         ("Goyang posisi", format!("{:.0}%", k.wig[0] * 100.0), k.wig[0], 0.0, 0.3, None, 5),
                         ("Goyang rotasi", format!("{:.0}°", k.wig[1]), k.wig[1], 0.0, 45.0, None, 6),

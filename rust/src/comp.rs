@@ -21,8 +21,16 @@ pub struct Uni {
     pub fx: [[f32; 4]; 32],
     /// Texture window x, y, w, h (w = 0: whole picture); crop and mirror.
     pub crop: [f32; 4],
+    /// 3D: rotate X, rotate Y (radians), depth z (pixels), focal length (pixels; 0: flat).
+    pub p3: [f32; 4],
+    /// Camera: orbit X, orbit Y (radians), zoom (0: 1), roll (radians).
+    pub cam: [f32; 4],
+    /// Camera pan x, y and dolly (pixels); extra depth along the layer's own normal (extrusion).
+    pub cam2: [f32; 4],
+    /// Tint towards rgb by w (extruded sides).
+    pub side: [f32; 4],
 }
-const STRIDE: u64 = 768; // size_of::<Uni>() = 656, rounded up to the 256-byte uniform offset alignment
+const STRIDE: u64 = 768; // size_of::<Uni>() = 720, rounded up to the 256-byte uniform offset alignment
 
 #[derive(Clone)]
 pub struct DrawLayer {

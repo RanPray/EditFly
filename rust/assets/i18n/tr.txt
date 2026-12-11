@@ -307,3 +307,22 @@ Audio ditambah	Ses eklendi
 Ke atas	Yukarı
 Ulang	Tekrarla
 Siklik mati	Döngü kapalı
+Font	Yazı tipi
+Bawaan HP	Telefon varsayılanı
+Impor font (.ttf/.otf)	Yazı tipi içe aktar (.ttf/.otf)
+Font diimpor:	Yazı tipi içe aktarıldı:
+Font tidak bisa dibaca	Yazı tipi okunamadı
+Gagal mengunduh font — cek internet	İndirilemedi — interneti kontrol et
+Kamera 3D	3D Kamera
+Zoom	Yakınlaştır
+Orbit	Yörünge
+3D	3D
+Orbit X	Yörünge X
+Orbit Y	Yörünge Y
+Maju / mundur	İleri / geri
+Putar X	Döndür X
+Putar Y	Döndür Y
+Kedalaman	Derinlik
+Teks 3D	3D Metin
+Ketebalan	Kalınlık
+Warna sisi	Yan rengi

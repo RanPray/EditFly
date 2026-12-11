@@ -307,3 +307,22 @@ Audio ditambah	Audio hinzugefügt
 Ke atas	Nach oben
 Ulang	Wiederholen
 Siklik mati	Zyklisch aus
+Font	Schrift
+Bawaan HP	Standard
+Impor font (.ttf/.otf)	Schrift importieren (.ttf/.otf)
+Font diimpor:	Schrift importiert:
+Font tidak bisa dibaca	Schrift nicht lesbar
+Gagal mengunduh font — cek internet	Download fehlgeschlagen — Internet prüfen
+Kamera 3D	3D-Kamera
+Zoom	Zoom
+Orbit	Orbit
+3D	3D
+Orbit X	Orbit X
+Orbit Y	Orbit Y
+Maju / mundur	Vor / zurück
+Putar X	Drehen X
+Putar Y	Drehen Y
+Kedalaman	Tiefe
+Teks 3D	3D-Text
+Ketebalan	Dicke
+Warna sisi	Seitenfarbe

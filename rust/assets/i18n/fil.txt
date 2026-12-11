@@ -307,3 +307,22 @@ Audio ditambah	Naidagdag ang audio
 Ke atas	Pataas
 Ulang	Ulitin
 Siklik mati	Cyclic off
+Font	Font
+Bawaan HP	Default ng phone
+Impor font (.ttf/.otf)	Mag-import ng font (.ttf/.otf)
+Font diimpor:	Na-import ang font:
+Font tidak bisa dibaca	Hindi mabasa ang font
+Gagal mengunduh font — cek internet	Bigo ang pag-download — tingnan ang internet
+Kamera 3D	3D Camera
+Zoom	Zoom
+Orbit	Orbit
+3D	3D
+Orbit X	Orbit X
+Orbit Y	Orbit Y
+Maju / mundur	Lapit / layo
+Putar X	Ikot X
+Putar Y	Ikot Y
+Kedalaman	Lalim
+Teks 3D	3D Text
+Ketebalan	Kapal
+Warna sisi	Kulay ng gilid

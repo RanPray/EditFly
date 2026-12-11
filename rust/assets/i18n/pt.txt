@@ -307,3 +307,22 @@ Audio ditambah	Áudio adicionado
 Ke atas	Para cima
 Ulang	Repetir
 Siklik mati	Cíclico desligado
+Font	Fonte
+Bawaan HP	Do telemóvel
+Impor font (.ttf/.otf)	Importar fonte (.ttf/.otf)
+Font diimpor:	Fonte importada:
+Font tidak bisa dibaca	Não é possível ler a fonte
+Gagal mengunduh font — cek internet	Falha no download — verifique a internet
+Kamera 3D	Câmara 3D
+Zoom	Zoom
+Orbit	Órbita
+3D	3D
+Orbit X	Órbita X
+Orbit Y	Órbita Y
+Maju / mundur	Aproximar / afastar
+Putar X	Rodar X
+Putar Y	Rodar Y
+Kedalaman	Profundidade
+Teks 3D	Texto 3D
+Ketebalan	Espessura
+Warna sisi	Cor lateral

@@ -307,3 +307,22 @@ Audio ditambah	오디오 추가됨
 Ke atas	위로
 Ulang	반복
 Siklik mati	순환 끄기
+Font	글꼴
+Bawaan HP	기본 글꼴
+Impor font (.ttf/.otf)	글꼴 가져오기 (.ttf/.otf)
+Font diimpor:	글꼴 가져옴:
+Font tidak bisa dibaca	글꼴을 읽을 수 없음
+Gagal mengunduh font — cek internet	다운로드 실패 — 인터넷 확인
+Kamera 3D	3D 카메라
+Zoom	줌
+Orbit	궤도
+3D	3D
+Orbit X	궤도 X
+Orbit Y	궤도 Y
+Maju / mundur	앞 / 뒤
+Putar X	회전 X
+Putar Y	회전 Y
+Kedalaman	깊이
+Teks 3D	3D 텍스트
+Ketebalan	두께
+Warna sisi	측면 색

@@ -307,3 +307,22 @@ Audio ditambah	Đã thêm âm thanh
 Ke atas	Lên trên
 Ulang	Lặp lại
 Siklik mati	Tắt chu kỳ
+Font	Phông chữ
+Bawaan HP	Mặc định máy
+Impor font (.ttf/.otf)	Nhập phông (.ttf/.otf)
+Font diimpor:	Đã nhập phông:
+Font tidak bisa dibaca	Không đọc được phông
+Gagal mengunduh font — cek internet	Tải phông thất bại — kiểm tra mạng
+Kamera 3D	Camera 3D
+Zoom	Thu phóng
+Orbit	Quỹ đạo
+3D	3D
+Orbit X	Quỹ đạo X
+Orbit Y	Quỹ đạo Y
+Maju / mundur	Tiến / lùi
+Putar X	Xoay X
+Putar Y	Xoay Y
+Kedalaman	Độ sâu
+Teks 3D	Chữ 3D
+Ketebalan	Độ dày
+Warna sisi	Màu cạnh

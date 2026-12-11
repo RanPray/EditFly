@@ -12,6 +12,10 @@ struct L {
     face2: vec4<f32>,  // mode (0 blur, 1 mosaic), amount, 0, 0
     fx: array<vec4<f32>, 32>,
     crop: vec4<f32>,   // texture window x, y, w, h (w = 0: whole); negative size mirrors
+    p3: vec4<f32>,     // rotate x, rotate y (radians), depth z (pixels), focal length (0: flat)
+    cam: vec4<f32>,    // camera orbit x, orbit y (radians), zoom (0: 1), roll
+    cam2: vec4<f32>,   // camera pan x, y, dolly (pixels), extra depth along the layer normal
+    side: vec4<f32>,   // tint towards rgb by w (extruded sides)
 };
 
 @group(0) @binding(0) var<uniform> u: L;
@@ -20,6 +24,9 @@ struct L {
 @group(0) @binding(3) var mask_tex: texture_2d<f32>;
 
 struct V { @builtin(position) pos: vec4<f32>, @location(0) uv: vec2<f32> };
+
+fn rot_x(v: vec3<f32>, a: f32) -> vec3<f32> { let c = cos(a); let s = sin(a); return vec3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); }
+fn rot_y(v: vec3<f32>, a: f32) -> vec3<f32> { let c = cos(a); let s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
 
 @vertex
 fn vs(@builtin(vertex_index) vi: u32) -> V {
@@ -31,9 +38,22 @@ fn vs(@builtin(vertex_index) vi: u32) -> V {
     let lp = (c - 0.5) * (size + 2.0 * m);
     let cs = cos(u.xf2.x);
     let sn = sin(u.xf2.x);
-    let p = u.xf.xy + vec2(lp.x * cs - lp.y * sn, lp.x * sn + lp.y * cs);
+    // Layer in 3D: z rotation, then X and Y tilt, then its depth. Pixels, y down, z away from the viewer.
+    let v = rot_y(rot_x(vec3(lp.x * cs - lp.y * sn, lp.x * sn + lp.y * cs, u.cam2.w), u.p3.x), u.p3.y);
+    let half = u.outp.xy * 0.5;
+    var w = vec3(u.xf.xy - half, u.p3.z) + v - u.cam2.xyz;
+    // Camera roll and orbit around the stage centre.
+    let cr = cos(-u.cam.w);
+    let sr = sin(-u.cam.w);
+    w = rot_x(rot_y(vec3(w.x * cr - w.y * sr, w.x * sr + w.y * cr, w.z), -u.cam.y), -u.cam.x);
+    // Perspective; with nothing 3D set this is the flat placement (z = 0, w = 1).
+    let f = max(u.p3.w, 1.0);
+    let zoom = select(u.cam.z, 1.0, u.cam.z <= 0.0);
+    let zz = max(w.z + f, f * 0.02);
+    let p = w.xy * (f * zoom / zz) + half;
+    let ww = zz / f;
     var o: V;
-    o.pos = vec4(p.x / u.outp.x * 2.0 - 1.0, 1.0 - p.y / u.outp.y * 2.0, 0.0, 1.0);
+    o.pos = vec4((p.x / u.outp.x * 2.0 - 1.0) * ww, (1.0 - p.y / u.outp.y * 2.0) * ww, 0.0, ww);
     o.uv = lp / max(size, vec2(1.0)) + 0.5;
     return o;
 }
@@ -259,5 +279,6 @@ fn fs(in: V) -> @location(0) vec4<f32> {
         c = vec4(rgb * c.a, c.a);
     }
     c = vec4(mix(c.rgb, vec3(c.a), u.xf2.z), c.a);
+    c = vec4(mix(c.rgb, u.side.rgb * c.a, u.side.w), c.a);
     return c * u.xf2.y;
 }

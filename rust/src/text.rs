@@ -30,7 +30,10 @@ fn style(t: &TextStyle, px: f32) -> Image {
         3 => (dark, Some(t.color)),                                             // highlighter
         _ => (t.color, None),
     };
-    let g = glyphs(text, px, t.bold, fg);
+    let g = match font_bytes(&t.font) {
+        Some(f) => ab_glyph::FontRef::try_from_slice(&f).map(|font| draw_lines(&font, text, px, t.bold, fg)).unwrap_or_else(|_| glyphs(text, px, t.bold, fg)),
+        None => glyphs(text, px, t.bold, fg),
+    };
     let m = (px * 0.35) as u32;
     let mut out = pad(g, m);
     match t.style {
@@ -63,6 +66,23 @@ fn style(t: &TextStyle, px: f32) -> Image {
             under(&mut out, &glow, t.color, 1.0);
             // White-hot core.
             for p in out.rgba.chunks_mut(4) { for i in 0..3 { p[i] = (p[i] as f32 * 0.55 + 255.0 * 0.45) as u8; } }
+        }
+        6 => {
+            // Glass (HyperOS lock-screen clock): see-through tinted body, bright rim, sheen from the top.
+            let mut inv = out.clone();
+            for p in inv.rgba.chunks_mut(4) { p[3] = 255 - p[3]; }
+            let outer = dilate(&inv, (px * 0.045).max(1.0));
+            let c = crate::fx::rgb(t.color);
+            let h = out.h as f32;
+            for (i, p) in out.rgba.chunks_mut(4).enumerate() {
+                let a = p[3] as f32 / 255.0;
+                if a <= 0.0 { continue; }
+                let rim = (a - (1.0 - outer.rgba[i * 4 + 3] as f32 / 255.0)).clamp(0.0, 1.0);
+                let g = 1.0 - (i as u32 / out.w) as f32 / h;
+                let w = (rim * 0.7 + 0.3 * g * g).min(1.0);
+                for k in 0..3 { p[k] = ((c[k] + (1.0 - c[k]) * w) * 255.0) as u8; }
+                p[3] = ((a * (0.3 + 0.15 * g) + rim * 0.65).min(1.0) * 255.0) as u8;
+            }
         }
         _ => {}
     }
@@ -191,38 +211,120 @@ fn emoji_desktop(text: &str, px: f32) -> Option<Image> {
 }
 
 fn glyphs_inter(text: &str, px: f32, bold: bool, color: u32) -> Image {
+    let font = ab_glyph::FontRef::try_from_slice(if bold { crate::atlas::INTER_BLACK } else { crate::atlas::INTER_BOLD }).expect("bundled font");
+    draw_lines(&font, text, px, bold, color)
+}
+
+/// Lines in `font`; characters it lacks come from the bundled Inter.
+fn draw_lines<F: ab_glyph::Font>(font: &F, text: &str, px: f32, bold: bool, color: u32) -> Image {
     use ab_glyph::{Font, FontRef, PxScale, ScaleFont};
-    let font = FontRef::try_from_slice(if bold { crate::atlas::INTER_BLACK } else { crate::atlas::INTER_BOLD }).expect("bundled font");
-    let sf = font.as_scaled(PxScale::from(px));
+    let fb = FontRef::try_from_slice(if bold { crate::atlas::INTER_BLACK } else { crate::atlas::INTER_BOLD }).expect("bundled font");
+    let (sf, sb) = (font.as_scaled(PxScale::from(px)), fb.as_scaled(PxScale::from(px)));
+    let own = |ch: char| ch.is_whitespace() || font.glyph_id(ch).0 != 0;
+    let adv = |ch: char| if own(ch) { sf.h_advance(sf.glyph_id(ch)) } else { sb.h_advance(sb.glyph_id(ch)) };
     let lines: Vec<&str> = text.split('\n').collect();
     let line_h = (sf.ascent() - sf.descent()) * 1.1;
-    let widths: Vec<f32> = lines.iter().map(|l| l.chars().map(|c| sf.h_advance(sf.glyph_id(c))).sum()).collect();
+    let widths: Vec<f32> = lines.iter().map(|l| l.chars().map(adv).sum()).collect();
     let w = widths.iter().cloned().fold(1.0, f32::max).ceil() as u32 + 2;
     let h = (line_h * lines.len() as f32).ceil() as u32 + 2;
     let mut rgba = vec![0u8; (w * h * 4) as usize];
     let c = crate::fx::rgb(color);
+    let mut plot = |o: ab_glyph::OutlinedGlyph| {
+        let b = o.px_bounds();
+        o.draw(|gx, gy, cov| {
+            let (x, y) = (b.min.x as i32 + gx as i32, b.min.y as i32 + gy as i32);
+            if x < 0 || y < 0 || x >= w as i32 || y >= h as i32 { return; }
+            let i = ((y as u32 * w + x as u32) * 4) as usize;
+            let a = (rgba[i + 3] as f32 / 255.0).max(cov);
+            for k in 0..3 { rgba[i + k] = (c[k] * 255.0) as u8; }
+            rgba[i + 3] = (a * 255.0) as u8;
+        });
+    };
     for (li, line) in lines.iter().enumerate() {
         let mut pen = (w as f32 - widths[li]) / 2.0;
         let base = 1.0 + li as f32 * line_h + sf.ascent();
         for ch in line.chars() {
-            let id = sf.glyph_id(ch);
-            let g = id.with_scale_and_position(PxScale::from(px), ab_glyph::point(pen, base));
-            if let Some(o) = font.outline_glyph(g) {
-                let b = o.px_bounds();
-                o.draw(|gx, gy, cov| {
-                    let (x, y) = (b.min.x as i32 + gx as i32, b.min.y as i32 + gy as i32);
-                    if x < 0 || y < 0 || x >= w as i32 || y >= h as i32 { return; }
-                    let i = ((y as u32 * w + x as u32) * 4) as usize;
-                    let a = (rgba[i + 3] as f32 / 255.0).max(cov);
-                    for k in 0..3 { rgba[i + k] = (c[k] * 255.0) as u8; }
-                    rgba[i + 3] = (a * 255.0) as u8;
-                });
-            }
-            pen += sf.h_advance(id);
+            let pos = ab_glyph::point(pen, base);
+            let o = if own(ch) { font.outline_glyph(font.glyph_id(ch).with_scale_and_position(px, pos)) } else { fb.outline_glyph(fb.glyph_id(ch).with_scale_and_position(px, pos)) };
+            if let Some(o) = o { plot(o); }
+            pen += adv(ch);
         }
     }
     Image { w, h, rgba }
 }
+
+/// Free fonts (Google Fonts, SIL OFL / Apache) offered for download, like CapCut's font list:
+/// display name, path in github.com/google/fonts.
+pub const CATALOG: [(&str, &str); 20] = [
+    ("Anton", "ofl/anton/Anton-Regular.ttf"), ("Bebas Neue", "ofl/bebasneue/BebasNeue-Regular.ttf"),
+    ("Montserrat", "ofl/montserrat/Montserrat%5Bwght%5D.ttf"), ("Poppins Black", "ofl/poppins/Poppins-Black.ttf"),
+    ("Oswald", "ofl/oswald/Oswald%5Bwght%5D.ttf"), ("Archivo Black", "ofl/archivoblack/ArchivoBlack-Regular.ttf"),
+    ("Bangers", "ofl/bangers/Bangers-Regular.ttf"), ("Luckiest Guy", "apache/luckiestguy/LuckiestGuy-Regular.ttf"),
+    ("Bungee", "ofl/bungee/Bungee-Regular.ttf"), ("Righteous", "ofl/righteous/Righteous-Regular.ttf"),
+    ("Pacifico", "ofl/pacifico/Pacifico-Regular.ttf"), ("Lobster", "ofl/lobster/Lobster-Regular.ttf"),
+    ("Dancing Script", "ofl/dancingscript/DancingScript%5Bwght%5D.ttf"), ("Great Vibes", "ofl/greatvibes/GreatVibes-Regular.ttf"),
+    ("Caveat", "ofl/caveat/Caveat%5Bwght%5D.ttf"), ("Permanent Marker", "apache/permanentmarker/PermanentMarker-Regular.ttf"),
+    ("Playfair Display", "ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"), ("Shrikhand", "ofl/shrikhand/Shrikhand-Regular.ttf"),
+    ("Monoton", "ofl/monoton/Monoton-Regular.ttf"), ("Press Start 2P", "ofl/pressstart2p/PressStart2P-Regular.ttf"),
+];
+
+pub fn fonts_dir() -> std::path::PathBuf { crate::data_dir().join("fonts") }
+
+/// A font file name safe to join to the fonts folder: no path parts, `.ttf` or `.otf`.
+pub fn safe_font(s: &str) -> String {
+    let n: String = s.chars().filter(|c| c.is_alphanumeric() || " _-.".contains(*c)).take(60).collect();
+    let n = n.trim_start_matches('.').to_string();
+    if n.to_lowercase().ends_with(".ttf") || n.to_lowercase().ends_with(".otf") { n } else { String::new() }
+}
+
+/// Font files in the fonts folder, sorted.
+pub fn installed() -> Vec<String> {
+    let mut v: Vec<String> = std::fs::read_dir(fonts_dir()).map(|d| d.filter_map(|e| e.ok()?.file_name().into_string().ok()).filter(|n| !safe_font(n).is_empty()).collect()).unwrap_or_default();
+    v.sort();
+    v
+}
+
+/// The font's bytes, loaded once.
+fn font_bytes(name: &str) -> Option<std::sync::Arc<Vec<u8>>> {
+    use std::collections::HashMap;
+    use std::sync::{Arc, Mutex, OnceLock};
+    if name.is_empty() || safe_font(name) != name { return None; }
+    static CACHE: OnceLock<Mutex<HashMap<String, Arc<Vec<u8>>>>> = OnceLock::new();
+    let mut c = CACHE.get_or_init(Default::default).lock().ok()?;
+    if let Some(b) = c.get(name) { return Some(b.clone()); }
+    let b = Arc::new(std::fs::read(fonts_dir().join(name)).ok()?);
+    c.insert(name.to_string(), b.clone());
+    Some(b)
+}
+
+pub fn is_font(bytes: &[u8]) -> bool { bytes.starts_with(&[0, 1, 0, 0]) || bytes.starts_with(b"OTTO") || bytes.starts_with(b"true") }
+
+/// Saves a font after checking it parses; returns its file name.
+pub fn install(name: &str, bytes: &[u8]) -> Result<String, String> {
+    if bytes.len() > 20 << 20 || !is_font(bytes) || ab_glyph::FontRef::try_from_slice(bytes).is_err() { return Err(crate::i18n::tr("Font tidak bisa dibaca").into()); }
+    let stem = std::path::Path::new(name).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let ext = if bytes.starts_with(b"OTTO") { "otf" } else { "ttf" };
+    let file = safe_font(&format!("{stem}.{ext}"));
+    if file.len() < 5 { return Err(crate::i18n::tr("Font tidak bisa dibaca").into()); }
+    std::fs::create_dir_all(fonts_dir()).map_err(|e| e.to_string())?;
+    std::fs::write(fonts_dir().join(&file), bytes).map_err(|e| e.to_string())?;
+    Ok(file)
+}
+
+/// Downloads catalog font `i` (blocking: call off the UI thread).
+pub fn download(i: usize) -> Result<String, String> {
+    let (name, path) = CATALOG.get(i).ok_or("?")?;
+    let url = format!("https://raw.githubusercontent.com/google/fonts/main/{path}");
+    #[cfg(target_os = "android")]
+    let bytes = crate::android::http_bytes(&url);
+    #[cfg(not(target_os = "android"))]
+    let bytes = std::process::Command::new("curl").args(["-sfL", "--max-time", "30", &url]).output().ok().filter(|o| o.status.success()).map(|o| o.stdout);
+    let bytes = bytes.ok_or_else(|| crate::i18n::tr("Gagal mengunduh font — cek internet").to_string())?;
+    install(name, &bytes)
+}
+
+/// The catalog entry's file name once downloaded.
+pub fn catalog_file(i: usize) -> String { safe_font(&format!("{}.ttf", CATALOG[i].0)) }
 
 #[cfg(test)]
 mod tests {
@@ -230,12 +332,14 @@ mod tests {
 
     #[test]
     fn styles_render() {
-        for style in 0..6 {
-            let t = TextStyle { text: "Hi\nEditFly".into(), size: 0.1, color: 0xC8FF2E, style, bold: true };
+        for style in 0..7 {
+            let t = TextStyle { text: "Hi\nEditFly".into(), size: 0.1, color: 0xC8FF2E, style, bold: true, font: String::new() };
             let img = raster(&OKind::Text(t), 40.0);
             assert!(img.w > 40 && img.h > 60);
             assert!(img.rgba.chunks(4).any(|p| p[3] > 200), "style {style} drew nothing");
         }
+        assert_eq!(safe_font("../x.ttf"), "x.ttf");
+        assert_eq!(safe_font("a/b.exe"), "");
         let a = key(&OKind::Sticker("🔥".into()), 64);
         assert_ne!(a, key(&OKind::Sticker("🔥".into()), 65));
     }

@@ -307,3 +307,22 @@ Audio ditambah	เพิ่มเสียงแล้ว
 Ke atas	ขึ้นบน
 Ulang	วนซ้ำ
 Siklik mati	ปิดวนรอบ
+Font	ฟอนต์
+Bawaan HP	ค่าเริ่มต้นเครื่อง
+Impor font (.ttf/.otf)	นำเข้าฟอนต์ (.ttf/.otf)
+Font diimpor:	นำเข้าฟอนต์แล้ว:
+Font tidak bisa dibaca	อ่านฟอนต์ไม่ได้
+Gagal mengunduh font — cek internet	ดาวน์โหลดไม่สำเร็จ — ตรวจอินเทอร์เน็ต
+Kamera 3D	กล้อง 3D
+Zoom	ซูม
+Orbit	วงโคจร
+3D	3D
+Orbit X	วงโคจร X
+Orbit Y	วงโคจร Y
+Maju / mundur	เข้า / ออก
+Putar X	หมุน X
+Putar Y	หมุน Y
+Kedalaman	ความลึก
+Teks 3D	ข้อความ 3D
+Ketebalan	ความหนา
+Warna sisi	สีด้านข้าง

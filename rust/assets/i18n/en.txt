@@ -307,3 +307,22 @@ Audio ditambah	Audio added
 Ke atas	Upward
 Ulang	Repeat
 Siklik mati	Cyclic off
+Font	Font
+Bawaan HP	Phone default
+Impor font (.ttf/.otf)	Import font (.ttf/.otf)
+Font diimpor:	Font imported:
+Font tidak bisa dibaca	Can't read this font
+Gagal mengunduh font — cek internet	Font download failed — check your internet
+Kamera 3D	3D Camera
+Zoom	Zoom
+Orbit	Orbit
+3D	3D
+Orbit X	Orbit X
+Orbit Y	Orbit Y
+Maju / mundur	Dolly in / out
+Putar X	Rotate X
+Putar Y	Rotate Y
+Kedalaman	Depth
+Teks 3D	3D Text
+Ketebalan	Thickness
+Warna sisi	Side colour

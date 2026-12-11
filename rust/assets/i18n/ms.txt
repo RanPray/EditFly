@@ -307,3 +307,22 @@ Audio ditambah	Audio ditambah
 Ke atas	Ke atas
 Ulang	Ulang
 Siklik mati	Kitaran mati
+Font	Fon
+Bawaan HP	Lalai telefon
+Impor font (.ttf/.otf)	Import fon (.ttf/.otf)
+Font diimpor:	Fon diimport:
+Font tidak bisa dibaca	Fon tidak dapat dibaca
+Gagal mengunduh font — cek internet	Muat turun gagal — semak internet
+Kamera 3D	Kamera 3D
+Zoom	Zum
+Orbit	Orbit
+3D	3D
+Orbit X	Orbit X
+Orbit Y	Orbit Y
+Maju / mundur	Maju / undur
+Putar X	Putar X
+Putar Y	Putar Y
+Kedalaman	Kedalaman
+Teks 3D	Teks 3D
+Ketebalan	Ketebalan
+Warna sisi	Warna sisi

@@ -52,6 +52,7 @@ pub const SPECS: &[Spec] = &[
     Spec { id: "invert", name: "Invert", group: Style, icon: "blend", params: &[("amount", 1.0, 0.0, 1.0, "Kekuatan", N)], colors: &[], gpu: 12 },
     Spec { id: "shadow", name: "Bayangan", group: Style, icon: "circle", params: &[("blur", 30.0, 0.0, 150.0, "Blur", N), ("dist", 16.0, 0.0, 120.0, "Jarak", N), ("alpha", 0.6, 0.0, 1.0, "Gelap", N)], colors: &[], gpu: 6 },
     Spec { id: "border", name: "Border", group: Style, icon: "proportions", params: &[("width", 18.0, 1.0, 80.0, "Tebal", N)], colors: &[0xFFFFFF], gpu: 7 },
+    Spec { id: "extrude", name: "Teks 3D", group: Style, icon: "box", params: &[("depth", 40.0, 2.0, 200.0, "Ketebalan", N), ("shade", 0.75, 0.0, 1.0, "Warna sisi", N)], colors: &[0x5B3FD6], gpu: 0 },
     Spec { id: "stroke", name: "Stroke", group: Style, icon: "proportions", params: &[("width", 8.0, 1.0, 60.0, "Tebal", N)], colors: &[0xFFFFFF], gpu: 11 },
 ];
 
