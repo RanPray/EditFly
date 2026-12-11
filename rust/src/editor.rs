@@ -298,13 +298,13 @@ enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker,
 enum Act {
     Back, Export, Play, Undo, Redo, Tool(Tool), Deselect, KeyToggle, KeyPrev, KeyNext, KeyProp(usize), Ease(u8), KeyCopy, KeyPaste, CropRatio(usize), Flip(u8), Clip(usize), Fade(usize), Add, CloseSheet,
     Speed(f32), Dur(f32), Anim(usize), Filter(usize), Ratio(usize), Res(usize), Fps(usize), Mark, StartExport, Cancel, Blank,
-    Overlay(usize), FxGroup(usize), FxAdd(usize), FxStack(usize), FxEdit(usize), FxOpt(usize, usize), FxColor(usize, usize), FxRemove, FxSave,
+    Overlay(usize), FxGroup(usize), FxAdd(usize), FxStack(usize), FxEdit(usize), FxOpt(usize, usize), FxColor(usize, usize), FxRemove, FxSave, FxImport,
     TextType, TextStyle(usize), TextColor(usize), TextBold, Emoji(usize), Sticker(usize),
     AiFace(u8), AiCutout, AiUpscale, AiEnhance, AiScenes, AiReframe, AiZoom, Canvas(usize), Kind(usize), Music(usize), MusicOff, Audio(usize),
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Tool { EditClip, Add, Ratio, Split, Crop, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot }
+enum Tool { EditClip, Add, Ratio, Split, Crop, Mute, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum SliderId { Speed, Dur, Bright, Contrast, Sat, Warm, Vig, Fx(usize), TextSize, FaceAmt, Cover, MusicIn, MusicStart, MusicLen, Key(usize), Bez(usize), Crop(usize) }
@@ -322,7 +322,7 @@ enum Gesture {
     Tools { last_x: f32, moved: bool, act: Option<Act> },
 }
 
-pub enum Out { Back, AddMedia, Toast(String), Export(Opts), Cancel, SavePreset, SaveEfek(crate::fx::Saved), ListMusic, Ai(Item, crate::media::AiJob, f64, f64) }
+pub enum Out { Back, AddMedia, Import, Toast(String), Export(Opts), Cancel, SavePreset, SaveEfek(crate::fx::Saved), ListMusic, Ai(Item, crate::media::AiJob, f64, f64) }
 
 pub struct ExportState { pub progress: f32, pub running: bool }
 
@@ -369,6 +369,8 @@ pub struct Editor {
     pub comp_keys: HashSet<u64>,
     puts: Vec<(u64, Image)>,
     frame_req: Option<(i64, f64, f64)>,
+    /// Smoothed time from frame request to picture (s).
+    frame_lat: f64,
     still_req: Option<(i64, f64)>,
     touches: Vec<(u64, f32, f32)>,
     gesture: Gesture,
@@ -389,7 +391,7 @@ pub struct Editor {
     pub out: Vec<Out>,
     pub dirty: bool,
     osel: Option<usize>,
-    fx_group: usize,
+    pub fx_group: usize,
     fx_edit: usize,
     /// Effect stacks: built in, then the user's own (`.efek`).
     pub saved: Vec<crate::fx::Saved>,
@@ -406,7 +408,7 @@ impl Editor {
     pub fn new(p: Project) -> Self {
         Editor {
             p, t: 0.0, playing: false, sel: None, pps: 64.0, tl_vel: 0.0, undo: Vec::new(), redo: Vec::new(),
-            sheet: None, sheet_open: Spring::new(0.0, 380.0, 32.0), tools_k: Spring::new(1.0, 260.0, 24.0), tools_mode: 0, key_prop: 0, asel: None, bz_box: Rect::default(), last_tool: None, key_copy: Vec::new(), stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), frame_req: None, still_req: None,
+            sheet: None, sheet_open: Spring::new(0.0, 420.0, 30.0), tools_k: Spring::new(1.0, 260.0, 24.0), tools_mode: 0, key_prop: 0, asel: None, bz_box: Rect::default(), last_tool: None, key_copy: Vec::new(), stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), frame_req: None, frame_lat: 0.05, still_req: None,
             touches: Vec::new(), gesture: Gesture::None, tools_scroll: 0.0, stage: Rect::default(), tl: Rect::default(), tools: Rect::default(), sheet_r: Rect::default(),
             hits: Vec::new(), sliders: Vec::new(), pressed: None, scale: 1.0, clock: 0.0, res: 1, fps: 1, mark: false,
             export: ExportState { progress: 0.0, running: false }, out: Vec::new(), dirty: false,
@@ -462,7 +464,8 @@ impl Editor {
 
     // ----- media -----
 
-    fn stage_px(&self) -> u32 { ((self.stage.w.max(self.stage.h) * self.scale) as u32).clamp(256, 1280) }
+    /// Preview picture size; while playing, 720 px is plenty and decodes much faster.
+    fn stage_px(&self) -> u32 { ((self.stage.w.max(self.stage.h) * self.scale) as u32).clamp(256, if self.playing { 720 } else { 1280 }) }
 
     /// Asks the worker for the picture the stage needs now (newest request wins).
     pub fn request(&mut self, tx: &Sender<Req>) {
@@ -474,7 +477,8 @@ impl Editor {
         let held = self.comp_keys.contains(&key) || self.puts.iter().any(|p| p.0 == key);
         let mask_ok = !mask || self.comp_keys.contains(&crate::scene::mask_key(c.item.id)) || self.puts.iter().any(|p| p.0 == crate::scene::mask_key(c.item.id));
         if c.item.video {
-            let src = c.src_time(lt);
+            // While playing, ask slightly ahead by the measured decode time so the frame lands on time.
+            let src = if self.playing { c.src_time(lt + self.frame_lat.min(0.25)).min(c.src_out) } else { c.src_time(lt) };
             if let Some((id, t, _, _)) = self.stage_img { if held && mask_ok && id == c.item.id && (t - src).abs() < 0.5 / 30.0 { return; } }
             let busy = self.frame_req.is_some_and(|(id, t, at)| self.clock - at < 0.5 && (id != c.item.id || (t - src).abs() < 1.0 / 60.0));
             if busy { return; }
@@ -511,6 +515,7 @@ impl Editor {
     }
 
     pub fn on_frame(&mut self, id: i64, t: f64, img: Image, mask: Option<Image>) {
+        if let Some((_, _, at)) = self.frame_req { self.frame_lat = self.frame_lat * 0.8 + (self.clock - at) * 0.2; }
         self.frame_req = None;
         self.show(id, t, img, mask);
     }
@@ -535,9 +540,9 @@ impl Editor {
     /// else the clip under the playhead if it is a video at normal speed. [clip, music], source seconds.
     pub fn voices(&self) -> Vec<Option<(crate::media::Item, f64)>> {
         let total = self.p.duration();
-        let clip = self.p.at(self.t).filter(|_| self.p.audios.is_empty()).and_then(|(i, local)| {
+        let clip = self.p.at(self.t).and_then(|(i, local)| {
             let c = &self.p.clips[i];
-            (c.item.video && (c.speed - 1.0).abs() < 1e-6).then(|| (c.item.clone(), c.src_time(local)))
+            (c.item.video && !c.mute && (c.speed - 1.0).abs() < 1e-6).then(|| (c.item.clone(), c.src_time(local)))
         });
         let mut v = vec![clip];
         for m in &self.p.audios {
@@ -558,7 +563,7 @@ impl Editor {
         }
         if self.tl_vel.abs() > 1.0 && matches!(self.gesture, Gesture::None) {
             self.t = (self.t + (self.tl_vel * dt / self.pps) as f64).clamp(0.0, self.p.duration());
-            self.tl_vel *= (-dt * 4.0).exp();
+            self.tl_vel *= (-dt * 2.8).exp();
             m = true;
         } else if !matches!(self.gesture, Gesture::Timeline { .. }) {
             self.tl_vel = 0.0;
@@ -889,6 +894,7 @@ impl Editor {
                 if let Some(l) = self.tgt_fx() { if e < l.len() { l.remove(e); } }
                 self.open_sheet(Sheet::Effects);
             }
+            Act::FxImport => self.out.push(Out::Import),
             Act::FxSave => {
                 let fx = self.tgt_fx().cloned().unwrap_or_default();
                 if fx.is_empty() { self.out.push(Out::Toast("Pasang efek dulu".into())); return; }
@@ -946,7 +952,7 @@ impl Editor {
                 let start = if self.t < self.p.duration() - 0.1 { (self.t * 10.0).round() / 10.0 } else { 0.0 };
                 self.p.audios.push(project::Music { item: it, src_in: 0.0, start, dur: 0.0 });
                 self.asel = Some(self.p.audios.len() - 1);
-                self.out.push(Out::Toast("Audio ditambah — suara klip diganti audio saat ekspor".into()));
+                self.out.push(Out::Toast("Audio ditambah".into()));
             },
             Act::MusicOff => if let Some(i) = self.asel.filter(|&i| i < self.p.audios.len()) { self.snap(); self.p.audios.remove(i); self.asel = None; },
             Act::Audio(i) => { self.asel = Some(i); self.sel = None; self.osel = None; self.open_sheet(Sheet::Music); }
@@ -1121,6 +1127,17 @@ impl Editor {
             Tool::Speed => if ci.is_some() { self.open_sheet(Sheet::Speed) } else { need(self) },
             Tool::Anim => if ci.is_some() { self.open_sheet(Sheet::Anim) } else { need(self) },
             Tool::Crop => if ci.is_some() { self.open_sheet(Sheet::Crop) } else { need(self) },
+            Tool::Mute => match ci {
+                Some(i) if self.p.clips[i].item.video => {
+                    self.snap();
+                    let c = &mut self.p.clips[i];
+                    c.mute = !c.mute;
+                    self.dirty = true;
+                    self.out.push(Out::Toast(if c.mute { "Suara klip dimatikan" } else { "Suara klip dinyalakan" }.into()));
+                }
+                Some(_) => self.out.push(Out::Toast("Foto tidak punya suara".into())),
+                None => need(self),
+            },
             Tool::Filter => if ci.is_some() { self.open_sheet(Sheet::Filter) } else { need(self) },
             Tool::Key => if ci.is_some() { self.open_sheet(Sheet::Key) } else { need(self) },
             Tool::Fade => match ci {
@@ -1270,7 +1287,7 @@ impl Editor {
         // Phones: an open sheet pushes the preview up (CapCut style) instead of covering it.
         let open = if tablet || self.sheet.is_none() { 0.0 } else { self.sheet_open.x.clamp(0.0, 1.0) };
         // The keyframe sheet holds the graph editor, so it gets more room.
-        let sheet_h = if matches!(self.sheet, Some(Sheet::Key | Sheet::Crop)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
+        let sheet_h = if matches!(self.sheet, Some(Sheet::Key | Sheet::Crop | Sheet::Effects)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
         let sheet_top = h - bottom - 8.0 - sheet_h;
         let area_bottom = (self.tl.y - ctl_h - 4.0) * (1.0 - open) + (sheet_top - 10.0) * open;
         let area = Rect::new(16.0, head, w - panel_w - 32.0, area_bottom - head);
@@ -1428,6 +1445,10 @@ impl Editor {
             if c.anim != Anim::None || c.filter != Filter::default() {
                 d.icon(Layer::Scene, "sparkles", x + cw - 18.0, sy + 4.0, 13.0, rgba(LIME, 1.0));
             }
+            if c.mute && cw > 30.0 {
+                d.rect(Layer::Scene, x + 4.0, sy + 4.0, 19.0, 17.0, 6.0, rgba(0x000000, 0.6));
+                d.icon(Layer::Scene, "volume-x", x + 6.5, sy + 5.5, 14.0, white);
+            }
             if self.sel == Some(i) {
                 d.ring(Layer::Scene, x - 1.0, sy - 1.0, cw + 2.0, shh + 2.0, 6.0, 2.5, rgba(LIME, 1.0));
                 for hx in [x - 10.0, x + cw - 2.0] {
@@ -1516,7 +1537,7 @@ impl Editor {
         if let Some(ci) = self.sel_clip() {
             let photo = !self.p.clips[ci].item.video;
             vec![
-                ("scissors", "Potong", Tool::Split), ("crop", "Pangkas", Tool::Crop), ("gauge", if photo { "Durasi" } else { "Kecepatan" }, Tool::Speed), ("zap", "Animasi", Tool::Anim), ("diamond", "Keyframe", Tool::Key),
+                ("scissors", "Potong", Tool::Split), ("crop", "Pangkas", Tool::Crop), (if self.p.clips[ci].mute { "volume-x" } else { "volume-2" }, if self.p.clips[ci].mute { "Bunyikan" } else { "Bisukan" }, Tool::Mute), ("gauge", if photo { "Durasi" } else { "Kecepatan" }, Tool::Speed), ("zap", "Animasi", Tool::Anim), ("diamond", "Keyframe", Tool::Key),
                 ("wand-sparkles", "Efek", Tool::Effects), ("palette", "Filter", Tool::Filter), ("scan-face", "AI", Tool::Ai), ("blend", "Fade", Tool::Fade),
                 ("copy", "Duplikat", Tool::Copy), ("layout-template", "Slot", Tool::Slot), ("rotate-cw", "Reset", Tool::Reset), ("trash-2", "Hapus", Tool::Delete),
             ]
@@ -1738,18 +1759,44 @@ impl Editor {
                 y = chips(d, &mut self.hits, y, items);
                 d.rect(Layer::Over, x0, y - 4.0, iw, 1.0, 0.0, rgba(0xFFFFFF, 0.08 * a));
                 y += 6.0;
-                let items: Vec<(String, bool, Act)> = if self.fx_group == 4 {
-                    self.saved.iter().enumerate().map(|(i, st)| (st.name.clone(), false, Act::FxStack(i))).collect()
+                // CapCut-style grid: icon tile + name; an effect already on the clip is lit and opens its settings.
+                let applied_ids: Vec<(usize, &str)> = self.tgt_fx().map(|l| l.iter().enumerate().map(|(i, f)| (i, f.spec().id)).collect()).unwrap_or_default();
+                let tiles: Vec<(&str, String, bool, Act)> = if self.fx_group == 4 {
+                    self.saved.iter().enumerate().map(|(i, st)| ("layers", st.name.clone(), false, Act::FxStack(i))).collect()
                 } else {
                     let g = FX_GROUPS[self.fx_group].0;
-                    crate::fx::SPECS.iter().enumerate().filter(|(_, sp)| sp.group == g).map(|(i, sp)| (format!("+ {}", crate::i18n::tr(sp.name)), false, Act::FxAdd(i))).collect()
+                    crate::fx::SPECS.iter().enumerate().filter(|(_, sp)| sp.group == g).map(|(i, sp)| {
+                        let on = applied_ids.iter().find(|(_, id)| *id == sp.id).map(|(k, _)| *k);
+                        (sp.icon, crate::i18n::tr(sp.name).to_string(), on.is_some(), on.map_or(Act::FxAdd(i), Act::FxEdit))
+                    }).collect()
                 };
-                y = chips(d, &mut self.hits, y, items);
-                let by = (y + 4.0).min(r.y + r.h - 54.0);
-                d.rect(Layer::Over, x0, by, iw, 42.0, 21.0, rgba(0xFFFFFF, 0.12 * a));
-                d.icon(Layer::Over, "download", x0 + iw / 2.0 - 78.0, by + 11.0, 20.0, white);
-                d.text_center(Layer::Over, x0 + iw / 2.0 + 12.0, by + 12.0, 14.0, FontW::Bold, white, crate::i18n::tr("Simpan sebagai .efek"));
-                self.hits.push((Rect::new(x0, by, iw, 42.0), Act::FxSave));
+                let (cols, gap) = (4usize, 8.0);
+                let tw = (iw - gap * (cols - 1) as f32) / cols as f32;
+                let bottom = r.y + r.h - 60.0;
+                for (k, (ic, name, on, act)) in tiles.iter().enumerate() {
+                    let (tx, ty) = (x0 + (k % cols) as f32 * (tw + gap), y + (k / cols) as f32 * 70.0);
+                    if ty + 62.0 > bottom { break; }
+                    let pa = if self.pressed == Some(*act) { 0.6 } else { 1.0 };
+                    d.rect(Layer::Over, tx, ty, tw, 62.0, 14.0, if *on { rgba(LIME, 0.16 * a) } else { rgba(0xFFFFFF, 0.07 * a * pa) });
+                    if *on { d.ring(Layer::Over, tx, ty, tw, 62.0, 14.0, 1.5, rgba(LIME, a)); }
+                    d.icon(Layer::Over, ic, tx + tw / 2.0 - 11.0, ty + 10.0, 22.0, if *on { rgba(LIME, a) } else { rgba(0xFFFFFF, a * pa) });
+                    let mut label = name.clone();
+                    while label.chars().count() > 3 && d.measure(10.5, FontW::Bold, &label) > tw - 6.0 { label.pop(); }
+                    d.text_center(Layer::Over, tx + tw / 2.0, ty + 40.0, 10.5, FontW::Bold, rgba(0xFFFFFF, 0.85 * a), &label);
+                    self.hits.push((Rect::new(tx, ty, tw, 62.0), *act));
+                }
+                // Import and save .efek side by side.
+                let bw = (iw - 10.0) / 2.0;
+                for (j, (ic, label, act)) in [("file-up", "Impor .efek", Act::FxImport), ("download", "Simpan .efek", Act::FxSave)].into_iter().enumerate() {
+                    let bx = x0 + j as f32 * (bw + 10.0);
+                    let pa = if self.pressed == Some(act) { 0.6 } else { 1.0 };
+                    d.rect(Layer::Over, bx, bottom + 8.0, bw, 42.0, 21.0, rgba(0xFFFFFF, 0.12 * a * pa));
+                    let label = crate::i18n::tr(label);
+                    let lw = d.measure(13.0, FontW::Bold, label) + 26.0;
+                    d.icon(Layer::Over, ic, bx + (bw - lw) / 2.0, bottom + 19.0, 18.0, white);
+                    d.text(Layer::Over, bx + (bw - lw) / 2.0 + 26.0, bottom + 20.0, 13.0, FontW::Bold, white, label);
+                    self.hits.push((Rect::new(bx, bottom + 8.0, bw, 42.0), act));
+                }
             }
             Sheet::FxEdit => {
                 let e = self.fx_edit;

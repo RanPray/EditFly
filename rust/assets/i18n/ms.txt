@@ -296,3 +296,12 @@ Balik vertikal	Terbalik menegak
 AI Upscale 4K (saat ekspor)	AI Upscale 4K (semasa eksport)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	AI Upscale berjalan semasa eksport — video jauh lebih lama
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	AI Upscale semasa eksport — pilih 4K di Eksport
+Impor .efek	Import .efek
+Simpan .efek	Simpan .efek
+Bisukan	Senyap
+Bunyikan	Nyahsenyap
+Suara klip dimatikan	Bunyi klip dimatikan
+Suara klip dinyalakan	Bunyi klip dihidupkan
+Foto tidak punya suara	Foto tiada bunyi
+Audio ditambah	Audio ditambah
+Ke atas	Ke atas

@@ -296,3 +296,12 @@ Balik vertikal	I-flip patayo
 AI Upscale 4K (saat ekspor)	AI Upscale 4K (sa pag-export)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	Tatakbo ang AI Upscale sa export — mas matagal ang video
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	AI Upscale sa export — piliin ang 4K sa Export
+Impor .efek	I-import ang .efek
+Simpan .efek	I-save ang .efek
+Bisukan	I-mute
+Bunyikan	I-unmute
+Suara klip dimatikan	Naka-off ang tunog ng clip
+Suara klip dinyalakan	Naka-on ang tunog ng clip
+Foto tidak punya suara	Walang tunog ang larawan
+Audio ditambah	Naidagdag ang audio
+Ke atas	Pataas

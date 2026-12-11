@@ -296,3 +296,12 @@ Balik vertikal	Dikey çevir
 AI Upscale 4K (saat ekspor)	YZ ile 4K büyütme (dışa aktarırken)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	YZ büyütme dışa aktarırken çalışır — video çok daha uzun sürer
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	YZ büyütme dışa aktarırken çalışır — Dışa aktarmada 4K seçin
+Impor .efek	.efek içe aktar
+Simpan .efek	.efek kaydet
+Bisukan	Sessiz
+Bunyikan	Sesi aç
+Suara klip dimatikan	Klip sesi kapalı
+Suara klip dinyalakan	Klip sesi açık
+Foto tidak punya suara	Fotoğrafların sesi yok
+Audio ditambah	Ses eklendi
+Ke atas	Yukarı

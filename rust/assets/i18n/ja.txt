@@ -296,3 +296,12 @@ Balik vertikal	上下反転
 AI Upscale 4K (saat ekspor)	AIアップスケール4K（書き出し時）
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	書き出し時にAIアップスケール — 動画はかなり時間がかかります
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	書き出し時にAIアップスケール — 書き出しで4Kを選択
+Impor .efek	.efek を読み込む
+Simpan .efek	.efek を保存
+Bisukan	ミュート
+Bunyikan	ミュート解除
+Suara klip dimatikan	クリップの音をオフ
+Suara klip dinyalakan	クリップの音をオン
+Foto tidak punya suara	写真には音がありません
+Audio ditambah	オーディオを追加
+Ke atas	上へ

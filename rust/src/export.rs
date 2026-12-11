@@ -20,6 +20,36 @@ pub enum Msg { Progress(f32), Done(String), Failed(String) }
 /// What the encoder needs for the audio pass: each video clip's source range and timeline start.
 pub struct AudioPart { pub item: media::Item, pub src_in: f64, pub src_out: f64, pub start: f64 }
 
+/// Export audio rate: everything is resampled to 48 kHz stereo and mixed.
+pub const MIX_RATE: u32 = 48_000;
+
+/// Adds decoded 16-bit PCM (`ch` channels at `sr` Hz) into the stereo `mix` starting at output frame
+/// `at`, resampled linearly. Mono is copied to both sides; extra channels are ignored.
+pub fn mix_into(mix: &mut Vec<f32>, at: usize, pcm: &[i16], ch: usize, sr: u32) {
+    let ch = ch.max(1);
+    let frames = pcm.len() / ch;
+    if frames == 0 || sr == 0 { return; }
+    let out_frames = (frames as u64 * MIX_RATE as u64 / sr as u64) as usize;
+    if mix.len() < (at + out_frames) * 2 { mix.resize((at + out_frames) * 2, 0.0); }
+    let get = |f: usize, c: usize| pcm[f.min(frames - 1) * ch + c.min(ch - 1)] as f32 / 32768.0;
+    for j in 0..out_frames {
+        let pos = j as f64 * sr as f64 / MIX_RATE as f64;
+        let (f0, k) = (pos as usize, (pos.fract()) as f32);
+        for c in 0..2 {
+            let v = get(f0, c) * (1.0 - k) + get(f0 + 1, c) * k;
+            mix[(at + j) * 2 + c] += v;
+        }
+    }
+}
+
+/// Mixed float samples to 16-bit little-endian PCM, with a soft limit so overlapping tracks do not crack.
+pub fn pcm16(mix: &[f32]) -> Vec<u8> {
+    mix.iter().flat_map(|v| {
+        let s = if v.abs() > 0.9 { v.signum() * (0.9 + (v.abs() - 0.9).tanh() * 0.1) } else { *v };
+        ((s * 32767.0) as i16).to_le_bytes()
+    }).collect()
+}
+
 pub trait Encoder {
     /// `rgba` is `w` x `h`; `pts` in microseconds.
     fn push(&mut self, rgba: &[u8], pts: i64) -> Result<(), String>;
@@ -119,9 +149,10 @@ impl<'a> Renderer<'a> {
         let mut tracks: Vec<_> = self.p.audios.iter().filter(|m| m.start < total && m.len(total) > 0.0).collect();
         tracks.sort_by(|a, b| a.start.total_cmp(&b.start));
         for m in tracks { audio.push(AudioPart { item: m.item.clone(), src_in: m.src_in, src_out: m.src_in + m.len(total), start: m.start }); }
-        for c in self.p.clips.iter().filter(|_| self.p.audios.is_empty()) {
+        // Clip sound and every audio track are mixed together (CapCut), unless the clip is muted.
+        for c in self.p.clips.iter() {
             // Audio is copied as is, so only clips at normal speed keep their sound.
-            if c.item.video && (c.speed - 1.0).abs() < 1e-6 { audio.push(AudioPart { item: c.item.clone(), src_in: c.src_in, src_out: c.src_out, start }); }
+            if c.item.video && !c.mute && (c.speed - 1.0).abs() < 1e-6 { audio.push(AudioPart { item: c.item.clone(), src_in: c.src_in, src_out: c.src_out, start }); }
             start += c.dur();
         }
         let fps = self.o.fps;
@@ -307,5 +338,23 @@ mod tests {
         let text = String::from_utf8_lossy(&out);
         assert!(text.contains(&format!("MicroVideoOffset=\"{}\"", mp4.len())));
         assert!(text.contains("MotionPhotoPresentationTimestampUs=\"1500000\""));
+    }
+}
+
+#[cfg(test)]
+mod mix_tests {
+    use super::*;
+    #[test]
+    fn mixes_resamples_and_limits() {
+        let mut m = Vec::new();
+        // 24 kHz mono half-scale: becomes 48 kHz stereo, twice as many frames, starting at frame 10.
+        mix_into(&mut m, 10, &[16384i16; 240], 1, 24_000);
+        assert_eq!(m.len(), (10 + 480) * 2);
+        assert!(m[..20].iter().all(|v| *v == 0.0) && (m[100] - 0.5).abs() < 1e-3 && (m[101] - 0.5).abs() < 1e-3);
+        // A second track on top adds up; the limiter keeps the sum below full scale.
+        mix_into(&mut m, 10, &[30000i16, 30000].repeat(480), 2, 48_000);
+        let b = pcm16(&m);
+        let s = i16::from_le_bytes([b[200], b[201]]);
+        assert!(s > 29000 && s < 32767, "{s}");
     }
 }

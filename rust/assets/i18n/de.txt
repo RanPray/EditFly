@@ -296,3 +296,12 @@ Balik vertikal	Vertikal spiegeln
 AI Upscale 4K (saat ekspor)	KI-Upscale 4K (beim Export)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	KI-Upscale läuft beim Export – Videos dauern deutlich länger
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	KI-Upscale läuft beim Export – wähle 4K im Export
+Impor .efek	.efek importieren
+Simpan .efek	.efek speichern
+Bisukan	Stumm
+Bunyikan	Ton an
+Suara klip dimatikan	Clip-Ton aus
+Suara klip dinyalakan	Clip-Ton an
+Foto tidak punya suara	Fotos haben keinen Ton
+Audio ditambah	Audio hinzugefügt
+Ke atas	Nach oben

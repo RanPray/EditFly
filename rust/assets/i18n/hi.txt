@@ -296,3 +296,12 @@ Balik vertikal	लंबवत पलटें
 AI Upscale 4K (saat ekspor)	AI अपस्केल 4K (एक्सपोर्ट पर)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	AI अपस्केल एक्सपोर्ट पर चलेगा — वीडियो में काफ़ी ज़्यादा समय लगेगा
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	AI अपस्केल एक्सपोर्ट पर — एक्सपोर्ट में 4K चुनें
+Impor .efek	.efek आयात करें
+Simpan .efek	.efek सहेजें
+Bisukan	म्यूट
+Bunyikan	अनम्यूट
+Suara klip dimatikan	क्लिप की आवाज़ बंद
+Suara klip dinyalakan	क्लिप की आवाज़ चालू
+Foto tidak punya suara	फ़ोटो में आवाज़ नहीं होती
+Audio ditambah	ऑडियो जोड़ा गया
+Ke atas	ऊपर की ओर

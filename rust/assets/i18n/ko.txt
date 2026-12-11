@@ -296,3 +296,12 @@ Balik vertikal	상하 반전
 AI Upscale 4K (saat ekspor)	AI 업스케일 4K (내보낼 때)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	내보낼 때 AI 업스케일 — 영상은 훨씬 오래 걸립니다
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	내보낼 때 AI 업스케일 — 내보내기에서 4K 선택
+Impor .efek	.efek 가져오기
+Simpan .efek	.efek 저장
+Bisukan	음소거
+Bunyikan	음소거 해제
+Suara klip dimatikan	클립 소리 끔
+Suara klip dinyalakan	클립 소리 켬
+Foto tidak punya suara	사진에는 소리가 없습니다
+Audio ditambah	오디오 추가됨
+Ke atas	위로

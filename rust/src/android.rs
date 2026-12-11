@@ -472,6 +472,111 @@ impl Source for PhoneSource {
     }
 }
 
+/// Decodes the `src_in..src_out` part of a file's first audio track and adds it into the mix at `start`.
+fn decode_into(a: &AudioPart, mix: &mut Vec<f32>) {
+    let Some(ex) = open_fd(&a.item).and_then(Extractor::open) else { return };
+    let Some((_, mut f)) = ex.track("audio/") else { return };
+    let Some(mime) = f.str("mime").map(str::to_string) else { return };
+    let Some(codec) = MediaCodec::from_decoder_type(&mime) else { return };
+    if codec.configure(&f, None, MediaCodecDirection::Decoder).is_err() || codec.start().is_err() { return; }
+    let (mut sr, mut ch) = (f.i32("sample-rate").unwrap_or(44_100) as u32, f.i32("channel-count").unwrap_or(2) as usize);
+    let (s_in, s_out) = ((a.src_in * 1e6) as i64, (a.src_out * 1e6) as i64);
+    ex.seek(s_in);
+    let mut in_eos = false;
+    let deadline = Instant::now() + Duration::from_secs(120);
+    while Instant::now() < deadline {
+        if !in_eos {
+            if let Ok(DequeuedInputBufferResult::Buffer(mut ib)) = codec.dequeue_input_buffer(Duration::from_millis(5)) {
+                let buf = ib.buffer_mut();
+                let slice = unsafe { std::slice::from_raw_parts_mut(buf.as_mut_ptr() as *mut u8, buf.len()) };
+                match ex.read(slice) {
+                    Some((n, t, _)) if t < s_out => { let _ = codec.queue_input_buffer(ib, 0, n, t.max(0) as u64, 0); ex.advance(); }
+                    _ => { let _ = codec.queue_input_buffer(ib, 0, 0, 0, ffi::AMEDIACODEC_BUFFER_FLAG_END_OF_STREAM as u32); in_eos = true; }
+                }
+            }
+        }
+        match codec.dequeue_output_buffer(Duration::from_millis(5)) {
+            Ok(DequeuedOutputBufferInfoResult::OutputFormatChanged) => {
+                let o = codec.output_format();
+                sr = o.i32("sample-rate").unwrap_or(sr as i32) as u32;
+                ch = o.i32("channel-count").unwrap_or(ch as i32) as usize;
+            }
+            Ok(DequeuedOutputBufferInfoResult::Buffer(ob)) => {
+                let info = *ob.info();
+                let eos = info.flags() & ffi::AMEDIACODEC_BUFFER_FLAG_END_OF_STREAM as u32 != 0;
+                let t = info.presentation_time_us();
+                if info.size() > 0 && t >= s_in && t < s_out {
+                    let off = info.offset().max(0) as usize;
+                    let bytes = ob.buffer().get(off..off + info.size() as usize).unwrap_or(&[]);
+                    let pcm: Vec<i16> = bytes.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])).collect();
+                    let at = ((a.start + (t - s_in) as f64 / 1e6) * crate::export::MIX_RATE as f64) as usize;
+                    crate::export::mix_into(mix, at, &pcm, ch, sr);
+                }
+                let _ = codec.release_output_buffer(ob, false);
+                if eos { break; }
+            }
+            Ok(_) => {}
+            Err(e) => { log::warn!("audio decode: {e:?}"); break; }
+        }
+    }
+    let _ = codec.stop();
+}
+
+/// Encodes the stereo mix to AAC-LC; returns the track format and the packets.
+fn encode_aac(mix: &[f32]) -> Option<(MediaFormat, Vec<(Vec<u8>, i64)>)> {
+    let rate = crate::export::MIX_RATE;
+    let mut f = MediaFormat::new();
+    f.set_str("mime", "audio/mp4a-latm");
+    f.set_i32("sample-rate", rate as i32);
+    f.set_i32("channel-count", 2);
+    f.set_i32("bitrate", 192_000);
+    f.set_i32("aac-profile", 2);
+    f.set_i32("max-input-size", 16384);
+    let codec = MediaCodec::from_encoder_type("audio/mp4a-latm")?;
+    codec.configure(&f, None, MediaCodecDirection::Encoder).ok()?;
+    codec.start().ok()?;
+    let pcm = crate::export::pcm16(mix);
+    let (mut pos, mut in_eos) = (0usize, false);
+    let (mut fmt, mut out) = (None, Vec::new());
+    let deadline = Instant::now() + Duration::from_secs(300);
+    while Instant::now() < deadline {
+        if !in_eos {
+            if let Ok(DequeuedInputBufferResult::Buffer(mut ib)) = codec.dequeue_input_buffer(Duration::from_millis(5)) {
+                let buf = ib.buffer_mut();
+                let n = (buf.len() / 4 * 4).min(pcm.len() - pos);
+                let pts = (pos / 4) as u64 * 1_000_000 / rate as u64;
+                if n == 0 {
+                    let _ = codec.queue_input_buffer(ib, 0, 0, pts, ffi::AMEDIACODEC_BUFFER_FLAG_END_OF_STREAM as u32);
+                    in_eos = true;
+                } else {
+                    let dst = unsafe { std::slice::from_raw_parts_mut(buf.as_mut_ptr() as *mut u8, n) };
+                    dst.copy_from_slice(&pcm[pos..pos + n]);
+                    let _ = codec.queue_input_buffer(ib, 0, n, pts, 0);
+                    pos += n;
+                }
+            }
+        }
+        match codec.dequeue_output_buffer(Duration::from_millis(5)) {
+            Ok(DequeuedOutputBufferInfoResult::OutputFormatChanged) => fmt = Some(codec.output_format()),
+            Ok(DequeuedOutputBufferInfoResult::Buffer(ob)) => {
+                let info = *ob.info();
+                let eos = info.flags() & ffi::AMEDIACODEC_BUFFER_FLAG_END_OF_STREAM as u32 != 0;
+                let config = info.flags() & ffi::AMEDIACODEC_BUFFER_FLAG_CODEC_CONFIG as u32 != 0;
+                if info.size() > 0 && !config {
+                    let off = info.offset().max(0) as usize;
+                    if let Some(b) = ob.buffer().get(off..off + info.size() as usize) { out.push((b.to_vec(), info.presentation_time_us())); }
+                }
+                let _ = codec.release_output_buffer(ob, false);
+                if eos { break; }
+            }
+            Ok(_) => {}
+            Err(_) => break,
+        }
+    }
+    let _ = codec.stop();
+    Some((fmt?, out))
+}
+
 /// H.264 MP4 writer: frames in as RGBA, out to a MediaStore video (Movies/EditFly).
 pub struct Mp4Encoder {
     codec: MediaCodec,
@@ -480,7 +585,8 @@ pub struct Mp4Encoder {
     vtrack: isize,
     atrack: isize,
     audio_fmt: Option<MediaFormat>,
-    audio: Vec<AudioPart>,
+    /// Encoded AAC packets (data, pts µs) of the mixed sound, written after the video.
+    aac: Vec<(Vec<u8>, i64)>,
     w: usize,
     h: usize,
     stride: usize,
@@ -627,27 +733,18 @@ impl Mp4Encoder {
             None => (make(COLOR_I420).ok_or("Resolusi ini tidak didukung encoder HP")?, true),
         };
         let (stride, slice) = (0usize, 0usize);
-        // Audio is copied only when every clip with sound uses the same format (one AAC track).
-        let mut audio_fmt: Option<MediaFormat> = None;
-        let mut keep = Vec::new();
-        let mut ok = true;
-        for a in audio {
-            let Some(ex) = open_fd(&a.item).and_then(Extractor::open) else { continue };
-            let Some((_, mut f)) = ex.track("audio/") else { continue };
-            let sig = |f: &mut MediaFormat| (f.str("mime").map(str::to_string), f.i32("sample-rate"), f.i32("channel-count"));
-            match &mut audio_fmt {
-                None => audio_fmt = Some(f),
-                Some(first) => if sig(first) != sig(&mut f) { ok = false; }
-            }
-            keep.push(a);
-        }
-        if !ok { audio_fmt = None; keep.clear(); }
+        // Every sound (clip audio, songs, any format) is decoded, mixed at 48 kHz stereo and re-encoded as AAC.
+        let mut mix = Vec::new();
+        for a in &audio { decode_into(a, &mut mix); }
+        let (audio_fmt, aac) = if mix.is_empty() { (None, Vec::new()) } else {
+            match encode_aac(&mix) { Some((f, p)) => (Some(f), p), None => { log::warn!("export: AAC encoder failed, video without sound"); (None, Vec::new()) } }
+        };
         let millis = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
         let out = Output::create(&format!("EditFly_{millis}.mp4"), dest).ok_or("Tidak bisa membuat file di galeri")?;
         let fd = out.fd.as_ref().ok_or("Tidak bisa membuat file di galeri")?.as_raw_fd();
         let muxer = NonNull::new(unsafe { ffi::AMediaMuxer_new(fd, ffi::OutputFormat::AMEDIAMUXER_OUTPUT_FORMAT_MPEG_4) }).ok_or("Muxer gagal")?;
         Ok(Mp4Encoder {
-            codec, muxer, started: false, vtrack: -1, atrack: -1, audio_fmt, audio: keep,
+            codec, muxer, started: false, vtrack: -1, atrack: -1, audio_fmt, aac,
             w: w as usize, h: h as usize, stride, slice, planar, yuv: Vec::new(), out, done: false,
         })
     }
@@ -716,25 +813,9 @@ impl Mp4Encoder {
 
     fn write_audio(&mut self) {
         if self.atrack < 0 { return; }
-        let mut buf = vec![0u8; 1 << 20];
-        let mut last = -1i64;
-        for a in std::mem::take(&mut self.audio) {
-            let Some(ex) = open_fd(&a.item).and_then(Extractor::open) else { continue };
-            if ex.track("audio/").is_none() { continue; }
-            let (s_in, s_out) = ((a.src_in * 1e6) as i64, (a.src_out * 1e6) as i64);
-            ex.seek(s_in);
-            while let Some((n, t, fl)) = ex.read(&mut buf) {
-                if t >= s_out { break; }
-                if t >= s_in {
-                    let pts = (a.start * 1e6) as i64 + (t - s_in);
-                    if pts > last {
-                        let info = ffi::AMediaCodecBufferInfo { offset: 0, size: n as i32, presentationTimeUs: pts, flags: if fl & 1 != 0 { 1 } else { 0 } };
-                        unsafe { ffi::AMediaMuxer_writeSampleData(self.muxer.as_ptr(), self.atrack as usize, buf.as_ptr(), &info) };
-                        last = pts;
-                    }
-                }
-                if !ex.advance() { break; }
-            }
+        for (data, pts) in std::mem::take(&mut self.aac) {
+            let info = ffi::AMediaCodecBufferInfo { offset: 0, size: data.len() as i32, presentationTimeUs: pts, flags: 1 };
+            unsafe { ffi::AMediaMuxer_writeSampleData(self.muxer.as_ptr(), self.atrack as usize, data.as_ptr(), &info) };
         }
     }
 }

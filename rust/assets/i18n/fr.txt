@@ -296,3 +296,12 @@ Balik vertikal	Retourner vertical
 AI Upscale 4K (saat ekspor)	Upscale IA 4K (à l’export)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	L’upscale IA s’applique à l’export — la vidéo prend bien plus de temps
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	L’upscale IA s’applique à l’export — choisissez 4K
+Impor .efek	Importer .efek
+Simpan .efek	Enregistrer .efek
+Bisukan	Couper le son
+Bunyikan	Rétablir le son
+Suara klip dimatikan	Son du clip coupé
+Suara klip dinyalakan	Son du clip activé
+Foto tidak punya suara	Les photos n’ont pas de son
+Audio ditambah	Audio ajouté
+Ke atas	Vers le haut

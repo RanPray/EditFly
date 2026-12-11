@@ -296,3 +296,12 @@ Balik vertikal	Lật dọc
 AI Upscale 4K (saat ekspor)	AI nâng 4K (khi xuất)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	AI nâng độ phân giải khi xuất — video sẽ lâu hơn nhiều
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	AI nâng độ phân giải khi xuất — chọn 4K ở Xuất
+Impor .efek	Nhập .efek
+Simpan .efek	Lưu .efek
+Bisukan	Tắt tiếng
+Bunyikan	Bật tiếng
+Suara klip dimatikan	Đã tắt tiếng clip
+Suara klip dinyalakan	Đã bật tiếng clip
+Foto tidak punya suara	Ảnh không có âm thanh
+Audio ditambah	Đã thêm âm thanh
+Ke atas	Lên trên

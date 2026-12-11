@@ -188,28 +188,42 @@ pub fn yuv_to_rgba(y: (&[u8], usize), u: (&[u8], usize, usize), v: (&[u8], usize
     let k = (max as f32 / dw.max(dh) as f32).min(1.0);
     let (ow, oh) = (((dw as f32 * k) as u32).max(1), ((dh as f32 * k) as u32).max(1));
     let mut out = vec![255u8; (ow * oh * 4) as usize];
-    for oy in 0..oh {
-        for ox in 0..ow {
+    // Source column/row of every output pixel, computed once.
+    let xs: Vec<u32> = (0..ow).map(|ox| ox * dw / ow).collect();
+    let ys: Vec<u32> = (0..oh).map(|oy| oy * dh / oh).collect();
+    let rot = rot.rem_euclid(360);
+    let row = |oy: usize, line: &mut [u8]| {
+        let dy = ys[oy];
+        for (ox, px) in line.chunks_exact_mut(4).enumerate() {
+            let dx = xs[ox];
             // Display pixel, then back to the coded (unrotated) pixel.
-            let (dx, dy) = (ox * dw / ow, oy * dh / oh);
-            let (sx, sy) = match rot.rem_euclid(360) {
+            let (sx, sy) = match rot {
                 90 => (dy, h - 1 - dx),
                 180 => (w - 1 - dx, h - 1 - dy),
                 270 => (w - 1 - dy, dx),
                 _ => (dx, dy),
             };
             let (sx, sy) = (sx.min(w - 1) as usize, sy.min(h - 1) as usize);
-            let yy = y.0.get(sy * y.1 + sx).copied().unwrap_or(16) as f32;
-            let ci = |p: &(&[u8], usize, usize)| p.0.get((sy / 2) * p.1 + (sx / 2) * p.2).copied().unwrap_or(128) as f32;
-            let (cb, cr) = (ci(&u) - 128.0, ci(&v) - 128.0);
-            // BT.601 limited range, what phone cameras and most H.264 files use.
-            let l = 1.164 * (yy - 16.0);
-            let o = ((oy * ow + ox) * 4) as usize;
-            out[o] = (l + 1.596 * cr).clamp(0.0, 255.0) as u8;
-            out[o + 1] = (l - 0.392 * cb - 0.813 * cr).clamp(0.0, 255.0) as u8;
-            out[o + 2] = (l + 2.017 * cb).clamp(0.0, 255.0) as u8;
+            let c = *y.0.get(sy * y.1 + sx).unwrap_or(&16) as i32 - 16;
+            let d = *u.0.get((sy / 2) * u.1 + (sx / 2) * u.2).unwrap_or(&128) as i32 - 128;
+            let e = *v.0.get((sy / 2) * v.1 + (sx / 2) * v.2).unwrap_or(&128) as i32 - 128;
+            // BT.601 limited range in 8.8 fixed point, what phone cameras and most H.264 files use.
+            let l = 298 * c + 128;
+            px[0] = ((l + 409 * e) >> 8).clamp(0, 255) as u8;
+            px[1] = ((l - 100 * d - 208 * e) >> 8).clamp(0, 255) as u8;
+            px[2] = ((l + 516 * d) >> 8).clamp(0, 255) as u8;
         }
-    }
+    };
+    // Rows split over the CPU cores: this runs for every preview and export frame.
+    let n = std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 4);
+    let per = (oh as usize).div_ceil(n);
+    let stride = ow as usize * 4;
+    std::thread::scope(|sc| {
+        for (ci, chunk) in out.chunks_mut(per * stride).enumerate() {
+            let row = &row;
+            sc.spawn(move || for (j, line) in chunk.chunks_exact_mut(stride).enumerate() { row(ci * per + j, line) });
+        }
+    });
     Image { w: ow, h: oh, rgba: out }
 }
 
@@ -361,5 +375,22 @@ mod tests {
         let img = fit(Image { w: 400, h: 200, rgba: vec![9; 400 * 200 * 4] }, 100);
         assert_eq!((img.w, img.h), (100, 50));
         assert_eq!(img.rgba[0], 9);
+    }
+}
+
+#[cfg(test)]
+mod yuv_tests {
+    #[test]
+    fn grey_and_red_convert_and_rotate() {
+        // 4x2 picture: Y=126 grey, then a red-ish chroma; NV12-style interleaved UV.
+        let yp = [126u8; 8];
+        let uv = [128u8, 128, 128, 128];
+        let img = super::yuv_to_rgba((&yp, 4), (&uv, 4, 2), (&uv[1..], 4, 2), 4, 2, 0, 4096);
+        assert_eq!((img.w, img.h), (4, 2));
+        assert!(img.rgba.chunks(4).all(|p| (p[0] as i32 - 128).abs() <= 1 && p[0] == p[1] && p[1] == p[2]), "{:?}", &img.rgba[..8]);
+        let r = super::yuv_to_rgba((&yp, 4), (&uv, 4, 2), (&uv[1..], 4, 2), 4, 2, 90, 4096);
+        assert_eq!((r.w, r.h), (2, 4), "rotated 90");
+        let red = super::yuv_to_rgba((&[81u8; 8], 4), (&[90u8, 240, 90, 240], 4, 2), (&[240u8, 90, 240, 90][..], 4, 2), 4, 2, 0, 4096);
+        assert!(red.rgba[0] > 200 && red.rgba[1] < 40 && red.rgba[2] < 40, "red {:?}", &red.rgba[..4]);
     }
 }

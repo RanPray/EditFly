@@ -294,7 +294,7 @@ impl Ui {
             let dir = crate::data_dir().join("effects");
             let _ = std::fs::create_dir_all(&dir);
             let _ = std::fs::write(dir.join(format!("{}.efek", safe_name(&st.name))), &bytes);
-            if let Some(e) = &mut self.editor { e.saved.push(st.clone()); }
+            if let Some(e) = &mut self.editor { e.saved.push(st.clone()); e.fx_group = 4; }
             self.toast(&format!("{} \u{201C}{}\u{201D}", crate::i18n::tr("Efek diimpor:"), st.name));
         } else {
             let ext = crate::preset::sniff(&bytes, true);
@@ -481,6 +481,7 @@ impl Ui {
             match o {
                 editor::Out::Back => self.close_editor(),
                 editor::Out::AddMedia => self.open_gallery(true),
+                editor::Out::Import => self.act(Action::Import),
                 editor::Out::Toast(m) => self.toast(&m),
                 editor::Out::Cancel => if let Some((_, c)) = &self.exporting { c.store(true, Ordering::Relaxed); },
                 editor::Out::ListMusic => if let Some(tx) = self.tx() { let _ = tx.send(Req::ListAudio); },

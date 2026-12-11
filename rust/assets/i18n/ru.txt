@@ -296,3 +296,12 @@ Balik vertikal	Отразить по вертикали
 AI Upscale 4K (saat ekspor)	ИИ-апскейл 4K (при экспорте)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	ИИ-апскейл при экспорте — видео займёт намного больше времени
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	ИИ-апскейл при экспорте — выберите 4K в экспорте
+Impor .efek	Импорт .efek
+Simpan .efek	Сохранить .efek
+Bisukan	Без звука
+Bunyikan	Включить звук
+Suara klip dimatikan	Звук клипа выключен
+Suara klip dinyalakan	Звук клипа включён
+Foto tidak punya suara	У фото нет звука
+Audio ditambah	Аудио добавлено
+Ke atas	Вверх

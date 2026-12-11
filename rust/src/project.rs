@@ -106,6 +106,8 @@ pub struct Clip {
     pub crop: [f32; 4],
     /// Mirror: bit 0 horizontal, bit 1 vertical.
     pub flip: u8,
+    /// Video sound off (preview and export).
+    pub mute: bool,
 }
 
 impl Clip {
@@ -113,7 +115,7 @@ impl Clip {
         let out = if item.video { item.dur.max(0.1) } else { 0.0 };
         Clip {
             item, src_in: 0.0, src_out: out, photo_dur: 3.0, speed: 1.0, anim: Anim::None, filter: Filter::default(), keys: Vec::new(),
-            fade_in: false, fade_out: false, fx: Vec::new(), slot: false, ai: Ai { face_amt: 0.6, ..Default::default() }, crop: [0.0; 4], flip: 0,
+            fade_in: false, fade_out: false, fx: Vec::new(), slot: false, ai: Ai { face_amt: 0.6, ..Default::default() }, crop: [0.0; 4], flip: 0, mute: false,
         }
     }
     pub fn dur(&self) -> f64 { if self.item.video { (self.src_out - self.src_in) / self.speed } else { self.photo_dur } }
@@ -171,7 +173,7 @@ impl Overlay {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Xform { pub x: f32, pub y: f32, pub scale: f32, pub sx: f32, pub sy: f32, pub rot: f32, pub opacity: f32, pub white: f32, pub punch: f32 }
+pub struct Xform { pub pin: f32, pub fill: f32, pub x: f32, pub y: f32, pub scale: f32, pub sx: f32, pub sy: f32, pub rot: f32, pub opacity: f32, pub white: f32, pub punch: f32 }
 
 pub const FADE: f64 = 0.4;
 
@@ -254,7 +256,7 @@ fn xform(keys: &[Key], anim: Anim, fx: &[Fx], fades: (bool, bool), lt: f64, d: f
     let mut o = m.opacity * k.op;
     if fades.0 { o = o.min((lt / FADE) as f32); }
     if fades.1 { o = o.min(((d - lt) / FADE) as f32); }
-    Xform { x, y, scale: s, sx: m.sx, sy: m.sy, rot: r, opacity: o.clamp(0.0, 1.0), white: m.white, punch: m.punch }
+    Xform { pin: m.pin, fill: m.fill, x, y, scale: s, sx: m.sx, sy: m.sy, rot: r, opacity: o.clamp(0.0, 1.0), white: m.white, punch: m.punch }
 }
 
 pub fn transform(c: &Clip, lt: f64, aspect: f32) -> Xform { xform(&c.keys, c.anim, &c.fx, (c.fade_in, c.fade_out), lt, c.dur(), aspect) }
@@ -271,7 +273,12 @@ pub fn transform_overlay(o: &Overlay, lt: f64, aspect: f32) -> Xform {
 /// Returns centre and size in stage pixels.
 pub fn place(iw: f32, ih: f32, sw: f32, sh: f32, x: &Xform) -> (f32, f32, f32, f32) {
     let k = (sw / iw.max(1.0)).min(sh / ih.max(1.0));
-    (sw / 2.0 + x.x * sw, sh / 2.0 + x.y * sh, iw * k * x.scale * x.sx, ih * k * x.scale * x.sy)
+    let (cx, cy, w, h) = (sw / 2.0 + x.x * sw, sh / 2.0 + x.y * sh, iw * k * x.scale * x.sx, ih * k * x.scale * x.sy);
+    if x.fill == 0.0 { return (cx, cy, w, h); }
+    // Gepeng: move the top edge to the frame top and the bottom edge to the frame bottom (pinned: bottom stays).
+    let (t0, b0) = (cy - h / 2.0, cy + h / 2.0);
+    let (t, b) = (t0 + (t0.min(0.0) - t0) * x.fill, b0 + (if x.pin > 0.5 { b0 } else { b0.max(sh) } - b0) * x.fill);
+    (cx, (t + b) / 2.0, w, b - t)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -382,7 +389,7 @@ impl Project {
                     "item": item_json(&c.item),
                     "src_in": c.src_in, "src_out": c.src_out, "photo_dur": c.photo_dur, "speed": c.speed, "anim": anim(c.anim),
                     "filter": [f.bright, f.contrast, f.sat, f.warm, f.vig], "fade_in": c.fade_in, "fade_out": c.fade_out,
-                    "keys": keys(&c.keys), "fx": fxs(&c.fx), "slot": c.slot, "crop": c.crop, "flip": c.flip,
+                    "keys": keys(&c.keys), "fx": fxs(&c.fx), "slot": c.slot, "crop": c.crop, "flip": c.flip, "mute": c.mute,
                     "ai": { "face": c.ai.face, "face_amt": c.ai.face_amt, "cutout": c.ai.cutout, "upscale": c.ai.upscale, "faces": c.ai.faces.iter().map(|(t, b)| json!([t, b[0], b[1], b[2], b[3]])).collect::<Vec<_>>() },
                 })
             }).collect::<Vec<_>>(),
@@ -439,6 +446,7 @@ impl Project {
                 keys: keys(c), fade_in: flag(c, "fade_in"), fade_out: flag(c, "fade_out"), fx: fxs(c), slot: flag(c, "slot"),
                 crop: { let g = |i: usize| c.get("crop").and_then(|v| v.get(i)).and_then(Value::as_f64).filter(|x| x.is_finite()).map_or(0.0, |x| x.clamp(0.0, 0.9) as f32); let mut k = [g(0), g(1), g(2), g(3)]; if k[0] + k[2] > 0.95 { k[0] = 0.0; k[2] = 0.0; } if k[1] + k[3] > 0.95 { k[1] = 0.0; k[3] = 0.0; } k },
                 flip: num(c, "flip", 0.0, 0.0, 3.0) as u8,
+                mute: flag(c, "mute"),
                 ai: Ai { face: num(&ai, "face", 0.0, 0.0, 2.0) as u8, face_amt: num(&ai, "face_amt", 0.6, 0.1, 1.0) as f32, cutout: flag(&ai, "cutout"), upscale: flag(&ai, "upscale"), faces },
                 item,
             });
@@ -587,5 +595,22 @@ mod tests {
         assert_eq!(b.clips[0].speed, 4.0);
         assert_eq!(b.clips[0].item.w, 1);
         assert_eq!(b.clips[0].keys[0].x, 2.0);
+    }
+}
+
+#[cfg(test)]
+mod place_tests {
+    use super::*;
+    fn xf(fill: f32, pin: f32) -> Xform { Xform { pin, fill, x: 0.0, y: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: 0.0, punch: 0.0 } }
+    #[test]
+    fn gepeng_fills_9x16() {
+        // 1920x1080 clip in a 1080x1920 frame: 1080x607.5 centred at y=960.
+        let (_, cy, w, h) = place(1920.0, 1080.0, 1080.0, 1920.0, &xf(1.0, 0.0));
+        assert!((cy - 960.0).abs() < 0.01 && (w - 1080.0).abs() < 0.01 && (h - 1920.0).abs() < 0.01);
+        // Ke atas: bottom edge stays at 960 + 303.75, top reaches the frame top.
+        let (_, cy, _, h) = place(1920.0, 1080.0, 1080.0, 1920.0, &xf(1.0, 1.0));
+        assert!((cy + h / 2.0 - 1263.75).abs() < 0.01 && (cy - h / 2.0).abs() < 0.01);
+        let (_, cy, _, h) = place(1920.0, 1080.0, 1080.0, 1920.0, &xf(0.0, 1.0));
+        assert!((cy - 960.0).abs() < 0.01 && (h - 607.5).abs() < 0.01);
     }
 }

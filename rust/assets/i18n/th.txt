@@ -296,3 +296,12 @@ Balik vertikal	พลิกแนวตั้ง
 AI Upscale 4K (saat ekspor)	AI อัปสเกล 4K (ตอนส่งออก)
 AI Upscale aktif saat ekspor — video jadi jauh lebih lama	AI อัปสเกลตอนส่งออก — วิดีโอจะใช้เวลานานขึ้นมาก
 AI Upscale aktif saat ekspor — pilih 4K di Ekspor	AI อัปสเกลตอนส่งออก — เลือก 4K ในการส่งออก
+Impor .efek	นำเข้า .efek
+Simpan .efek	บันทึก .efek
+Bisukan	ปิดเสียง
+Bunyikan	เปิดเสียง
+Suara klip dimatikan	ปิดเสียงคลิปแล้ว
+Suara klip dinyalakan	เปิดเสียงคลิปแล้ว
+Foto tidak punya suara	รูปภาพไม่มีเสียง
+Audio ditambah	เพิ่มเสียงแล้ว
+Ke atas	ขึ้นบน

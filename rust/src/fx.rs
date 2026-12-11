@@ -24,7 +24,7 @@ use Group::*;
 
 pub const SPECS: &[Spec] = &[
     Spec { id: "shake", name: "Guncang", group: Motion, icon: "move", params: &[("amount", 40.0, 0.0, 200.0, "Kekuatan", N), ("freq", 14.0, 1.0, 40.0, "Kecepatan", N), ("rot", 3.0, 0.0, 30.0, "Rotasi", N), ("fade", 1.0, 0.0, 1.0, "Mereda", N)], colors: &[], gpu: 0 },
-    Spec { id: "squash", name: "Gepeng", group: Motion, icon: "proportions", params: &[("amount", 0.45, 0.0, 0.9, "Kekuatan", N), ("dur", 3.0, 0.3, 10.0, "Durasi", N), ("delay", 0.0, 0.0, 10.0, "Mulai", N), ("dir", 0.0, 0.0, 1.0, "Arah", &["Melebar", "Meninggi"]), ("mode", 0.0, 0.0, 2.0, "Gaya", &["Pelan", "Bolak-balik", "Kenyal"])], colors: &[], gpu: 0 },
+    Spec { id: "squash", name: "Gepeng", group: Motion, icon: "proportions", params: &[("amount", 0.45, 0.0, 0.9, "Kekuatan", N), ("dur", 3.0, 0.3, 10.0, "Durasi", N), ("delay", 0.0, 0.0, 10.0, "Mulai", N), ("dir", 0.0, 0.0, 2.0, "Arah", &["Melebar", "Meninggi", "Ke atas"]), ("mode", 0.0, 0.0, 2.0, "Gaya", &["Pelan", "Bolak-balik", "Kenyal"])], colors: &[], gpu: 0 },
     Spec { id: "velocity", name: "Velocity", group: Motion, icon: "gauge", params: &[("period", 0.8, 0.2, 3.0, "Interval", N), ("amount", 0.22, 0.0, 1.0, "Kekuatan", N), ("blur", 16.0, 0.0, 60.0, "Blur gerak", N)], colors: &[], gpu: 20 },
     Spec { id: "zoompulse", name: "Beat Zoom", group: Motion, icon: "proportions", params: &[("bpm", 120.0, 40.0, 220.0, "BPM", N), ("amount", 0.08, 0.0, 0.5, "Zoom", N)], colors: &[], gpu: 0 },
     Spec { id: "swing", name: "Ayun", group: Motion, icon: "rotate-cw", params: &[("angle", 8.0, 0.0, 45.0, "Sudut", N), ("freq", 1.2, 0.1, 6.0, "Kecepatan", N)], colors: &[], gpu: 0 },
@@ -121,10 +121,13 @@ fn noise(x: f32, seed: f32) -> f32 {
 /// What motion and light effects do to a layer at local time `lt` (of `dur` seconds).
 /// Offsets are in reference pixels (1080 on the short side), rotation in radians.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Motion { pub dx: f32, pub dy: f32, pub scale: f32, pub sx: f32, pub sy: f32, pub rot: f32, pub opacity: f32, pub white: f32, pub punch: f32 }
+pub struct Motion { pub dx: f32, pub dy: f32, pub scale: f32, pub sx: f32, pub sy: f32, pub rot: f32, pub opacity: f32, pub white: f32, pub punch: f32, /// 1 = keep the bottom edge fixed while sy changes (stretch upward).
+    pub pin: f32,
+    /// 0..1: stretch the height toward filling the frame (Gepeng Meninggi / Ke atas).
+    pub fill: f32 }
 
 pub fn motion(list: &[Fx], lt: f32, dur: f32) -> Motion {
-    let mut m = Motion { dx: 0.0, dy: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: 0.0, punch: 0.0 };
+    let mut m = Motion { dx: 0.0, dy: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: 0.0, punch: 0.0, pin: 0.0, fill: 0.0 };
     for (n, e) in list.iter().enumerate() {
         let g = |k: &str| e.get(k);
         let seed = n as f32 + 1.0;
@@ -145,7 +148,11 @@ pub fn motion(list: &[Fx], lt: f32, dur: f32) -> Motion {
                     _ => u * u * (3.0 - 2.0 * u),
                 };
                 let a = g("amount") * k;
-                if g("dir") > 0.5 { m.sx *= 1.0 - a; m.sy *= 1.0 + a * 0.35; } else { m.sx *= 1.0 + a * 0.35; m.sy *= 1.0 - a; }
+                match g("dir").round() as i32 {
+                    0 => { m.sx *= 1.0 + a * 0.35; m.sy *= 1.0 - a; }
+                    // Taller until it fills the frame: from the centre, or ("Ke atas") growing up from a fixed bottom edge.
+                    d => { m.fill = k; if d == 2 { m.pin = 1.0; } }
+                }
             }
             "velocity" => {
                 // A zoom punch at the start of every period that eases out, like CapCut's velocity edits.
