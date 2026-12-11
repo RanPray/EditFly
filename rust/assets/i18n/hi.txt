@@ -326,3 +326,7 @@ Kedalaman	गहराई
 Teks 3D	3D टेक्स्ट
 Ketebalan	मोटाई
 Warna sisi	किनारे का रंग
+Model 3D	3D मॉडल
+Pilih file .glb	.glb फ़ाइल चुनें
+Model 3D diimpor:	3D मॉडल आयात हुआ:
+Model 3D tidak bisa dibaca	3D मॉडल पढ़ा नहीं जा सका

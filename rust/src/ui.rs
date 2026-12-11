@@ -290,6 +290,14 @@ impl Ui {
                 Ok(n) => { self.tpls = all_templates(); self.set_tab(1); self.toast(&format!("{} \u{201C}{n}\u{201D}", crate::i18n::tr("Template diimpor:"))); }
                 Err(e) => self.toast(&e),
             }
+        } else if crate::model::is_glb(&bytes) {
+            match crate::model::install(name, &bytes) {
+                Ok(f) => {
+                    if let Some(e) = &mut self.editor { e.add_model(&f); }
+                    self.toast(&format!("{} \u{201C}{f}\u{201D}", crate::i18n::tr("Model 3D diimpor:")));
+                }
+                Err(e) => self.toast(&e),
+            }
         } else if crate::text::is_font(&bytes) {
             match crate::text::install(name, &bytes) {
                 Ok(f) => {

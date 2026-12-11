@@ -171,7 +171,8 @@ pub const TEXT_STYLES: [&str; 7] = ["Polos", "Outline", "Kotak", "Stabilo", "Bay
 pub const TEXT_COLORS: [u32; 10] = [0xFFFFFF, 0x111114, 0xC8FF2E, 0xFF4D5E, 0xFF9F45, 0xFFD60A, 0x34C759, 0x4D9BFF, 0xAF52DE, 0xFF6FB5];
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum OKind { Text(TextStyle), Sticker(String) }
+/// `Model`: a `.glb` file name in the models folder.
+pub enum OKind { Text(TextStyle), Sticker(String), Model(String) }
 
 /// A layer above the main track: text or an emoji sticker, with its own time range.
 #[derive(Clone, Debug, PartialEq)]
@@ -183,6 +184,9 @@ impl Overlay {
     }
     pub fn sticker(start: f64, emoji: &str) -> Overlay {
         Overlay { kind: OKind::Sticker(emoji.into()), start, dur: 3.0, keys: vec![Key { t: 0.0, x: 0.0, y: -0.2, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] }], anim: Anim::Pulse, fx: Vec::new() }
+    }
+    pub fn model(start: f64, file: &str) -> Overlay {
+        Overlay { kind: OKind::Model(file.into()), start, dur: 5.0, keys: vec![Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [-12.0, 30.0, 0.0] }], anim: Anim::None, fx: Vec::new() }
     }
     pub fn end(&self) -> f64 { self.start + self.dur }
 }
@@ -422,6 +426,7 @@ impl Project {
                 match &o.kind {
                     OKind::Text(t) => v["text"] = json!({ "text": t.text, "size": t.size, "color": crate::fx::hex(t.color), "style": t.style, "bold": t.bold, "font": t.font }),
                     OKind::Sticker(e) => v["sticker"] = json!(e),
+                    OKind::Model(m) => v["model"] = json!(m),
                 }
                 v
             }).collect::<Vec<_>>(),
@@ -484,6 +489,8 @@ impl Project {
                     style: num(t, "style", 0.0, 0.0, 6.0) as u8, bold: flag(t, "bold"),
                     font: t.get("font").and_then(Value::as_str).map(crate::text::safe_font).unwrap_or_default(),
                 })
+            } else if let Some(m) = o.get("model").and_then(Value::as_str).filter(|m| m.ends_with(".glb") && !m.contains('/') && !m.contains("..")) {
+                OKind::Model(m.chars().take(60).collect())
             } else if let Some(e) = o.get("sticker").and_then(Value::as_str) {
                 OKind::Sticker(e.chars().take(8).collect())
             } else { continue };

@@ -132,6 +132,7 @@ impl<'a> Renderer<'a> {
             match n {
                 Need::Text { key, kind, px } => if !self.comp.has(*key) { self.comp.put(*key, &crate::text::raster(kind, *px)); },
                 Need::Mark { key, px } => if !self.comp.has(*key) { self.comp.put(*key, &watermark(*px)); },
+                Need::Model { key, file, px, rx, ry } => if !self.comp.has(*key) { self.comp.put(*key, &crate::model::raster(file, *px, *rx, *ry)); },
             }
         }
         let comp = &self.comp;

@@ -326,3 +326,7 @@ Kedalaman	Profondeur
 Teks 3D	Texte 3D
 Ketebalan	Épaisseur
 Warna sisi	Couleur des côtés
+Model 3D	Modèle 3D
+Pilih file .glb	Choisissez un fichier .glb
+Model 3D diimpor:	Modèle 3D importé :
+Model 3D tidak bisa dibaca	Modèle 3D illisible

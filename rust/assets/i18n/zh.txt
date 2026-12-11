@@ -326,3 +326,7 @@ Kedalaman	深度
 Teks 3D	3D 文字
 Ketebalan	厚度
 Warna sisi	侧面颜色
+Model 3D	3D 模型
+Pilih file .glb	选择 .glb 文件
+Model 3D diimpor:	已导入 3D 模型：
+Model 3D tidak bisa dibaca	无法读取 3D 模型

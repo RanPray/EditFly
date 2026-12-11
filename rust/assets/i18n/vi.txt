@@ -326,3 +326,7 @@ Kedalaman	Độ sâu
 Teks 3D	Chữ 3D
 Ketebalan	Độ dày
 Warna sisi	Màu cạnh
+Model 3D	Mô hình 3D
+Pilih file .glb	Chọn tệp .glb
+Model 3D diimpor:	Đã nhập mô hình 3D:
+Model 3D tidak bisa dibaca	Không đọc được mô hình 3D

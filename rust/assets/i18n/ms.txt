@@ -326,3 +326,7 @@ Kedalaman	Kedalaman
 Teks 3D	Teks 3D
 Ketebalan	Ketebalan
 Warna sisi	Warna sisi
+Model 3D	Model 3D
+Pilih file .glb	Pilih fail .glb
+Model 3D diimpor:	Model 3D diimport:
+Model 3D tidak bisa dibaca	Model 3D tidak dapat dibaca

@@ -304,7 +304,7 @@ enum Act {
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Tool { EditClip, Add, Ratio, Split, Crop, Mute, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot, Camera }
+enum Tool { EditClip, Add, Ratio, Split, Crop, Mute, Delete, Copy, Speed, Anim, Filter, Key, Fade, Reset, Effects, Text, EditText, Sticker, Ai, Canvas, Music, Preset, Slot, Camera, Model }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum SliderId { Speed, Dur, Bright, Contrast, Sat, Warm, Vig, Fx(usize), TextSize, FaceAmt, Cover, MusicIn, MusicStart, MusicLen, Key(usize), Bez(usize), Crop(usize) }
@@ -411,6 +411,8 @@ pub struct Editor {
     font_job: Option<(usize, std::sync::mpsc::Receiver<Result<String, String>>)>,
     /// The keyframe sheet edits the 3D camera instead of the selected layer.
     cam_mode: bool,
+    /// Playback stream running in the media worker: (clip index, item id).
+    play_sent: Option<(usize, i64)>,
 }
 
 impl Editor {
@@ -421,7 +423,7 @@ impl Editor {
             touches: Vec::new(), gesture: Gesture::None, tools_scroll: 0.0, stage: Rect::default(), tl: Rect::default(), tools: Rect::default(), sheet_r: Rect::default(),
             hits: Vec::new(), sliders: Vec::new(), pressed: None, scale: 1.0, clock: 0.0, res: 1, fps: 1, mark: false,
             export: ExportState { progress: 0.0, running: false }, out: Vec::new(), dirty: false,
-            osel: None, fx_group: 0, fx_edit: 0, saved: crate::fx::builtin(), typing: false, kind: 0, cover: 0.0, music_list: None, ai_wait: None, ime: 0.0, fonts: crate::text::installed(), font_job: None, cam_mode: false,
+            osel: None, fx_group: 0, fx_edit: 0, saved: crate::fx::builtin(), typing: false, kind: 0, cover: 0.0, music_list: None, ai_wait: None, ime: 0.0, fonts: crate::text::installed(), font_job: None, cam_mode: false, play_sent: None,
         }
     }
 
@@ -468,6 +470,16 @@ impl Editor {
         let ci = self.sel_clip()?;
         Some(&mut self.p.clips[ci].fx)
     }
+    /// A `.glb` was imported: add it as a layer at the playhead, turned a little so it reads as 3D.
+    pub fn add_model(&mut self, file: &str) {
+        self.snap();
+        let start = self.t.min((self.p.duration() - 0.5).max(0.0));
+        self.p.overlays.push(project::Overlay::model(start, file));
+        self.osel = Some(self.p.overlays.len() - 1);
+        self.sel = None;
+        self.dirty = true;
+    }
+
     /// A font file was imported: list it and use it on the selected text.
     pub fn font_added(&mut self, f: &str) {
         self.fonts = crate::text::installed();
@@ -490,6 +502,17 @@ impl Editor {
     pub fn request(&mut self, tx: &Sender<Req>) {
         let Some((ci, lt)) = self.p.at(self.t) else { return };
         let c = &self.p.clips[ci];
+        // Playing a video: one stream in the worker delivers frames on time (like a video player)
+        // instead of one request per frame.
+        if self.playing && c.item.video && !c.ai.cutout {
+            if self.play_sent != Some((ci, c.item.id)) {
+                self.play_sent = Some((ci, c.item.id));
+                self.frame_req = None;
+                let _ = tx.send(Req::Play { item: c.item.clone(), from: c.src_time(lt), speed: c.speed, until: c.src_out, max: self.stage_px() });
+            }
+            return;
+        }
+        if self.play_sent.take().is_some() { let _ = tx.send(Req::Stop); }
         let max = self.stage_px();
         let mask = c.ai.cutout;
         let key = crate::scene::clip_key(c.item.id);
@@ -497,7 +520,9 @@ impl Editor {
         let mask_ok = !mask || self.comp_keys.contains(&crate::scene::mask_key(c.item.id)) || self.puts.iter().any(|p| p.0 == crate::scene::mask_key(c.item.id));
         if c.item.video {
             // While playing, ask slightly ahead by the measured decode time so the frame lands on time.
-            let src = if self.playing { c.src_time(lt + self.frame_lat.min(0.25)).min(c.src_out) } else { c.src_time(lt) };
+            let mut src = if self.playing { c.src_time(lt + self.frame_lat.min(0.25)).min(c.src_out) } else { c.src_time(lt) };
+            // While playing, never ask for an earlier frame than last time: the decoder only moves forward.
+            if self.playing { if let Some((id, t, _, _)) = self.stage_img { if id == c.item.id && src < t && t - src < 0.15 { src = t; } } }
             if let Some((id, t, _, _)) = self.stage_img { if held && mask_ok && id == c.item.id && (t - src).abs() < 0.5 / 30.0 { return; } }
             let busy = self.frame_req.is_some_and(|(id, t, at)| self.clock - at < 0.5 && (id != c.item.id || (t - src).abs() < 1.0 / 60.0));
             if busy { return; }
@@ -558,8 +583,11 @@ impl Editor {
         let mut puts = std::mem::take(&mut self.puts);
         let hw = std::mem::take(&mut self.hw_puts);
         for n in b.needs {
-            if let crate::scene::Need::Text { key, kind, px } = n {
-                if !self.comp_keys.contains(&key) && !puts.iter().any(|p| p.0 == key) { puts.push((key, crate::text::raster(&kind, px))); }
+            match n {
+                crate::scene::Need::Text { key, kind, px } => if !self.comp_keys.contains(&key) && !puts.iter().any(|p| p.0 == key) { puts.push((key, crate::text::raster(&kind, px))); },
+                // shortcut: drawn on the UI thread; a heavy model while its rotation animates can drop preview frames, move to the worker if that shows.
+                crate::scene::Need::Model { key, file, px, rx, ry } => if !self.comp_keys.contains(&key) && !puts.iter().any(|p| p.0 == key) { puts.push((key, crate::model::raster(&file, px, rx, ry))); },
+                _ => {}
             }
         }
         Some(CompJob { w, h, layers: b.layers, puts, hw })
@@ -1173,6 +1201,7 @@ impl Editor {
             Tool::Canvas => self.open_sheet(Sheet::Canvas),
             Tool::Music => { if self.music_list.is_none() { self.out.push(Out::ListMusic); } self.open_sheet(Sheet::Music); }
             Tool::Preset => self.out.push(Out::SavePreset),
+            Tool::Model => { self.out.push(Out::Toast(crate::i18n::tr("Pilih file .glb").into())); self.out.push(Out::Import); }
             Tool::Camera => { self.sheet = Some(Sheet::Key); self.sheet_open.target = 1.0; self.playing = false; self.cam_mode = true; }
             Tool::Slot => match ci {
                 Some(i) => {
@@ -1559,6 +1588,7 @@ impl Editor {
             let (col, label) = match &self.p.overlays[i].kind {
                 project::OKind::Text(t) => (0x4D9BFF, if t.text.is_empty() { "Teks".to_string() } else { t.text.chars().take(24).collect() }),
                 project::OKind::Sticker(_) => (0xAF52DE, crate::i18n::tr("Stiker").to_string()),
+                project::OKind::Model(m) => (0xFF9F45, m.trim_end_matches(".glb").chars().take(24).collect()),
             };
             d.rect(Layer::Scene, ox, oy, ow, 26.0, 7.0, rgba(col, 0.9));
             d.icon(Layer::Scene, if col == 0x4D9BFF { "type" } else { "smile" }, ox + 6.0, oy + 6.0, 14.0, white);
@@ -1624,7 +1654,7 @@ impl Editor {
             vec![
                 ("scissors", "Edit", Tool::EditClip), ("music", "Audio", Tool::Music), ("type", "Teks", Tool::Text), ("smile", "Stiker", Tool::Sticker),
                 ("wand-sparkles", "Efek", Tool::Effects), ("palette", "Filter", Tool::Filter), ("proportions", "Rasio", Tool::Ratio), ("layers", "Kanvas", Tool::Canvas),
-                ("video", "Kamera 3D", Tool::Camera), ("plus", "Tambah", Tool::Add), ("save", "Simpan .preset", Tool::Preset),
+                ("video", "Kamera 3D", Tool::Camera), ("box", "Model 3D", Tool::Model), ("plus", "Tambah", Tool::Add), ("save", "Simpan .preset", Tool::Preset),
             ]
         }
     }

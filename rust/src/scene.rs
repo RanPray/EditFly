@@ -12,7 +12,7 @@ pub fn clip_key(id: i64) -> u64 { K_CLIP | (id as u64 & 0x0FFF_FFFF_FFFF_FFFF) }
 pub fn mask_key(id: i64) -> u64 { K_MASK | (id as u64 & 0x0FFF_FFFF_FFFF_FFFF) }
 
 /// A picture the caller must give the compositor (if it does not have it yet) before rendering.
-pub enum Need { Text { key: u64, kind: OKind, px: f32 }, Mark { key: u64, px: f32 } }
+pub enum Need { Text { key: u64, kind: OKind, px: f32 }, Mark { key: u64, px: f32 }, Model { key: u64, file: String, px: f32, rx: f32, ry: f32 } }
 
 pub struct Built {
     pub layers: Vec<DrawLayer>,
@@ -118,9 +118,21 @@ pub fn build(p: &Project, t: f64, w: u32, h: u32, watermark: bool) -> Built {
         if t < o.start || t >= o.end() { continue; }
         let lt = t - o.start;
         let xf = project::transform_overlay(o, lt, aspect);
-        let px = match &o.kind { OKind::Text(s) => s.size * short, OKind::Sticker(_) => 0.16 * short }.round().clamp(6.0, 600.0);
-        let key = crate::text::key(&o.kind, px as u32);
-        needs.push(Need::Text { key, kind: o.kind.clone(), px });
+        let px = match &o.kind { OKind::Text(s) => s.size * short, OKind::Sticker(_) => 0.16 * short, OKind::Model(_) => 0.55 * short }.round().clamp(6.0, 768.0);
+        // A 3D model turns inside its picture (layer tilt plus camera orbit, whole degrees so frames reuse it);
+        // the picture itself then stays flat.
+        let mut xf = xf;
+        let key = if let OKind::Model(file) = &o.kind {
+            let (rx, ry) = ((xf.rx.to_degrees() - cam[0][0].to_degrees()).round(), (xf.ry.to_degrees() - cam[0][1].to_degrees()).round());
+            (xf.rx, xf.ry) = (0.0, 0.0);
+            let key = crate::model::key(file, px as u32, rx as i32, ry as i32);
+            needs.push(Need::Model { key, file: file.clone(), px, rx, ry });
+            key
+        } else {
+            let key = crate::text::key(&o.kind, px as u32);
+            needs.push(Need::Text { key, kind: o.kind.clone(), px });
+            key
+        };
         // Size is filled in by the caller once the picture exists (see `size_layers`).
         let mut l = DrawLayer::new(key);
         fill(&mut l, &xf, &cam, sw / 2.0 + xf.x * sw, sh / 2.0 + xf.y * sh, xf.scale * xf.sx, xf.scale * xf.sy, &o.fx, w, h, lt);

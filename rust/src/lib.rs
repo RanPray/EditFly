@@ -10,6 +10,7 @@ pub mod fx;
 pub mod gfx;
 pub mod i18n;
 pub mod media;
+pub mod model;
 pub mod preset;
 pub mod update;
 pub mod project;

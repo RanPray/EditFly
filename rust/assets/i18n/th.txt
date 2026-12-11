@@ -326,3 +326,7 @@ Kedalaman	ความลึก
 Teks 3D	ข้อความ 3D
 Ketebalan	ความหนา
 Warna sisi	สีด้านข้าง
+Model 3D	โมเดล 3D
+Pilih file .glb	เลือกไฟล์ .glb
+Model 3D diimpor:	นำเข้าโมเดล 3D แล้ว:
+Model 3D tidak bisa dibaca	อ่านโมเดล 3D ไม่ได้

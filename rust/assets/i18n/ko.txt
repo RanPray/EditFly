@@ -326,3 +326,7 @@ Kedalaman	깊이
 Teks 3D	3D 텍스트
 Ketebalan	두께
 Warna sisi	측면 색
+Model 3D	3D 모델
+Pilih file .glb	.glb 파일 선택
+Model 3D diimpor:	3D 모델 가져옴:
+Model 3D tidak bisa dibaca	3D 모델을 읽을 수 없음

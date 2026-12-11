@@ -326,3 +326,7 @@ Kedalaman	Derinlik
 Teks 3D	3D Metin
 Ketebalan	Kalınlık
 Warna sisi	Yan rengi
+Model 3D	3D Model
+Pilih file .glb	.glb dosyası seç
+Model 3D diimpor:	3D model içe aktarıldı:
+Model 3D tidak bisa dibaca	3D model okunamadı

@@ -326,3 +326,7 @@ Kedalaman	Lalim
 Teks 3D	3D Text
 Ketebalan	Kapal
 Warna sisi	Kulay ng gilid
+Model 3D	3D Model
+Pilih file .glb	Pumili ng .glb file
+Model 3D diimpor:	Na-import ang 3D model:
+Model 3D tidak bisa dibaca	Hindi mabasa ang 3D model

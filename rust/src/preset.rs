@@ -47,6 +47,15 @@ pub fn pack(p: &Project, name: &str, read: impl Fn(&Item) -> Option<Vec<u8>>) ->
         }
     };
     each_item(&mut proj, &mut fix);
+    // 3D models travel inside the preset too.
+    if let Some(os) = proj.get_mut("overlays").and_then(Value::as_array_mut) {
+        for o in os {
+            let Some(m) = o.get("model").and_then(Value::as_str).map(String::from) else { continue };
+            if let Ok(b) = std::fs::read(crate::model::models_dir().join(&m)) {
+                if total + b.len() <= MAX_MEDIA && blobs.len() < MAX_BLOBS { total += b.len(); blobs.push((-1, b)); o["model_blob"] = json!(blobs.len() - 1); }
+            }
+        }
+    }
     let head = json!({ "format": "editfly.preset", "version": 2, "name": name, "project": proj, "media": blobs.iter().map(|b| json!({ "len": b.1.len() })).collect::<Vec<_>>() });
     let js = serde_json::to_vec(&head).unwrap_or_default();
     let mut out = Vec::with_capacity(MAGIC.len() + 4 + js.len() + total);
@@ -112,6 +121,13 @@ pub fn unpack(bytes: &[u8]) -> Result<(String, Project), String> {
         it["path"] = json!(p);
     };
     each_item(&mut proj, &mut fix);
+    if let Some(os) = proj.get_mut("overlays").and_then(Value::as_array_mut) {
+        for o in os {
+            let Some(i) = o.get("model_blob").and_then(Value::as_u64).map(|i| i as usize).filter(|i| *i < ranges.len()) else { continue };
+            let name = o.get("model").and_then(Value::as_str).unwrap_or("model.glb").to_string();
+            match crate::model::install(&name, &rest[ranges[i].0..ranges[i].1]) { Ok(f) => o["model"] = json!(f), Err(e) => err = Some(e) }
+        }
+    }
     if let Some(e) = err { return Err(e); }
     let p = Project::from_json(&proj).ok_or_else(bad)?;
     if p.clips.is_empty() { return Err(bad()); }

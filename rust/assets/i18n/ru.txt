@@ -326,3 +326,7 @@ Kedalaman	Глубина
 Teks 3D	3D-текст
 Ketebalan	Толщина
 Warna sisi	Цвет граней
+Model 3D	3D-модель
+Pilih file .glb	Выберите файл .glb
+Model 3D diimpor:	3D-модель импортирована:
+Model 3D tidak bisa dibaca	Не удалось прочитать 3D-модель

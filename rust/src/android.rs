@@ -244,7 +244,9 @@ impl Decoder {
         if let Some((pts, m, img)) = &self.cache {
             if *m == max && (pts - target).abs() < 8_000 { return Some(img.clone()); }
         }
-        let behind = self.last.is_some_and(|l| target < l);
+        // A request a little behind the last decoded frame (playback lookahead jitter) is served by
+        // decoding on: a seek and flush there stalled playback for a moment every few frames.
+        let behind = self.last.is_some_and(|l| target < l - 150_000);
         let far = self.last.map_or(true, |l| target > l + 1_500_000);
         if behind || far {
             self.ex.seek(target);
@@ -480,6 +482,10 @@ impl Source for PhoneSource {
         let f = self.hw.as_mut().and_then(|d| d.frame_hw(t, max));
         if f.is_none() { self.hw = None; }
         f
+    }
+
+    fn last_pts(&self, hw: bool) -> Option<f64> {
+        (if hw { self.hw.as_ref() } else { self.dec.as_ref() })?.last.map(|p| p as f64 / 1e6)
     }
 
     fn frame(&mut self, item: &Item, t: f64, max: u32) -> Option<Image> {

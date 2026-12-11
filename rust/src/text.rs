@@ -19,6 +19,7 @@ pub fn raster(kind: &OKind, px: f32) -> Image {
     match kind {
         OKind::Sticker(e) => pad(glyphs(e, px, false, 0xFFFFFF), (px * 0.1) as u32),
         OKind::Text(t) => style(t, px),
+        OKind::Model(m) => crate::model::raster(m, px, 0.0, 0.0),
     }
 }
 

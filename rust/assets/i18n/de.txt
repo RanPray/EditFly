@@ -326,3 +326,7 @@ Kedalaman	Tiefe
 Teks 3D	3D-Text
 Ketebalan	Dicke
 Warna sisi	Seitenfarbe
+Model 3D	3D-Modell
+Pilih file .glb	Wähle eine .glb-Datei
+Model 3D diimpor:	3D-Modell importiert:
+Model 3D tidak bisa dibaca	3D-Modell nicht lesbar

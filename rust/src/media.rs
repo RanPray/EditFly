@@ -62,6 +62,10 @@ pub enum Req {
     Still { item: Item, max: u32, mask: bool },
     /// The video frame at `t` seconds; only the newest request is served. `mask`: also cut out the person.
     Frame { item: Item, t: f64, max: u32, mask: bool },
+    /// Playback: decode on from source time `from` at `speed` (wall clock), each frame sent when due,
+    /// until `until`. Any Frame, Play or Stop request ends it.
+    Play { item: Item, from: f64, speed: f64, until: f64, max: u32 },
+    Stop,
     /// Songs on the phone (and ones imported into the app).
     ListAudio,
     /// On-device AI over a clip's source range.
@@ -94,7 +98,12 @@ pub trait Source {
     /// A preview frame that stays on the GPU; None = use `frame`.
     fn frame_hw(&mut self, _item: &Item, _t: f64, _max: u32) -> Option<HwFrame> { None }
     fn list_audio(&mut self) -> Vec<(Item, String)> { Vec::new() }
+    /// Source time (seconds) of the frame the last `frame` / `frame_hw` call returned.
+    fn last_pts(&self, _hw: bool) -> Option<f64> { None }
 }
+
+/// A running Req::Play.
+struct Play { item: Item, from: f64, speed: f64, until: f64, max: u32, start: std::time::Instant, next: f64, held: Option<(f64, Res)> }
 
 /// Songs imported into the app (shared to EditFly or unpacked from a `.preset`), newest first.
 pub fn imported_audio(dur: impl Fn(&std::path::Path) -> f64) -> Vec<(Item, String)> {
@@ -134,13 +143,27 @@ pub fn spawn(wake: Arc<dyn Fn() + Send + Sync>) -> (Sender<Req>, Receiver<Res>) 
     let (otx, orx) = channel::<Res>();
     std::thread::Builder::new().name("media".into()).spawn(move || {
         let mut src = new_source();
-        while let Ok(first) = rx.recv() {
+        let mut play: Option<Play> = None;
+        loop {
+            let first = if play.is_some() {
+                match rx.recv_timeout(std::time::Duration::from_millis(2)) {
+                    Ok(r) => Some(r),
+                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => None,
+                    Err(_) => return,
+                }
+            } else {
+                match rx.recv() { Ok(r) => Some(r), Err(_) => return }
+            };
+            if let Some(first) = first {
             // Take everything queued; serve the newest frame request only, so scrubbing never lags behind.
             let mut batch = vec![first];
             while let Ok(r) = rx.try_recv() { batch.push(r); }
             let last_frame = batch.iter().rposition(|r| matches!(r, Req::Frame { .. }));
             for (i, r) in batch.into_iter().enumerate() {
+                if matches!(r, Req::Frame { .. } | Req::Play { .. } | Req::Stop) { play = None; }
                 let out = match r {
+                    Req::Play { item, from, speed, until, max } => { play = Some(Play { item, from, speed: speed.max(0.05), until, max, start: std::time::Instant::now(), next: from, held: None }); None }
+                    Req::Stop => None,
                     Req::List => Some(if src.has_permission() { Res::List(src.list()) } else { Res::NoPermission }),
                     Req::AskPermission => { src.ask_permission(); None }
                     Req::Thumb(it) => src.thumb(&it, crate::gfx::THUMB).map(|img| Res::Thumb(it.id, img)),
@@ -155,6 +178,31 @@ pub fn spawn(wake: Arc<dyn Fn() + Send + Sync>) -> (Sender<Req>, Receiver<Res>) 
                 };
                 if let Some(o) = out {
                     if otx.send(o).is_err() { return; }
+                    wake();
+                }
+            }
+            }
+            // Playback: keep one decoded frame in hand and send it when the clock reaches it, like a
+            // video player; frames already too late are skipped so playback never falls behind.
+            if let Some(pl) = &mut play {
+                let now = pl.from + pl.start.elapsed().as_secs_f64() * pl.speed;
+                if pl.held.is_none() {
+                    if now - pl.next > 0.5 { pl.next = now; }
+                    if pl.next > pl.until { play = None; continue; }
+                    let zero = ZERO_COPY.load(std::sync::atomic::Ordering::Relaxed);
+                    let got = if zero {
+                        src.frame_hw(&pl.item, pl.next, pl.max).map(|f| Res::HwFrame { id: pl.item.id, t: pl.next, f })
+                    } else {
+                        src.frame(&pl.item, pl.next, pl.max).map(|img| Res::Frame { id: pl.item.id, t: pl.next, img, mask: None })
+                    };
+                    let Some(res) = got else { play = None; continue };
+                    let pts = src.last_pts(zero).filter(|p| *p >= pl.next - 0.5).unwrap_or(pl.next);
+                    pl.next = pts + 0.010; // past the CPU decoder's 8 ms same-frame cache
+                    if pts >= now - 0.06 { pl.held = Some((pts, res)); }
+                }
+                if pl.held.as_ref().is_some_and(|h| now + 0.012 >= h.0) {
+                    let (_, res) = pl.held.take().unwrap();
+                    if otx.send(res).is_err() { return; }
                     wake();
                 }
             }
