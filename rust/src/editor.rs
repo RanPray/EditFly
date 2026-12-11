@@ -504,11 +504,22 @@ impl Editor {
         let c = &self.p.clips[ci];
         // Playing a video: one stream in the worker delivers frames on time (like a video player)
         // instead of one request per frame.
+        // A photo coming next is decoded ahead, so the cut shows it at once.
+        if self.playing && c.dur() - lt < 0.8 && self.still_req.is_none() {
+            if let Some(n) = self.p.clips.get(ci + 1).filter(|n| !n.item.video && !self.stills.iter().any(|s| s.0 == n.item.id)) {
+                self.still_req = Some((n.item.id, self.clock));
+                let _ = tx.send(Req::Still { item: n.item.clone(), max: self.stage_px(), mask: n.ai.cutout });
+            }
+        }
         if self.playing && c.item.video && !c.ai.cutout {
-            if self.play_sent != Some((ci, c.item.id)) {
-                self.play_sent = Some((ci, c.item.id));
+            let left = c.dur() - lt;
+            // Near the end of a clip, start the next video early so its first frame is ready at the cut.
+            let next = self.p.clips.get(ci + 1).filter(|n| left < 0.3 && n.item.video && !n.ai.cutout && n.item.id != c.item.id);
+            let (ni, n, from, lead) = match next { Some(n) => (ci + 1, n, n.src_in, left), None => (ci, c, c.src_time(lt), 0.0) };
+            if self.play_sent != Some((ni, n.item.id)) && !(ni == ci && self.play_sent.is_some_and(|p| p.0 == ci + 1)) {
+                self.play_sent = Some((ni, n.item.id));
                 self.frame_req = None;
-                let _ = tx.send(Req::Play { item: c.item.clone(), from: c.src_time(lt), speed: c.speed, until: c.src_out, max: self.stage_px() });
+                let _ = tx.send(Req::Play { item: n.item.clone(), from, speed: n.speed, until: n.src_out, max: self.stage_px(), lead });
             }
             return;
         }
@@ -579,7 +590,14 @@ impl Editor {
     fn comp_job(&mut self) -> Option<CompJob> {
         if self.p.clips.is_empty() { return None; }
         let (w, h) = (((self.stage.w * self.scale) as u32 / 2 * 2).max(2), ((self.stage.h * self.scale) as u32 / 2 * 2).max(2));
-        let b = crate::scene::build(&self.p, self.t, w, h, false);
+        // Until the clip under the playhead has a picture, keep showing the end of the clip before it
+        // (no black flash at a cut).
+        let mut t = self.t;
+        if let Some((ci, lt)) = self.p.at(t) {
+            let have = |id: i64| { let k = crate::scene::clip_key(id); self.comp_keys.contains(&k) || self.puts.iter().any(|p| p.0 == k) || self.hw_puts.iter().any(|p| p.0 == k) };
+            if ci > 0 && !have(self.p.clips[ci].item.id) && have(self.p.clips[ci - 1].item.id) { t = t - lt - 1e-4; }
+        }
+        let b = crate::scene::build(&self.p, t, w, h, false);
         let mut puts = std::mem::take(&mut self.puts);
         let hw = std::mem::take(&mut self.hw_puts);
         for n in b.needs {
@@ -1374,6 +1392,15 @@ impl Editor {
 
     // ----- drawing -----
 
+    /// Timeline rows for text/sticker layers and for audio, like CapCut: a layer that overlaps one
+    /// already in a row goes to the row below. Returns (row per overlay, overlay rows, row per audio, audio rows).
+    fn lanes(&self) -> (Vec<usize>, usize, Vec<usize>, usize) {
+        let total = self.p.duration();
+        let (o, on) = pack_rows(self.p.overlays.iter().map(|o| (o.start, o.end())));
+        let (a, an) = pack_rows(self.p.audios.iter().map(|m| (m.start, m.start + m.len(total))));
+        (o, on, a, an)
+    }
+
     fn clip_span(&self, i: usize) -> (f32, f32) {
         let cx = self.tl.x + self.tl.w / 2.0;
         (cx + ((self.p.start_of(i) - self.t) as f32) * self.pps, self.p.clips[i].dur() as f32 * self.pps)
@@ -1387,7 +1414,9 @@ impl Editor {
         let tablet = w >= 900.0;
         let panel_w = if tablet { 340.0 } else { 0.0 };
         let tools_h = if tablet { 0.0 } else { 78.0 };
-        let tl_h = 164.0;
+        // shortcut: the timeline grows by up to 4 extra rows; more rows than that are cut off, add vertical scrolling if people stack that many.
+        let (_, on, _, an) = self.lanes();
+        let tl_h = 164.0 + ((on.max(1) + an.max(1)).saturating_sub(2).min(4)) as f32 * 30.0;
         let ctl_h = 48.0;
         let head = top + 58.0;
         let bottom_y = h - bottom - tools_h - 8.0;
@@ -1580,6 +1609,8 @@ impl Editor {
         }
         // Text and sticker layers, under the clips.
         let oy = sy + shh + 10.0;
+        let (olane, on, alane, _) = self.lanes();
+        let ay = oy + on.max(1) as f32 * 30.0 + 2.0;
         let mut order: Vec<usize> = (0..self.p.overlays.len()).collect();
         if let Some(o) = self.sel_ov() { order.retain(|&i| i != o); order.push(o); }
         for i in order {
@@ -1590,6 +1621,7 @@ impl Editor {
                 project::OKind::Sticker(_) => (0xAF52DE, crate::i18n::tr("Stiker").to_string()),
                 project::OKind::Model(m) => (0xFF9F45, m.trim_end_matches(".glb").chars().take(24).collect()),
             };
+            let oy = oy + olane[i] as f32 * 30.0;
             d.rect(Layer::Scene, ox, oy, ow, 26.0, 7.0, rgba(col, 0.9));
             d.icon(Layer::Scene, if col == 0x4D9BFF { "type" } else { "smile" }, ox + 6.0, oy + 6.0, 14.0, white);
             if ow > 40.0 { d.text(Layer::Scene, ox + 24.0, oy + 6.0, 11.0, FontW::Bold, white, &label); }
@@ -1604,10 +1636,11 @@ impl Editor {
             let mx = cx + ((m.start - self.t) as f32) * self.pps;
             let mw = (m.len(total) as f32 * self.pps).max(6.0);
             let on = self.asel == Some(ai);
-            d.rect(Layer::Scene, mx, oy + 32.0, mw, 24.0, 7.0, rgba(0x2ED1B0, if on { 0.95 } else { 0.7 }));
-            if on { d.ring(Layer::Scene, mx - 1.0, oy + 31.0, mw + 2.0, 26.0, 8.0, 2.0, rgba(LIME, 1.0)); }
-            d.icon(Layer::Scene, "music", mx + 6.0, oy + 37.0, 14.0, rgba(INK, 1.0));
-            self.hits.push((Rect::new(mx, oy + 30.0, mw, 28.0), Act::Audio(ai)));
+            let my = ay + alane[ai] as f32 * 30.0;
+            d.rect(Layer::Scene, mx, my, mw, 24.0, 7.0, rgba(0x2ED1B0, if on { 0.95 } else { 0.7 }));
+            if on { d.ring(Layer::Scene, mx - 1.0, my - 1.0, mw + 2.0, 26.0, 8.0, 2.0, rgba(LIME, 1.0)); }
+            d.icon(Layer::Scene, "music", mx + 6.0, my + 5.0, 14.0, rgba(INK, 1.0));
+            self.hits.push((Rect::new(mx, my - 2.0, mw, 28.0), Act::Audio(ai)));
         }
         // Add button after the last clip.
         let end = cx + ((self.p.duration() - self.t) as f32) * self.pps + 12.0;
@@ -1622,7 +1655,7 @@ impl Editor {
         d.rect(Layer::Scene, cx - 5.0, r.y + 12.0, 10.0, 6.0, 3.0, white);
         // Empty lanes under the video, like CapCut: tap to add text or a song.
         let lx = (cx - self.t as f32 * self.pps).max(r.x + 8.0);
-        let lanes = [(self.p.overlays.is_empty(), oy, "type", "Tambah teks", Tool::Text), (self.p.audios.is_empty(), oy + 32.0, "music", "Tambah audio", Tool::Music)];
+        let lanes = [(self.p.overlays.is_empty(), oy, "type", "Tambah teks", Tool::Text), (self.p.audios.is_empty(), ay, "music", "Tambah audio", Tool::Music)];
         for (show, ly, ic, label, tool) in lanes {
             if !show || n == 0 { continue; }
             let label = crate::i18n::tr(label);
@@ -2299,5 +2332,28 @@ mod tests {
         for i in 0..n + 3 { t.frame(); t.put(i, Image { w: 4, h: 4, rgba: vec![0; 64] }); }
         assert_eq!(t.cells.len() as i64, n);
         assert!(!t.cells.contains_key(&0) && t.cells.contains_key(&(n + 2)));
+    }
+}
+
+/// Puts each time span in the first row where it overlaps nothing; returns (row per span, row count).
+fn pack_rows(spans: impl Iterator<Item = (f64, f64)>) -> (Vec<usize>, usize) {
+    let mut rows: Vec<Vec<(f64, f64)>> = Vec::new();
+    let mut out = Vec::new();
+    for (s, e) in spans {
+        let r = rows.iter().position(|row| row.iter().all(|&(a, b)| e <= a + 1e-6 || s >= b - 1e-6)).unwrap_or_else(|| { rows.push(Vec::new()); rows.len() - 1 });
+        rows[r].push((s, e));
+        out.push(r);
+    }
+    (out, rows.len())
+}
+
+#[cfg(test)]
+mod lane_tests {
+    #[test]
+    fn overlapping_layers_stack_below() {
+        // second overlaps first: row below; third fits after first: back on top; fourth overlaps both rows.
+        let (r, n) = super::pack_rows([(0.0, 3.0), (1.0, 4.0), (3.0, 5.0), (3.5, 6.0)].into_iter());
+        assert_eq!(r, vec![0, 1, 0, 2]);
+        assert_eq!(n, 3);
     }
 }

@@ -64,7 +64,7 @@ pub enum Req {
     Frame { item: Item, t: f64, max: u32, mask: bool },
     /// Playback: decode on from source time `from` at `speed` (wall clock), each frame sent when due,
     /// until `until`. Any Frame, Play or Stop request ends it.
-    Play { item: Item, from: f64, speed: f64, until: f64, max: u32 },
+    Play { item: Item, from: f64, speed: f64, until: f64, max: u32, lead: f64 },
     Stop,
     /// Songs on the phone (and ones imported into the app).
     ListAudio,
@@ -103,7 +103,7 @@ pub trait Source {
 }
 
 /// A running Req::Play.
-struct Play { item: Item, from: f64, speed: f64, until: f64, max: u32, start: std::time::Instant, next: f64, held: Option<(f64, Res)> }
+struct Play { item: Item, from: f64, speed: f64, until: f64, max: u32, start: std::time::Instant, next: f64, held: Option<(f64, Res)>, first: bool }
 
 /// Songs imported into the app (shared to EditFly or unpacked from a `.preset`), newest first.
 pub fn imported_audio(dur: impl Fn(&std::path::Path) -> f64) -> Vec<(Item, String)> {
@@ -162,7 +162,7 @@ pub fn spawn(wake: Arc<dyn Fn() + Send + Sync>) -> (Sender<Req>, Receiver<Res>) 
             for (i, r) in batch.into_iter().enumerate() {
                 if matches!(r, Req::Frame { .. } | Req::Play { .. } | Req::Stop) { play = None; }
                 let out = match r {
-                    Req::Play { item, from, speed, until, max } => { play = Some(Play { item, from, speed: speed.max(0.05), until, max, start: std::time::Instant::now(), next: from, held: None }); None }
+                    Req::Play { item, from, speed, until, max, lead } => { play = Some(Play { item, from, speed: speed.max(0.05), until, max, start: std::time::Instant::now() + std::time::Duration::from_secs_f64(lead.clamp(0.0, 2.0)), next: from, held: None, first: true }); None }
                     Req::Stop => None,
                     Req::List => Some(if src.has_permission() { Res::List(src.list()) } else { Res::NoPermission }),
                     Req::AskPermission => { src.ask_permission(); None }
@@ -200,7 +200,9 @@ pub fn spawn(wake: Arc<dyn Fn() + Send + Sync>) -> (Sender<Req>, Receiver<Res>) 
                     pl.next = pts + 0.010; // past the CPU decoder's 8 ms same-frame cache
                     if pts >= now - 0.06 { pl.held = Some((pts, res)); }
                 }
-                if pl.held.as_ref().is_some_and(|h| now + 0.012 >= h.0) {
+                // The first frame goes out at once, so a clip started early is ready when the playhead reaches it.
+                if pl.held.as_ref().is_some_and(|h| pl.first || now + 0.012 >= h.0) {
+                    pl.first = false;
                     let (_, res) = pl.held.take().unwrap();
                     if otx.send(res).is_err() { return; }
                     wake();
