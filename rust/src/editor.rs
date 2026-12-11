@@ -359,6 +359,8 @@ pub struct Editor {
     asel: Option<usize>,
     /// Graph editor box of the custom curve (handles map into it).
     bz_box: Rect,
+    /// Cycles drawn in the graph editor (1 = cyclic off), so handle drags map to the first cycle.
+    bz_n: f32,
     /// Tool that opened the current sheet (lit in the dock).
     last_tool: Option<Tool>,
     /// Copied keyframes (paste onto any clip or layer).
@@ -410,7 +412,7 @@ impl Editor {
     pub fn new(p: Project) -> Self {
         Editor {
             p, t: 0.0, playing: false, sel: None, pps: 64.0, tl_vel: 0.0, undo: Vec::new(), redo: Vec::new(),
-            sheet: None, sheet_open: Spring::new(0.0, 420.0, 30.0), tools_k: Spring::new(1.0, 260.0, 24.0), tools_mode: 0, key_prop: 0, asel: None, bz_box: Rect::default(), last_tool: None, key_copy: Vec::new(), stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), hw_puts: Vec::new(), frame_req: None, frame_lat: 0.05, still_req: None,
+            sheet: None, sheet_open: Spring::new(0.0, 420.0, 30.0), tools_k: Spring::new(1.0, 260.0, 24.0), tools_mode: 0, key_prop: 0, asel: None, bz_box: Rect::default(), bz_n: 1.0, last_tool: None, key_copy: Vec::new(), stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), hw_puts: Vec::new(), frame_req: None, frame_lat: 0.05, still_req: None,
             touches: Vec::new(), gesture: Gesture::None, tools_scroll: 0.0, stage: Rect::default(), tl: Rect::default(), tools: Rect::default(), sheet_r: Rect::default(),
             hits: Vec::new(), sliders: Vec::new(), pressed: None, scale: 1.0, clock: 0.0, res: 1, fps: 1, mark: false,
             export: ExportState { progress: 0.0, running: false }, out: Vec::new(), dirty: false,
@@ -781,7 +783,7 @@ impl Editor {
             SliderId::Bez(h) => {
                 // Graph editor: drag a handle; time stays 0..1, value may overshoot like After Effects.
                 let b = self.bz_box;
-                let (u, v) = (((x - b.x) / b.w).clamp(0.0, 1.0), (1.5 - (y - b.y) / b.h * 2.0).clamp(-0.5, 1.5));
+                let (u, v) = (((x - b.x) / (b.w / self.bz_n.max(1.0))).clamp(0.0, 1.0), (1.5 - (y - b.y) / b.h * 2.0).clamp(-0.5, 1.5));
                 let Some(lt) = self.tgt_lt() else { return };
                 if let Some(keys) = self.tgt_keys_mut() {
                     if let Some(i) = keys.iter().rposition(|k| k.t <= lt + 0.05).or(if keys.is_empty() { None } else { Some(0) }) {
@@ -866,6 +868,11 @@ impl Editor {
     }
 
     fn open_sheet(&mut self, s: Sheet) {
+        // Layer tools opened from the main bar act on the clip under the playhead (CapCut does the same);
+        // with nothing selected they used to do nothing.
+        if matches!(s, Sheet::Effects | Sheet::FxEdit | Sheet::Key | Sheet::Filter | Sheet::Crop | Sheet::Speed | Sheet::Anim | Sheet::Ai) && self.sel_clip().is_none() && self.sel_ov().is_none() {
+            self.sel = self.p.at(self.t).map(|x| x.0);
+        }
         self.sheet = Some(s);
         self.sheet_open.target = 1.0;
         self.playing = false;
@@ -1318,7 +1325,7 @@ impl Editor {
         // Phones: an open sheet pushes the preview up (CapCut style) instead of covering it.
         let open = if tablet || self.sheet.is_none() { 0.0 } else { self.sheet_open.x.clamp(0.0, 1.0) };
         // The keyframe sheet holds the graph editor, so it gets more room.
-        let sheet_h = if matches!(self.sheet, Some(Sheet::Key | Sheet::Crop | Sheet::Effects)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
+        let sheet_h = if matches!(self.sheet, Some(Sheet::Key)) { (h * 0.76).clamp(300.0, 720.0) } else if matches!(self.sheet, Some(Sheet::Crop | Sheet::Effects | Sheet::FxEdit)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
         let sheet_top = h - bottom - 8.0 - sheet_h;
         let area_bottom = (self.tl.y - ctl_h - 4.0) * (1.0 - open) + (sheet_top - 10.0) * open;
         let area = Rect::new(16.0, head, w - panel_w - 32.0, area_bottom - head);
@@ -2031,9 +2038,13 @@ impl Editor {
                     (format!("\u{00D7}{}", if on { cyc[0] as i32 } else { 4 }), on, Act::Cyc(3)),
                 ];
                 y = chips(d, &mut self.hits, y, items);
-                if cur == 7 && seg.is_some() {
-                    // Graph editor (After Effects / Alight Motion): drag the two handles to shape the curve.
-                    let b = Rect::new(x0, y, iw, 150.0);
+                if (cur == 7 || on) && seg.is_some() {
+                    // Graph editor (After Effects / Alight Motion): the segment's real curve, cycles included;
+                    // with Custom easing, drag the two handles on the first cycle to shape it.
+                    let kq = keys[seg.unwrap_or(0)];
+                    let ncyc = if on { cyc[0].round().max(1.0) } else { 1.0 };
+                    self.bz_n = ncyc;
+                    let b = Rect::new(x0, y, iw, 130.0);
                     self.bz_box = b;
                     d.rect(Layer::Over, b.x, b.y, b.w, b.h, 14.0, rgba(0xFFFFFF, 0.05 * a));
                     let py = |v: f32| b.y + (1.5 - v) / 2.0 * b.h;
@@ -2041,19 +2052,22 @@ impl Editor {
                     for q in 1..4 { d.rect(Layer::Over, b.x + b.w * q as f32 / 4.0, b.y, 1.0, b.h, 0.0, rgba(0xFFFFFF, 0.06 * a)); }
                     let pts = [(0.0, 0.0), (cur_bz[0], cur_bz[1]), (cur_bz[2], cur_bz[3]), (1.0, 1.0)];
                     let px = |u: f32| b.x + u * b.w;
+                    let hx = |u: f32| b.x + u * b.w / ncyc;
+                    for q in 0..=(90.0 * ncyc) as i32 {
+                        let u = q as f32 / (90.0 * ncyc);
+                        d.rect(Layer::Over, px(u) - 1.5, py(project::key_curve(&kq, u)) - 1.5, 3.0, 3.0, 1.5, rgba(LIME, a));
+                    }
+                    if cur == 7 {
                     for (s, h) in [(0usize, 1usize), (3, 2)] {
-                        let (sx, sy, hx, hy) = (px(pts[s].0), py(pts[s].1), px(pts[h].0), py(pts[h].1));
+                        let (sx, sy, hx, hy) = (hx(pts[s].0), py(pts[s].1), hx(pts[h].0), py(pts[h].1));
                         for q in 0..=24 { let f = q as f32 / 24.0; d.rect(Layer::Over, sx + (hx - sx) * f - 0.75, sy + (hy - sy) * f - 0.75, 1.5, 1.5, 0.75, rgba(0xFFFFFF, 0.5 * a)); }
                     }
-                    for q in 0..=80 {
-                        let u = q as f32 / 80.0;
-                        d.rect(Layer::Over, px(u) - 1.5, py(project::bezier(cur_bz, u)) - 1.5, 3.0, 3.0, 1.5, rgba(LIME, a));
-                    }
                     for h in 0..2 {
-                        let (hx, hy) = (px(pts[h + 1].0), py(pts[h + 1].1));
+                        let (hx, hy) = (hx(pts[h + 1].0), py(pts[h + 1].1));
                         d.rect(Layer::Over, hx - 9.0, hy - 9.0, 18.0, 18.0, 9.0, rgba(0xFFFFFF, a));
                         d.rect(Layer::Over, hx - 5.0, hy - 5.0, 10.0, 10.0, 5.0, rgba(LIME, a));
                         self.sliders.push((Rect::new(hx - 22.0, hy - 22.0, 44.0, 44.0), SliderId::Bez(h)));
+                    }
                     }
                 }
             }

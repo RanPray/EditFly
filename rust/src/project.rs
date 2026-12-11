@@ -184,7 +184,7 @@ impl Overlay {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Xform { pub pin: f32, pub fill: f32, pub x: f32, pub y: f32, pub scale: f32, pub sx: f32, pub sy: f32, pub rot: f32, pub opacity: f32, pub white: f32, pub punch: f32 }
+pub struct Xform { pub pin: f32, pub fill: f32, pub over: f32, pub x: f32, pub y: f32, pub scale: f32, pub sx: f32, pub sy: f32, pub rot: f32, pub opacity: f32, pub white: f32, pub punch: f32 }
 
 pub const FADE: f64 = 0.4;
 
@@ -267,7 +267,7 @@ fn xform(keys: &[Key], anim: Anim, fx: &[Fx], fades: (bool, bool), lt: f64, d: f
     let mut o = m.opacity * k.op;
     if fades.0 { o = o.min((lt / FADE) as f32); }
     if fades.1 { o = o.min(((d - lt) / FADE) as f32); }
-    Xform { pin: m.pin, fill: m.fill, x, y, scale: s, sx: m.sx, sy: m.sy, rot: r, opacity: o.clamp(0.0, 1.0), white: m.white, punch: m.punch }
+    Xform { pin: m.pin, fill: m.fill, over: m.over, x, y, scale: s, sx: m.sx, sy: m.sy, rot: r, opacity: o.clamp(0.0, 1.0), white: m.white, punch: m.punch }
 }
 
 pub fn transform(c: &Clip, lt: f64, aspect: f32) -> Xform { xform(&c.keys, c.anim, &c.fx, (c.fade_in, c.fade_out), lt, c.dur(), aspect) }
@@ -288,7 +288,10 @@ pub fn place(iw: f32, ih: f32, sw: f32, sh: f32, x: &Xform) -> (f32, f32, f32, f
     if x.fill == 0.0 { return (cx, cy, w, h); }
     // Gepeng: move the top edge to the frame top and the bottom edge to the frame bottom (pinned: bottom stays).
     let (t0, b0) = (cy - h / 2.0, cy + h / 2.0);
-    let (t, b) = (t0 + (t0.min(0.0) - t0) * x.fill, b0 + (if x.pin > 0.5 { b0 } else { b0.max(sh) } - b0) * x.fill);
+    // Already as tall as the frame: stretch past it by the effect's strength instead.
+    let extra = if h >= sh - 1.0 { h * x.over } else { 0.0 };
+    let (tt, bt) = if x.pin > 0.5 { (t0.min(0.0) - extra, b0) } else { (t0.min(0.0) - extra / 2.0, b0.max(sh) + extra / 2.0) };
+    let (t, b) = (t0 + (tt - t0) * x.fill, b0 + (bt - b0) * x.fill);
     (cx, (t + b) / 2.0, w, b - t)
 }
 
@@ -612,7 +615,7 @@ mod tests {
 #[cfg(test)]
 mod place_tests {
     use super::*;
-    fn xf(fill: f32, pin: f32) -> Xform { Xform { pin, fill, x: 0.0, y: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: 0.0, punch: 0.0 } }
+    fn xf(fill: f32, pin: f32) -> Xform { Xform { pin, fill, over: 0.45, x: 0.0, y: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: 0.0, punch: 0.0 } }
     #[test]
     fn gepeng_fills_9x16() {
         // 1920x1080 clip in a 1080x1920 frame: 1080x607.5 centred at y=960.
@@ -623,6 +626,9 @@ mod place_tests {
         assert!((cy + h / 2.0 - 1263.75).abs() < 0.01 && (cy - h / 2.0).abs() < 0.01);
         let (_, cy, _, h) = place(1920.0, 1080.0, 1080.0, 1920.0, &xf(0.0, 1.0));
         assert!((cy - 960.0).abs() < 0.01 && (h - 607.5).abs() < 0.01);
+        // A clip that already fills the frame still stretches, by the strength.
+        let (_, _, _, h) = place(1080.0, 1920.0, 1080.0, 1920.0, &xf(1.0, 0.0));
+        assert!((h - 1920.0 * 1.45).abs() < 0.5);
     }
 }
 

@@ -38,7 +38,7 @@ fn margin(c_fx: &[crate::fx::Fx], refs: f32) -> f32 {
 
 fn fill(l: &mut DrawLayer, xf: &project::Xform, cx: f32, cy: f32, fw: f32, fh: f32, fx: &[crate::fx::Fx], w: u32, h: u32, lt: f64) {
     let refs = w.min(h) as f32 / 1080.0;
-    let m = crate::fx::Motion { dx: 0.0, dy: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: xf.white, punch: xf.punch, pin: 0.0, fill: 0.0 };
+    let m = crate::fx::Motion { dx: 0.0, dy: 0.0, scale: 1.0, sx: 1.0, sy: 1.0, rot: 0.0, opacity: 1.0, white: xf.white, punch: xf.punch, pin: 0.0, fill: 0.0, over: 0.0 };
     let (n, packed) = crate::fx::pack(fx, &m);
     l.u.xf = [cx, cy, fw, fh];
     l.u.xf2 = [xf.rot, xf.opacity, xf.white, margin(fx, refs)];
