@@ -1411,7 +1411,8 @@ impl Editor {
         self.sliders.clear();
         self.scale = d.s;
         let white = rgba(0xFFFFFF, 1.0);
-        let tablet = w >= 900.0;
+        // Landscape tablets (many are only 720-900 dp wide) get the side panel.
+        let tablet = w >= 720.0 && w > h;
         let panel_w = if tablet { 340.0 } else { 0.0 };
         let tools_h = if tablet { 0.0 } else { 78.0 };
         // shortcut: the timeline grows by up to 4 extra rows; more rows than that are cut off, add vertical scrolling if people stack that many.

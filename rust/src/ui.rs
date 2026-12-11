@@ -844,9 +844,10 @@ impl Ui {
     }
 
     fn build_home(&mut self, d: &mut Draw) {
-        // Tablets: keep the phone layout readable by centring it in a column.
+        // Tablets: Home and Templates use the wide screen (two panes, more columns); Settings stays a
+        // readable centred column.
         let full_w = self.w;
-        let col = if full_w >= 700.0 { 680.0f32.min(full_w - 64.0) } else { full_w };
+        let col = if full_w < 700.0 { full_w } else if self.tab == 2 { 680.0f32.min(full_w - 64.0) } else { 1180.0f32.min(full_w - 48.0) };
         self.ox = (full_w - col) / 2.0;
         d.ox = self.ox;
         self.w = col;
@@ -906,6 +907,9 @@ impl Ui {
         let w = self.w;
         let p = 16.0;
         let white = rgba(0xFFFFFF, a);
+        // Wide (tablet): left pane = headline, new project, quick actions; right pane = projects and templates.
+        let wide = w >= 680.0 && self.h < w;
+        let lw = if wide { 380.0f32.min(w * 0.4) } else { w - 2.0 * p };
         // App bar.
         let ay = y0 + 12.0;
         d.rect(Layer::Scene, p, ay, 32.0, 32.0, 9.0, rgba(LIME, a));
@@ -925,8 +929,8 @@ impl Ui {
         // New project card.
         let cy = hy + 100.0;
         let k = self.press_scale(Action::NewProject);
-        let (cw, ch) = ((w - 2.0 * p) * k, 118.0 * k);
-        let cx = (w - cw) / 2.0;
+        let (cw, ch) = (lw * k, 118.0 * k);
+        let cx = p + (lw - cw) / 2.0;
         d.shadow(Layer::Scene, cx, cy + 10.0, cw, ch, 26.0, 22.0, rgba(LIME, 0.18 * a));
         d.grad(Layer::Scene, cx, cy, cw, ch, 26.0, rgba(0xD4FF55, a), rgba(0xB4EE10, a));
         d.rect(Layer::Scene, cx + 20.0, cy + ch / 2.0 - 27.0, 54.0, 54.0, 16.0, rgba(INK, a));
@@ -936,7 +940,7 @@ impl Ui {
         self.push_hit(cx, cy, cw, ch, Action::NewProject);
         // Quick actions.
         let ty = cy + 134.0;
-        let tw = (w - 2.0 * p - 30.0) / 4.0;
+        let tw = (lw - 30.0) / 4.0;
         let tiles = [("layout-template", "Template", Action::Tab(1)), ("file-up", "Impor", Action::Import), ("rectangle-vertical", "Kanvas", Action::Soon), ("book-open", "Tutorial", Action::Soon)];
         for (i, (ic, label, act)) in tiles.iter().enumerate() {
             let tx = p + i as f32 * (tw + 10.0);
@@ -946,23 +950,25 @@ impl Ui {
             d.text_center(Layer::Scene, tx + tw / 2.0, ty + 52.0, 12.0, FontW::Bold, rgba(0xFFFFFF, 0.85 * a), label);
             self.push_hit(tx, ty, tw, 84.0, *act);
         }
+        let left_end = ty + 84.0;
         // Projects.
-        let py = ty + 112.0;
-        d.text(Layer::Scene, p, py, 22.0, FontW::Black, white, "Proyek");
+        let (px0, pw) = if wide { (p + lw + 32.0, w - lw - 2.0 * p - 32.0) } else { (p, w - 2.0 * p) };
+        let py = if wide { hy - 4.0 } else { ty + 112.0 };
+        d.text(Layer::Scene, px0, py, 22.0, FontW::Black, white, "Proyek");
         let ey = py + 40.0;
         let iy = if self.projects.is_empty() {
-            d.rect(Layer::Scene, p, ey, w - 2.0 * p, 120.0, 22.0, rgba(CARD, a));
-            d.text_center(Layer::Scene, w / 2.0, ey + 36.0, 16.0, FontW::Bold, white, "Belum ada proyek");
-            d.text_center(Layer::Scene, w / 2.0, ey + 62.0, 13.0, FontW::Medium, rgba(MUTED, a), "Tekan \u{201C}Proyek baru\u{201D} atau coba template.");
+            d.rect(Layer::Scene, px0, ey, pw, 120.0, 22.0, rgba(CARD, a));
+            d.text_center(Layer::Scene, px0 + pw / 2.0, ey + 36.0, 16.0, FontW::Bold, white, "Belum ada proyek");
+            d.text_center(Layer::Scene, px0 + pw / 2.0, ey + 62.0, 13.0, FontW::Medium, rgba(MUTED, a), "Tekan \u{201C}Proyek baru\u{201D} atau coba template.");
             ey + 152.0
         } else {
-            let cols = if w >= 560.0 { 3 } else { 2 };
-            let cw = (w - 2.0 * p - 12.0 * (cols as f32 - 1.0)) / cols as f32;
+            let cols = if wide { (((pw + 12.0) / 190.0) as usize).clamp(3, 5) } else if w >= 560.0 { 3 } else { 2 };
+            let cw = (pw - 12.0 * (cols as f32 - 1.0)) / cols as f32;
             let chh = cw * 1.1;
             let tx = self.media.as_ref().map(|m| m.0.clone());
             let n = self.projects.len().min(12);
             for i in 0..n {
-                let (x, y) = (p + (i % cols) as f32 * (cw + 12.0), ey + (i / cols) as f32 * (chh + 54.0));
+                let (x, y) = (px0 + (i % cols) as f32 * (cw + 12.0), ey + (i / cols) as f32 * (chh + 54.0));
                 let pr = self.projects[i].clone();
                 d.rect(Layer::Scene, x, y, cw, chh, 20.0, rgba(CARD, a));
                 if let (Some(c), Some(tx)) = (pr.clips.first(), &tx) {
@@ -986,14 +992,16 @@ impl Ui {
             ey + n.div_ceil(cols) as f32 * (chh + 54.0) + 18.0
         };
         // Template picks (colour under the glass bar when scrolled).
-        d.text(Layer::Scene, p, iy, 22.0, FontW::Black, white, "Coba template");
-        let cw = (w - 2.0 * p - 12.0) / 2.0;
-        for i in 0..self.tpls.len().min(4) {
-            let x = p + (i % 2) as f32 * (cw + 12.0);
-            let y = iy + 40.0 + (i / 2) as f32 * (cw * 1.25 + 52.0);
+        d.text(Layer::Scene, px0, iy, 22.0, FontW::Black, white, "Coba template");
+        let tc = if wide && pw < 560.0 { 3 } else if w >= 600.0 { 4 } else { 2 };
+        let cw = (pw - 12.0 * (tc as f32 - 1.0)) / tc as f32;
+        let n = self.tpls.len().min(4);
+        for i in 0..n {
+            let x = px0 + (i % tc) as f32 * (cw + 12.0);
+            let y = iy + 40.0 + (i / tc) as f32 * (cw * 1.25 + 52.0);
             self.template_card(d, x, y, cw, i, a);
         }
-        iy + 40.0 + 2.0 * (cw * 1.25 + 52.0) - y0 + self.top
+        (iy + 40.0 + n.div_ceil(tc) as f32 * (cw * 1.25 + 52.0)).max(left_end) - y0 + self.top
     }
 
     fn template_card(&mut self, d: &mut Draw, x: f32, y: f32, w: f32, i: usize, a: f32) {
@@ -1028,14 +1036,16 @@ impl Ui {
             d.text(Layer::Scene, p, cy - 2.0 + 17.0 * i as f32, 13.0, FontW::Medium, rgba(MUTED, a), l);
         }
         let n = self.tpls.len();
-        let cw = (w - 2.0 * p - 12.0) / 2.0;
+        // Tablets get more columns (about 210 dp per card).
+        let cols = (((w - 2.0 * p + 12.0) / 210.0) as usize).clamp(2, 5);
+        let cw = (w - 2.0 * p - 12.0 * (cols as f32 - 1.0)) / cols as f32;
         let gy = cy + 40.0;
         for i in 0..n {
-            let x = p + (i % 2) as f32 * (cw + 12.0);
-            let y = gy + (i / 2) as f32 * (cw * 1.25 + 60.0);
+            let x = p + (i % cols) as f32 * (cw + 12.0);
+            let y = gy + (i / cols) as f32 * (cw * 1.25 + 60.0);
             self.template_card(d, x, y, cw, i, a);
         }
-        gy + n.div_ceil(2) as f32 * (cw * 1.25 + 60.0) - y0 + self.top
+        gy + n.div_ceil(cols) as f32 * (cw * 1.25 + 60.0) - y0 + self.top
     }
 
     fn settings(&mut self, d: &mut Draw, y0: f32, a: f32) -> f32 {
