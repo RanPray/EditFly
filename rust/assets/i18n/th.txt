@@ -330,3 +330,21 @@ Model 3D	โมเดล 3D
 Pilih file .glb	เลือกไฟล์ .glb
 Model 3D diimpor:	นำเข้าโมเดล 3D แล้ว:
 Model 3D tidak bisa dibaca	อ่านโมเดล 3D ไม่ได้
+Naik pudar	ลอยขึ้น
+Pop	ป๊อป
+Balik	พลิก
+Jatuh	ตก
+Regang	ยืด
+Elastis	ยืดหยุ่น
+Zoom putar	ซูมหมุน
+Miring 3D	เอียง 3D
+Jeli	เยลลี่
+Melayang	ลอย
+Goyang	แกว่ง
+Detak jantung	หัวใจเต้น
+Gelombang	คลื่น
+Napas	หายใจ
+Acak	สุ่ม
+Masuk	เข้า
+Keluar	ออก
+Loop	วนซ้ำ

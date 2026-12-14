@@ -330,3 +330,21 @@ Model 3D	Model 3D
 Pilih file .glb	Pilih fail .glb
 Model 3D diimpor:	Model 3D diimport:
 Model 3D tidak bisa dibaca	Model 3D tidak dapat dibaca
+Naik pudar	Naik pudar
+Pop	Pop
+Balik	Terbalik
+Jatuh	Jatuh
+Regang	Regang
+Elastis	Elastik
+Zoom putar	Zum putar
+Miring 3D	Condong 3D
+Jeli	Jeli
+Melayang	Terapung
+Goyang	Bergoyang
+Detak jantung	Degupan jantung
+Gelombang	Gelombang
+Napas	Bernafas
+Acak	Rawak
+Masuk	Masuk
+Keluar	Keluar
+Loop	Gelung

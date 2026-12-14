@@ -330,3 +330,21 @@ Model 3D	3D Model
 Pilih file .glb	.glb dosyası seç
 Model 3D diimpor:	3D model içe aktarıldı:
 Model 3D tidak bisa dibaca	3D model okunamadı
+Naik pudar	Yüksel
+Pop	Pop
+Balik	Çevir
+Jatuh	Düş
+Regang	Esnet
+Elastis	Elastik
+Zoom putar	Zoom döndür
+Miring 3D	3D eğim
+Jeli	Jöle
+Melayang	Süzül
+Goyang	Salın
+Detak jantung	Kalp atışı
+Gelombang	Dalga
+Napas	Nefes
+Acak	Rastgele
+Masuk	Giriş
+Keluar	Çıkış
+Loop	Döngü

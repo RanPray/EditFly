@@ -330,3 +330,21 @@ Model 3D	Mô hình 3D
 Pilih file .glb	Chọn tệp .glb
 Model 3D diimpor:	Đã nhập mô hình 3D:
 Model 3D tidak bisa dibaca	Không đọc được mô hình 3D
+Naik pudar	Nổi lên
+Pop	Bật
+Balik	Lật
+Jatuh	Rơi
+Regang	Kéo giãn
+Elastis	Đàn hồi
+Zoom putar	Zoom xoay
+Miring 3D	Nghiêng 3D
+Jeli	Thạch
+Melayang	Lơ lửng
+Goyang	Đung đưa
+Detak jantung	Nhịp tim
+Gelombang	Sóng
+Napas	Thở
+Acak	Ngẫu nhiên
+Masuk	Vào
+Keluar	Ra
+Loop	Lặp

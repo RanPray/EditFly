@@ -176,17 +176,19 @@ pub enum OKind { Text(TextStyle), Sticker(String), Model(String) }
 
 /// A layer above the main track: text or an emoji sticker, with its own time range.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Overlay { pub kind: OKind, pub start: f64, pub dur: f64, pub keys: Vec<Key>, pub anim: Anim, pub fx: Vec<Fx> }
+pub struct Overlay { pub kind: OKind, pub start: f64, pub dur: f64, pub keys: Vec<Key>, pub anim: Anim, pub fx: Vec<Fx>,
+    /// In, Out, Loop animation (tanim list index + 1, 0 = none) and In/Out lengths in seconds.
+    pub ta: [u16; 3], pub tad: [f32; 2] }
 
 impl Overlay {
     pub fn text(start: f64) -> Overlay {
-        Overlay { kind: OKind::Text(TextStyle { text: "Teks".into(), size: 0.08, color: 0xFFFFFF, style: 1, bold: true, font: String::new() }), start, dur: 3.0, keys: Vec::new(), anim: Anim::None, fx: Vec::new() }
+        Overlay { kind: OKind::Text(TextStyle { text: "Teks".into(), size: 0.08, color: 0xFFFFFF, style: 1, bold: true, font: String::new() }), start, dur: 3.0, keys: Vec::new(), anim: Anim::None, fx: Vec::new(), ta: [0; 3], tad: [0.5, 0.5] }
     }
     pub fn sticker(start: f64, emoji: &str) -> Overlay {
-        Overlay { kind: OKind::Sticker(emoji.into()), start, dur: 3.0, keys: vec![Key { t: 0.0, x: 0.0, y: -0.2, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] }], anim: Anim::Pulse, fx: Vec::new() }
+        Overlay { kind: OKind::Sticker(emoji.into()), start, dur: 3.0, keys: vec![Key { t: 0.0, x: 0.0, y: -0.2, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [0.0, 0.0, 0.0] }], anim: Anim::Pulse, fx: Vec::new(), ta: [0; 3], tad: [0.5, 0.5] }
     }
     pub fn model(start: f64, file: &str) -> Overlay {
-        Overlay { kind: OKind::Model(file.into()), start, dur: 5.0, keys: vec![Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [-12.0, 30.0, 0.0] }], anim: Anim::None, fx: Vec::new() }
+        Overlay { kind: OKind::Model(file.into()), start, dur: 5.0, keys: vec![Key { t: 0.0, x: 0.0, y: 0.0, scale: 1.0, rot: 0.0, op: 1.0, ease: 3, bz: BZ0, wig: [0.0, 0.0, 2.0], cyc: [0.0, 0.0], d3: [-12.0, 30.0, 0.0] }], anim: Anim::None, fx: Vec::new(), ta: [0; 3], tad: [0.5, 0.5] }
     }
     pub fn end(&self) -> f64 { self.start + self.dur }
 }
@@ -285,9 +287,10 @@ pub fn transform(c: &Clip, lt: f64, aspect: f32) -> Xform { xform(&c.keys, c.ani
 
 pub fn transform_overlay(o: &Overlay, lt: f64, aspect: f32) -> Xform {
     let mut x = xform(&o.keys, o.anim, &o.fx, (false, false), lt, o.dur, aspect);
-    // Overlays pop in and out with a quick scale instead of cutting; never fully hidden, so text added at the playhead shows at once.
-    let edge = (lt.min(o.dur - lt) / 0.15).clamp(0.0, 1.0) as f32;
-    x.scale *= 0.8 + 0.2 * edge;
+    // No animation by default: the layer just appears and disappears, like CapCut.
+    let m = crate::tanim::at(o.ta, o.tad, lt as f32, o.dur as f32);
+    x.x += m.dx; x.y += m.dy; x.scale *= m.s; x.sx *= m.sx; x.sy *= m.sy; x.rot += m.r; x.rx += m.rx; x.ry += m.ry;
+    x.opacity = (x.opacity * m.op).clamp(0.0, 1.0);
     x
 }
 
@@ -301,7 +304,9 @@ pub fn place(iw: f32, ih: f32, sw: f32, sh: f32, x: &Xform) -> (f32, f32, f32, f
     let (t0, b0) = (cy - h / 2.0, cy + h / 2.0);
     // Already as tall as the frame: stretch past it by the effect's strength instead.
     let extra = if h >= sh - 1.0 { h * x.over } else { 0.0 };
-    let (tt, bt) = if x.pin > 0.5 { (t0.min(0.0) - extra, b0) } else { (t0.min(0.0) - extra / 2.0, b0.max(sh) + extra / 2.0) };
+    // Not pinned: grow to cover the whole frame, centred on the frame, wherever the clip sits.
+    let tall = h.max(sh) + extra;
+    let (tt, bt) = if x.pin > 0.5 { (t0.min(0.0) - extra, b0) } else { (sh / 2.0 - tall / 2.0, sh / 2.0 + tall / 2.0) };
     let (t, b) = (t0 + (tt - t0) * x.fill, b0 + (bt - b0) * x.fill);
     (cx, (t + b) / 2.0, w, b - t)
 }
@@ -422,7 +427,7 @@ impl Project {
                 })
             }).collect::<Vec<_>>(),
             "overlays": self.overlays.iter().map(|o| {
-                let mut v = json!({ "start": o.start, "dur": o.dur, "keys": keys(&o.keys), "anim": anim(o.anim), "fx": fxs(&o.fx) });
+                let mut v = json!({ "start": o.start, "dur": o.dur, "keys": keys(&o.keys), "anim": anim(o.anim), "fx": fxs(&o.fx), "ta": [o.ta[0], o.ta[1], o.ta[2], o.tad[0], o.tad[1]] });
                 match &o.kind {
                     OKind::Text(t) => v["text"] = json!({ "text": t.text, "size": t.size, "color": crate::fx::hex(t.color), "style": t.style, "bold": t.bold, "font": t.font }),
                     OKind::Sticker(e) => v["sticker"] = json!(e),
@@ -494,7 +499,10 @@ impl Project {
             } else if let Some(e) = o.get("sticker").and_then(Value::as_str) {
                 OKind::Sticker(e.chars().take(8).collect())
             } else { continue };
-            p.overlays.push(Overlay { kind, start: num(o, "start", 0.0, 0.0, 86400.0), dur: num(o, "dur", 3.0, 0.2, 3600.0), keys: keys(o), anim: anim(o), fx: fxs(o) });
+            p.overlays.push(Overlay { kind, start: num(o, "start", 0.0, 0.0, 86400.0), dur: num(o, "dur", 3.0, 0.2, 3600.0), keys: keys(o), anim: anim(o), fx: fxs(o), ta: {
+                let a = arr(o, "ta"); let g = |i: usize, hi: f64| a.get(i).and_then(Value::as_f64).unwrap_or(0.0).clamp(0.0, hi);
+                [g(0, crate::tanim::list(&crate::tanim::FAMS).len() as f64) as u16, g(1, crate::tanim::list(&crate::tanim::FAMS).len() as f64) as u16, g(2, crate::tanim::list(&crate::tanim::LOOPS).len() as f64) as u16]
+            }, tad: { let a = arr(o, "ta"); let g = |i: usize| a.get(i).and_then(Value::as_f64).unwrap_or(0.5).clamp(0.1, 5.0) as f32; [g(3), g(4)] } });
         }
         Some(p)
     }
@@ -645,6 +653,9 @@ mod place_tests {
         assert!((cy + h / 2.0 - 1263.75).abs() < 0.01 && (cy - h / 2.0).abs() < 0.01);
         let (_, cy, _, h) = place(1920.0, 1080.0, 1080.0, 1920.0, &xf(0.0, 1.0));
         assert!((cy - 960.0).abs() < 0.01 && (h - 607.5).abs() < 0.01);
+        // A clip moved off-centre still ends up covering the frame top to bottom, centred.
+        let (_, cy, _, h) = place(1920.0, 1080.0, 1080.0, 1920.0, &Xform { y: 0.3, ..xf(1.0, 0.0) });
+        assert!((cy - 960.0).abs() < 0.01 && (h - 1920.0).abs() < 0.01);
         // A clip that already fills the frame still stretches, by the strength.
         let (_, _, _, h) = place(1080.0, 1920.0, 1080.0, 1920.0, &xf(1.0, 0.0));
         assert!((h - 1920.0 * 1.45).abs() < 0.5);

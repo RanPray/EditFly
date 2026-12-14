@@ -330,3 +330,21 @@ Model 3D	3Dモデル
 Pilih file .glb	.glb ファイルを選択
 Model 3D diimpor:	3Dモデルを読み込みました:
 Model 3D tidak bisa dibaca	3Dモデルを読めません
+Naik pudar	ライズ
+Pop	ポップ
+Balik	フリップ
+Jatuh	ドロップ
+Regang	ストレッチ
+Elastis	エラスティック
+Zoom putar	ズームスピン
+Miring 3D	3Dチルト
+Jeli	ゼリー
+Melayang	浮遊
+Goyang	スウェイ
+Detak jantung	ハートビート
+Gelombang	ウェーブ
+Napas	ブリーズ
+Acak	ランダム
+Masuk	イン
+Keluar	アウト
+Loop	ループ

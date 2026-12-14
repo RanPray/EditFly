@@ -330,3 +330,21 @@ Model 3D	3D-модель
 Pilih file .glb	Выберите файл .glb
 Model 3D diimpor:	3D-модель импортирована:
 Model 3D tidak bisa dibaca	Не удалось прочитать 3D-модель
+Naik pudar	Подъём
+Pop	Поп
+Balik	Переворот
+Jatuh	Падение
+Regang	Растяжение
+Elastis	Упругий
+Zoom putar	Зум-вращение
+Miring 3D	3D-наклон
+Jeli	Желе
+Melayang	Парение
+Goyang	Покачивание
+Detak jantung	Сердцебиение
+Gelombang	Волна
+Napas	Дыхание
+Acak	Случайно
+Masuk	Вход
+Keluar	Выход
+Loop	Цикл

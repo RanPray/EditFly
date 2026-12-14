@@ -330,3 +330,21 @@ Model 3D	3D मॉडल
 Pilih file .glb	.glb फ़ाइल चुनें
 Model 3D diimpor:	3D मॉडल आयात हुआ:
 Model 3D tidak bisa dibaca	3D मॉडल पढ़ा नहीं जा सका
+Naik pudar	उठना
+Pop	पॉप
+Balik	फ्लिप
+Jatuh	गिरना
+Regang	खिंचाव
+Elastis	इलास्टिक
+Zoom putar	ज़ूम स्पिन
+Miring 3D	3D झुकाव
+Jeli	जेली
+Melayang	तैरना
+Goyang	झूलना
+Detak jantung	धड़कन
+Gelombang	लहर
+Napas	सांस
+Acak	रैंडम
+Masuk	इन
+Keluar	आउट
+Loop	लूप

@@ -330,3 +330,21 @@ Model 3D	3D Model
 Pilih file .glb	Pumili ng .glb file
 Model 3D diimpor:	Na-import ang 3D model:
 Model 3D tidak bisa dibaca	Hindi mabasa ang 3D model
+Naik pudar	Angat
+Pop	Pop
+Balik	Baligtad
+Jatuh	Bagsak
+Regang	Banat
+Elastis	Elastiko
+Zoom putar	Zoom ikot
+Miring 3D	3D tagilid
+Jeli	Jelly
+Melayang	Lutang
+Goyang	Ugoy
+Detak jantung	Tibok ng puso
+Gelombang	Alon
+Napas	Hinga
+Acak	Random
+Masuk	Pasok
+Keluar	Labas
+Loop	Loop

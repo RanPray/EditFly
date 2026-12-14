@@ -297,7 +297,7 @@ enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker,
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
     Back, Export, Play, Undo, Redo, Tool(Tool), Deselect, KeyToggle, KeyPrev, KeyNext, KeyProp(usize), Ease(u8), Cyc(u8), KeyCopy, KeyPaste, CropRatio(usize), Flip(u8), Clip(usize), Fade(usize), Add, CloseSheet,
-    Speed(f32), Dur(f32), Anim(usize), Filter(usize), Ratio(usize), Res(usize), Fps(usize), Mark, StartExport, Cancel, Blank,
+    Speed(f32), Dur(f32), Anim(usize), TaTab(u8), TaPick(u16), TaPage(i32), TaDur(f32), Filter(usize), Ratio(usize), Res(usize), Fps(usize), Mark, StartExport, Cancel, Blank,
     Overlay(usize), FxGroup(usize), FxAdd(usize), FxStack(usize), FxEdit(usize), FxOpt(usize, usize), FxColor(usize, usize), FxRemove, FxSave, FxImport,
     TextType, TextStyle(usize), TextColor(usize), TextBold, Emoji(usize), Sticker(usize), FontSheet, FontDefault, FontImport, FontUse(usize), FontGet(usize),
     AiFace(u8), AiCutout, AiUpscale, AiEnhance, AiScenes, AiReframe, AiZoom, Canvas(usize), Kind(usize), Music(usize), MusicOff, Audio(usize),
@@ -411,6 +411,8 @@ pub struct Editor {
     font_job: Option<(usize, std::sync::mpsc::Receiver<Result<String, String>>)>,
     /// The keyframe sheet edits the 3D camera instead of the selected layer.
     cam_mode: bool,
+    /// Layer animation picker: tab (In, Out, Loop) and page.
+    ta_tab: u8, ta_page: usize,
     /// Playback stream running in the media worker: (clip index, item id).
     play_sent: Option<(usize, i64)>,
 }
@@ -423,7 +425,7 @@ impl Editor {
             touches: Vec::new(), gesture: Gesture::None, tools_scroll: 0.0, stage: Rect::default(), tl: Rect::default(), tools: Rect::default(), sheet_r: Rect::default(),
             hits: Vec::new(), sliders: Vec::new(), pressed: None, scale: 1.0, clock: 0.0, res: 1, fps: 1, mark: false,
             export: ExportState { progress: 0.0, running: false }, out: Vec::new(), dirty: false,
-            osel: None, fx_group: 0, fx_edit: 0, saved: crate::fx::builtin(), typing: false, kind: 0, cover: 0.0, music_list: None, ai_wait: None, ime: 0.0, fonts: crate::text::installed(), font_job: None, cam_mode: false, play_sent: None,
+            osel: None, fx_group: 0, fx_edit: 0, saved: crate::fx::builtin(), typing: false, kind: 0, cover: 0.0, music_list: None, ai_wait: None, ime: 0.0, fonts: crate::text::installed(), font_job: None, cam_mode: false, ta_tab: 0, ta_page: 0, play_sent: None,
         }
     }
 
@@ -1087,6 +1089,18 @@ impl Editor {
             Act::Anim(i) => if let Some(o) = self.sel_ov() {
                 self.snap(); self.p.overlays[o].anim = ANIMS[i].0; self.playing = true; self.t = self.p.overlays[o].start; self.sheet_open.target = 0.0;
             } else if let Some(ci) = self.sel_clip() { self.snap(); self.p.clips[ci].anim = ANIMS[i].0; self.playing = true; self.t = self.p.start_of(ci); self.sheet_open.target = 0.0; },
+            Act::TaTab(k) => { self.ta_tab = k; self.ta_page = 0; }
+            Act::TaPage(dp) => self.ta_page = (self.ta_page as i32 + dp).max(0) as usize,
+            Act::TaPick(i) => if let Some(o) = self.sel_ov() {
+                self.snap();
+                let k = self.ta_tab.min(2) as usize;
+                let ov = &mut self.p.overlays[o];
+                ov.ta[k] = i;
+                // Preview the pick: In and Loop from the layer start, Out just before its end.
+                self.t = if k == 1 { ov.start + (ov.dur - ov.tad[1] as f64 - 0.4).max(0.0) } else { ov.start };
+                self.playing = i > 0;
+            },
+            Act::TaDur(v) => if let Some(o) = self.sel_ov() { self.snap(); let k = self.ta_tab.min(1) as usize; self.p.overlays[o].tad[k] = v; },
             Act::Filter(i) => if let Some(ci) = self.sel_clip() { self.snap(); self.p.clips[ci].filter = FILTERS[i].1; },
             Act::Ratio(i) => { self.snap(); self.p.ratio = RATIOS[i].0; }
             Act::Res(i) => self.res = i,
@@ -1412,7 +1426,8 @@ impl Editor {
         self.scale = d.s;
         let white = rgba(0xFFFFFF, 1.0);
         // Landscape tablets (many are only 720-900 dp wide) get the side panel.
-        let tablet = w >= 720.0 && w > h;
+        // Tablets in either orientation; phones stay under 720 dp wide even in landscape.
+        let tablet = w >= 720.0 && (w > h || w.min(h) >= 600.0);
         let panel_w = if tablet { 340.0 } else { 0.0 };
         let tools_h = if tablet { 0.0 } else { 78.0 };
         // shortcut: the timeline grows by up to 4 extra rows; more rows than that are cut off, add vertical scrolling if people stack that many.
@@ -1425,7 +1440,7 @@ impl Editor {
         // Phones: an open sheet pushes the preview up (CapCut style) instead of covering it.
         let open = if tablet || self.sheet.is_none() { 0.0 } else { self.sheet_open.x.clamp(0.0, 1.0) };
         // The keyframe sheet holds the graph editor, so it gets more room.
-        let sheet_h = if matches!(self.sheet, Some(Sheet::Key | Sheet::Font)) { (h * 0.76).clamp(300.0, 720.0) } else if matches!(self.sheet, Some(Sheet::Crop | Sheet::Effects | Sheet::FxEdit)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
+        let sheet_h = if matches!(self.sheet, Some(Sheet::Key | Sheet::Font)) { (h * 0.76).clamp(300.0, 720.0) } else if matches!(self.sheet, Some(Sheet::Crop | Sheet::Effects | Sheet::FxEdit | Sheet::Anim)) { (h * 0.6).clamp(300.0, 580.0) } else { (h * 0.44).clamp(300.0, 400.0) };
         let sheet_top = h - bottom - 8.0 - sheet_h;
         let area_bottom = (self.tl.y - ctl_h - 4.0) * (1.0 - open) + (sheet_top - 10.0) * open;
         let area = Rect::new(16.0, head, w - panel_w - 32.0, area_bottom - head);
@@ -1831,6 +1846,50 @@ impl Editor {
                     d.text(Layer::Over, x0, y + 4.0, 11.5, FontW::Medium, rgba(MUTED, a), "Suara hanya ikut diekspor pada kecepatan 1x.");
                 }
             },
+            Sheet::Anim if self.sel_ov().is_some() => {
+                let o = self.sel_ov().unwrap_or(0);
+                let (ta, tad) = (self.p.overlays[o].ta, self.p.overlays[o].tad);
+                let tab = self.ta_tab.min(2);
+                let tabs = ["Masuk", "Keluar", "Loop"].iter().enumerate().map(|(k, l)| (crate::i18n::tr(l).to_string(), k as u8 == tab, Act::TaTab(k as u8))).collect();
+                y = chips(d, &mut self.hits, y, tabs);
+                if tab < 2 {
+                    let cur = tad[tab as usize];
+                    let items = [0.3f32, 0.5, 0.8, 1.2, 2.0].iter().map(|v| (format!("{v}s"), (cur - v).abs() < 0.01, Act::TaDur(*v))).collect();
+                    y = chips(d, &mut self.hits, y, items);
+                }
+                let looped = tab == 2;
+                let fams: &[(&str, u8)] = if looped { &crate::tanim::LOOPS } else { &crate::tanim::FAMS };
+                let mut tiles: Vec<(String, u16)> = vec![(crate::i18n::tr("Tanpa").to_string(), 0)];
+                for (i, (f, v)) in crate::tanim::list(fams).into_iter().enumerate() {
+                    let vl = crate::tanim::variant(looped, f, v);
+                    let nm = crate::i18n::tr(fams[f as usize].0);
+                    tiles.push((if vl.is_empty() { nm.to_string() } else { format!("{nm} {vl}") }, i as u16 + 1));
+                }
+                let cur = ta[tab as usize];
+                let cols = ((iw + 8.0) / 150.0).floor().clamp(2.0, 6.0) as usize;
+                let cw = (iw - 8.0 * (cols - 1) as f32) / cols as f32;
+                let rows = (((r.y + r.h - 8.0 - 46.0 - y) / 44.0).floor() as usize).max(1);
+                let per = rows * cols;
+                let pages = (tiles.len() + per - 1) / per;
+                let page = self.ta_page.min(pages - 1);
+                for (k, (name, id)) in tiles.iter().skip(page * per).take(per).enumerate() {
+                    let (cx, cy) = (x0 + (k % cols) as f32 * (cw + 8.0), y + (k / cols) as f32 * 44.0);
+                    let on = *id == cur;
+                    d.rect(Layer::Over, cx, cy, cw, 38.0, 12.0, if on { rgba(LIME, 0.22 * a) } else { rgba(0xFFFFFF, 0.07 * a) });
+                    let nm: String = name.chars().take(18).collect();
+                    d.text(Layer::Over, cx + 12.0, cy + 11.0, 13.0, FontW::Bold, if on { rgba(LIME, a) } else { white }, &nm);
+                    self.hits.push((Rect::new(cx, cy, cw, 38.0), Act::TaPick(*id)));
+                }
+                if pages > 1 {
+                    let py = y + rows as f32 * 44.0 + 4.0;
+                    let label = format!("{} / {}", page + 1, pages);
+                    let lw = d.measure(13.0, FontW::Bold, &label);
+                    let cx = x0 + iw / 2.0;
+                    d.text(Layer::Over, cx - lw / 2.0, py + 11.0, 13.0, FontW::Bold, rgba(MUTED, a), &label);
+                    if page > 0 { chip(d, cx - lw / 2.0 - 60.0, py, "‹", false, a); self.hits.push((Rect::new(cx - lw / 2.0 - 64.0, py - 4.0, 52.0, 42.0), Act::TaPage(-1))); }
+                    if page + 1 < pages { chip(d, cx + lw / 2.0 + 16.0, py, "›", false, a); self.hits.push((Rect::new(cx + lw / 2.0 + 12.0, py - 4.0, 52.0, 42.0), Act::TaPage(1))); }
+                }
+            }
             Sheet::Anim => if let Some(i) = ci {
                 let cur = self.p.clips[i].anim;
                 let items = ANIMS.iter().enumerate().map(|(k, (an, l))| (crate::i18n::tr(l).to_string(), *an == cur, Act::Anim(k))).collect();

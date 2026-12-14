@@ -14,6 +14,7 @@ pub mod model;
 pub mod preset;
 pub mod update;
 pub mod project;
+pub mod tanim;
 pub mod scene;
 pub mod text;
 pub mod ui;

@@ -330,3 +330,21 @@ Model 3D	Modelo 3D
 Pilih file .glb	Escolha um ficheiro .glb
 Model 3D diimpor:	Modelo 3D importado:
 Model 3D tidak bisa dibaca	Não é possível ler o modelo 3D
+Naik pudar	Subir
+Pop	Pop
+Balik	Virar
+Jatuh	Cair
+Regang	Esticar
+Elastis	Elástico
+Zoom putar	Zoom giro
+Miring 3D	Inclinar 3D
+Jeli	Gelatina
+Melayang	Flutuar
+Goyang	Balançar
+Detak jantung	Batimento
+Gelombang	Onda
+Napas	Respirar
+Acak	Aleatório
+Masuk	Entrada
+Keluar	Saída
+Loop	Loop

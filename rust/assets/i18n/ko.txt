@@ -330,3 +330,21 @@ Model 3D	3D 모델
 Pilih file .glb	.glb 파일 선택
 Model 3D diimpor:	3D 모델 가져옴:
 Model 3D tidak bisa dibaca	3D 모델을 읽을 수 없음
+Naik pudar	떠오르기
+Pop	팝
+Balik	뒤집기
+Jatuh	떨어지기
+Regang	늘이기
+Elastis	탄성
+Zoom putar	줌 회전
+Miring 3D	3D 기울기
+Jeli	젤리
+Melayang	둥둥
+Goyang	흔들흔들
+Detak jantung	심장박동
+Gelombang	물결
+Napas	숨쉬기
+Acak	랜덤
+Masuk	인
+Keluar	아웃
+Loop	반복

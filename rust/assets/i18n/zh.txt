@@ -330,3 +330,21 @@ Model 3D	3D 模型
 Pilih file .glb	选择 .glb 文件
 Model 3D diimpor:	已导入 3D 模型：
 Model 3D tidak bisa dibaca	无法读取 3D 模型
+Naik pudar	上浮
+Pop	弹出
+Balik	翻转
+Jatuh	掉落
+Regang	拉伸
+Elastis	弹性
+Zoom putar	缩放旋转
+Miring 3D	3D倾斜
+Jeli	果冻
+Melayang	漂浮
+Goyang	摇摆
+Detak jantung	心跳
+Gelombang	波浪
+Napas	呼吸
+Acak	随机
+Masuk	入场
+Keluar	出场
+Loop	循环

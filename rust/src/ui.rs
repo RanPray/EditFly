@@ -908,7 +908,7 @@ impl Ui {
         let p = 16.0;
         let white = rgba(0xFFFFFF, a);
         // Wide (tablet): left pane = headline, new project, quick actions; right pane = projects and templates.
-        let wide = w >= 680.0 && self.h < w;
+        let wide = w >= 680.0 && (self.h < w || w.min(self.h) >= 600.0);
         let lw = if wide { 380.0f32.min(w * 0.4) } else { w - 2.0 * p };
         // App bar.
         let ay = y0 + 12.0;
