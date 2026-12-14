@@ -348,3 +348,4 @@ Acak	Zufall
 Masuk	Ein
 Keluar	Aus
 Loop	Schleife
+Tanpa animasi	Ohne Animation

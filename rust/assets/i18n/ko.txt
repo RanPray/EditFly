@@ -348,3 +348,4 @@ Acak	랜덤
 Masuk	인
 Keluar	아웃
 Loop	반복
+Tanpa animasi	애니메이션 없음

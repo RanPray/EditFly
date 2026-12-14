@@ -77,6 +77,14 @@ fn shot(args: &[String], out: &str) {
             let n: Vec<f32> = rest.split(',').filter_map(|v| v.trim().parse().ok()).collect();
             match cmd {
                 "tap" => { u.touch(1, 0, n[0], n[1]); frame(&mut u, &mut atlas, &mut r); u.touch(1, 2, n[0], n[1]); run(&mut u, &mut atlas, &mut r, &mut frame, 0.35); }
+                "hold" => {
+                    // hold:x0,y0,x1,y1: long press, then drag.
+                    u.touch(1, 0, n[0], n[1]);
+                    run(&mut u, &mut atlas, &mut r, &mut frame, 0.5);
+                    for i in 1..=20 { let k = i as f32 / 20.0; u.touch(1, 1, n[0] + (n[2] - n[0]) * k, n[1] + (n[3] - n[1]) * k); frame(&mut u, &mut atlas, &mut r); }
+                    u.touch(1, 2, n[2], n[3]);
+                    run(&mut u, &mut atlas, &mut r, &mut frame, 0.3);
+                }
                 "drag" => {
                     u.touch(1, 0, n[0], n[1]);
                     for i in 1..=20 { let k = i as f32 / 20.0; u.touch(1, 1, n[0] + (n[2] - n[0]) * k, n[1] + (n[3] - n[1]) * k); frame(&mut u, &mut atlas, &mut r); }

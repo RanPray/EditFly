@@ -348,3 +348,4 @@ Acak	ランダム
 Masuk	イン
 Keluar	アウト
 Loop	ループ
+Tanpa animasi	アニメなし

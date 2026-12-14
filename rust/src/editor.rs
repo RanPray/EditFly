@@ -297,7 +297,7 @@ enum Sheet { Speed, Anim, Filter, Ratio, Export, Effects, FxEdit, Text, Sticker,
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
     Back, Export, Play, Undo, Redo, Tool(Tool), Deselect, KeyToggle, KeyPrev, KeyNext, KeyProp(usize), Ease(u8), Cyc(u8), KeyCopy, KeyPaste, CropRatio(usize), Flip(u8), Clip(usize), Fade(usize), Add, CloseSheet,
-    Speed(f32), Dur(f32), Anim(usize), TaTab(u8), TaPick(u16), TaPage(i32), TaDur(f32), Filter(usize), Ratio(usize), Res(usize), Fps(usize), Mark, StartExport, Cancel, Blank,
+    Speed(f32), Dur(f32), Anim(usize), TaTab(u8), TaPick(u16), TaPage(i32), TaDur(f32), FxInstant, Filter(usize), Ratio(usize), Res(usize), Fps(usize), Mark, StartExport, Cancel, Blank,
     Overlay(usize), FxGroup(usize), FxAdd(usize), FxStack(usize), FxEdit(usize), FxOpt(usize, usize), FxColor(usize, usize), FxRemove, FxSave, FxImport,
     TextType, TextStyle(usize), TextColor(usize), TextBold, Emoji(usize), Sticker(usize), FontSheet, FontDefault, FontImport, FontUse(usize), FontGet(usize),
     AiFace(u8), AiCutout, AiUpscale, AiEnhance, AiScenes, AiReframe, AiZoom, Canvas(usize), Kind(usize), Music(usize), MusicOff, Audio(usize),
@@ -320,6 +320,8 @@ enum Gesture {
     StagePinch { d0: f32, a0: f32, mid0: (f32, f32), key0: Key },
     Slider { id: SliderId, r: Rect },
     Tools { last_x: f32, moved: bool, act: Option<Act> },
+    /// Long-press drag on the timeline: 0 clip (reorder), 1 layer, 2 audio (move in time).
+    Move { what: u8, idx: usize, last_x: f32 },
 }
 
 pub enum Out { Back, AddMedia, Import, Toast(String), Export(Opts), Cancel, SavePreset, SaveEfek(crate::fx::Saved), ListMusic, Ai(Item, crate::media::AiJob, f64, f64) }
@@ -357,6 +359,8 @@ pub struct Editor {
     key_prop: usize,
     /// Selected audio track.
     asel: Option<usize>,
+    /// Seconds the finger has rested on a timeline item (long press starts a move).
+    hold: f32,
     /// Graph editor box of the custom curve (handles map into it).
     bz_box: Rect,
     /// Cycles drawn in the graph editor (1 = cyclic off), so handle drags map to the first cycle.
@@ -421,7 +425,7 @@ impl Editor {
     pub fn new(p: Project) -> Self {
         Editor {
             p, t: 0.0, playing: false, sel: None, pps: 64.0, tl_vel: 0.0, undo: Vec::new(), redo: Vec::new(),
-            sheet: None, sheet_open: Spring::new(0.0, 420.0, 30.0), tools_k: Spring::new(1.0, 260.0, 24.0), tools_mode: 0, key_prop: 0, asel: None, bz_box: Rect::default(), bz_n: 1.0, last_tool: None, key_copy: Vec::new(), stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), hw_puts: Vec::new(), frame_req: None, frame_lat: 0.05, still_req: None,
+            sheet: None, sheet_open: Spring::new(0.0, 420.0, 30.0), tools_k: Spring::new(1.0, 260.0, 24.0), tools_mode: 0, key_prop: 0, asel: None, hold: 0.0, bz_box: Rect::default(), bz_n: 1.0, last_tool: None, key_copy: Vec::new(), stage_img: None, stills: Vec::new(), comp_keys: HashSet::new(), puts: Vec::new(), hw_puts: Vec::new(), frame_req: None, frame_lat: 0.05, still_req: None,
             touches: Vec::new(), gesture: Gesture::None, tools_scroll: 0.0, stage: Rect::default(), tl: Rect::default(), tools: Rect::default(), sheet_r: Rect::default(),
             hits: Vec::new(), sliders: Vec::new(), pressed: None, scale: 1.0, clock: 0.0, res: 1, fps: 1, mark: false,
             export: ExportState { progress: 0.0, running: false }, out: Vec::new(), dirty: false,
@@ -651,6 +655,29 @@ impl Editor {
             if self.t >= d { self.t = d; self.playing = false; }
             m = true;
         }
+        // Long press on a clip, layer or audio bar picks it up, like CapCut.
+        if let Gesture::Timeline { moved: false, act: Some(a), last_x, .. } = self.gesture {
+            self.hold += dt;
+            m = true;
+            let pick = match a { Act::Clip(i) => Some((0u8, i)), Act::Overlay(i) => Some((1, i)), Act::Audio(i) => Some((2, i)), _ => None };
+            if let Some((what, idx)) = pick.filter(|_| self.hold >= 0.35) {
+                self.snap();
+                self.playing = false;
+                self.pressed = None;
+                match what { 0 => { self.sel = Some(idx); self.osel = None; self.asel = None; } 1 => { self.osel = Some(idx); self.sel = None; self.asel = None; } _ => { self.asel = Some(idx); self.sel = None; self.osel = None; } }
+                self.gesture = Gesture::Move { what, idx, last_x };
+            }
+        }
+        // While moving, holding near a timeline edge scrolls it.
+        if let Gesture::Move { last_x, .. } = self.gesture {
+            let edge = if last_x > self.tl.x + self.tl.w - 48.0 { 1.0 } else if last_x < self.tl.x + 48.0 { -1.0 } else { 0.0 };
+            if edge != 0.0 {
+                let ds = (edge * dt * 320.0 / self.pps) as f64;
+                self.t = (self.t + ds).clamp(0.0, self.p.duration());
+                self.drag_move(last_x, ds as f32 * self.pps);
+                m = true;
+            }
+        }
         if self.tl_vel.abs() > 1.0 && matches!(self.gesture, Gesture::None) {
             self.t = (self.t + (self.tl_vel * dt / self.pps) as f64).clamp(0.0, self.p.duration());
             self.tl_vel *= (-dt * 2.8).exp();
@@ -666,7 +693,29 @@ impl Editor {
 
     fn hit(&self, x: f32, y: f32) -> Option<Act> { self.hits.iter().rev().find(|(r, _)| r.has(x, y)).map(|h| h.1) }
 
+    /// Moves the picked-up item: `dx` timeline pixels since the last call, finger at `x`.
+    fn drag_move(&mut self, x: f32, dx: f32) {
+        let Gesture::Move { what, idx, .. } = self.gesture else { return };
+        let total = self.p.duration();
+        let d = (dx / self.pps) as f64;
+        match what {
+            0 => {
+                // Reorder: swap with a neighbour once the finger passes its middle.
+                let tp = self.t + ((x - (self.tl.x + self.tl.w / 2.0)) / self.pps) as f64;
+                let mut i = idx;
+                while i + 1 < self.p.clips.len() && tp > self.p.start_of(i + 1) + self.p.clips[i + 1].dur() / 2.0 { self.p.clips.swap(i, i + 1); i += 1; }
+                while i > 0 && tp < self.p.start_of(i - 1) + self.p.clips[i - 1].dur() / 2.0 { self.p.clips.swap(i, i - 1); i -= 1; }
+                self.sel = Some(i);
+                self.gesture = Gesture::Move { what, idx: i, last_x: x };
+            }
+            1 => if let Some(o) = self.p.overlays.get_mut(idx) { o.start = (o.start + d).clamp(0.0, (total - 0.1).max(0.0)); },
+            _ => if let Some(a) = self.p.audios.get_mut(idx) { a.start = (a.start + d).clamp(0.0, (total - 0.1).max(0.0)); },
+        }
+        self.dirty = true;
+    }
+
     pub fn touch_down(&mut self, id: u64, x: f32, y: f32) {
+        self.hold = 0.0;
         self.touches.retain(|t| t.0 != id);
         self.touches.push((id, x, y));
         if self.export.running {
@@ -739,6 +788,12 @@ impl Editor {
 
     pub fn touch_move(&mut self, id: u64, x: f32, y: f32) {
         if let Some(t) = self.touches.iter_mut().find(|t| t.0 == id) { t.1 = x; t.2 = y; }
+        if let Gesture::Move { last_x, .. } = &mut self.gesture {
+            let dx = x - *last_x;
+            *last_x = x;
+            self.drag_move(x, dx);
+            return;
+        }
         let two = (self.touches.len() >= 2).then(|| ((self.touches[0].1, self.touches[0].2), (self.touches[1].1, self.touches[1].2)));
         match &mut self.gesture {
             Gesture::Timeline { last_x, moved, start, .. } => {
@@ -988,6 +1043,17 @@ impl Editor {
             Act::FxEdit(i) => { self.fx_edit = i; self.open_sheet(Sheet::FxEdit); }
             Act::FxOpt(k, v) => { let e = self.fx_edit; self.snap(); if let Some(f) = self.tgt_fx().and_then(|l| l.get_mut(e)) { f.p[k] = v as f32; } }
             Act::FxColor(slot, c) => { let e = self.fx_edit; self.snap(); if let Some(f) = self.tgt_fx().and_then(|l| l.get_mut(e)) { f.c[slot] = project::TEXT_COLORS[c]; } }
+            Act::FxInstant => {
+                let e = self.fx_edit;
+                self.snap();
+                if let Some(f) = self.tgt_fx().and_then(|l| l.get_mut(e)) {
+                    let sp = f.spec();
+                    if let (Some(di), Some(dl)) = (sp.params.iter().position(|q| q.0 == "dur"), sp.params.iter().position(|q| q.0 == "delay")) {
+                        // Toggle: off brings back the default ramp.
+                        if f.p[di] < 0.05 { f.p[di] = sp.params[di].1; } else { f.p[di] = 0.0; f.p[dl] = 0.0; }
+                    }
+                }
+            }
             Act::FxRemove => {
                 let e = self.fx_edit;
                 self.snap();
@@ -2004,6 +2070,10 @@ impl Editor {
                 let e = self.fx_edit;
                 let Some(f) = self.tgt_fx().and_then(|l| l.get(e)).cloned() else { self.sheet = Some(Sheet::Effects); return };
                 let sp = f.spec();
+                // Effects that ramp in get a "no animation" switch: on at full strength from 0.0 s.
+                if let Some(di) = sp.params.iter().position(|q| q.0 == "dur").filter(|_| sp.params.iter().any(|q| q.0 == "delay")) {
+                    y = chips(d, &mut self.hits, y, vec![(crate::i18n::tr("Tanpa animasi").to_string(), f.p[di] < 0.05, Act::FxInstant)]);
+                }
                 for (k, q) in sp.params.iter().enumerate() {
                     if !q.5.is_empty() {
                         d.text(Layer::Over, x0, y, 13.0, FontW::Bold, rgba(0xFFFFFF, 0.9 * a), crate::i18n::tr(q.4));

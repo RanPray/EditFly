@@ -348,3 +348,4 @@ Acak	Aleatorio
 Masuk	Entrada
 Keluar	Salida
 Loop	Bucle
+Tanpa animasi	Sin animación

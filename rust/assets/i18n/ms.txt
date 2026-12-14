@@ -348,3 +348,4 @@ Acak	Rawak
 Masuk	Masuk
 Keluar	Keluar
 Loop	Gelung
+Tanpa animasi	Tanpa animasi

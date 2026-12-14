@@ -348,3 +348,4 @@ Acak	रैंडम
 Masuk	इन
 Keluar	आउट
 Loop	लूप
+Tanpa animasi	बिना एनिमेशन

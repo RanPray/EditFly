@@ -348,3 +348,4 @@ Acak	Ngẫu nhiên
 Masuk	Vào
 Keluar	Ra
 Loop	Lặp
+Tanpa animasi	Không hoạt ảnh

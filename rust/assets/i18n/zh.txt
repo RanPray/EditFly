@@ -348,3 +348,4 @@ Acak	随机
 Masuk	入场
 Keluar	出场
 Loop	循环
+Tanpa animasi	无动画

@@ -24,7 +24,7 @@ use Group::*;
 
 pub const SPECS: &[Spec] = &[
     Spec { id: "shake", name: "Guncang", group: Motion, icon: "move", params: &[("amount", 40.0, 0.0, 200.0, "Kekuatan", N), ("freq", 14.0, 1.0, 40.0, "Kecepatan", N), ("rot", 3.0, 0.0, 30.0, "Rotasi", N), ("fade", 1.0, 0.0, 1.0, "Mereda", N)], colors: &[], gpu: 0 },
-    Spec { id: "squash", name: "Gepeng", group: Motion, icon: "proportions", params: &[("amount", 0.45, 0.0, 0.9, "Kekuatan", N), ("dur", 3.0, 0.3, 10.0, "Durasi", N), ("delay", 0.0, 0.0, 10.0, "Mulai", N), ("dir", 0.0, 0.0, 2.0, "Arah", &["Melebar", "Meninggi", "Ke atas"]), ("mode", 0.0, 0.0, 2.0, "Gaya", &["Pelan", "Bolak-balik", "Kenyal"])], colors: &[], gpu: 0 },
+    Spec { id: "squash", name: "Gepeng", group: Motion, icon: "proportions", params: &[("amount", 0.45, 0.0, 0.9, "Kekuatan", N), ("dur", 3.0, 0.0, 10.0, "Durasi", N), ("delay", 0.0, 0.0, 10.0, "Mulai", N), ("dir", 0.0, 0.0, 2.0, "Arah", &["Melebar", "Meninggi", "Ke atas"]), ("mode", 0.0, 0.0, 2.0, "Gaya", &["Pelan", "Bolak-balik", "Kenyal"])], colors: &[], gpu: 0 },
     Spec { id: "velocity", name: "Velocity", group: Motion, icon: "gauge", params: &[("period", 0.8, 0.2, 3.0, "Interval", N), ("amount", 0.22, 0.0, 1.0, "Kekuatan", N), ("blur", 16.0, 0.0, 60.0, "Blur gerak", N)], colors: &[], gpu: 20 },
     Spec { id: "zoompulse", name: "Beat Zoom", group: Motion, icon: "proportions", params: &[("bpm", 120.0, 40.0, 220.0, "BPM", N), ("amount", 0.08, 0.0, 0.5, "Zoom", N)], colors: &[], gpu: 0 },
     Spec { id: "swing", name: "Ayun", group: Motion, icon: "rotate-cw", params: &[("angle", 8.0, 0.0, 45.0, "Sudut", N), ("freq", 1.2, 0.1, 6.0, "Kecepatan", N)], colors: &[], gpu: 0 },
@@ -145,11 +145,12 @@ pub fn motion(list: &[Fx], lt: f32, dur: f32) -> Motion {
             "squash" => {
                 let (d, tt) = (g("dur").max(0.05), (lt - g("delay")).max(0.0));
                 let u = (tt / d).clamp(0.0, 1.0);
-                let k = match g("mode").round() as i32 {
+                // Duration 0 ("Tanpa animasi"): fully applied from the first frame, whatever the style.
+                let k = if g("dur") < 0.05 { 1.0 } else { match g("mode").round() as i32 {
                     1 => 0.5 - 0.5 * (TAU * tt / d).cos(),
                     2 => if tt <= 0.0 { 0.0 } else { 1.0 - (-4.0 * u).exp() * (TAU * 1.5 * u).cos() },
                     _ => u * u * (3.0 - 2.0 * u),
-                };
+                } };
                 let a = g("amount") * k;
                 match g("dir").round() as i32 {
                     0 => { m.sx *= 1.0 + a * 0.35; m.sy *= 1.0 - a; }
@@ -266,6 +267,11 @@ mod tests {
 
     #[test]
     fn motion_effects() {
+        // No animation: full strength at 0.0 s.
+        let mut f = Fx::new(find("squash").unwrap());
+        f.p[1] = 0.0;
+        let m0 = motion(&[f], 0.0, 5.0);
+        assert!((m0.sy - (1.0 - 0.45)).abs() < 1e-4, "instant squash at t=0");
         let m = motion(&[Fx::new(find("squash").unwrap())], 3.0, 5.0);
         assert!((m.sy - 0.55).abs() < 1e-4);
         let m = motion(&[Fx::new(find("strobe").unwrap())], 0.1, 5.0);

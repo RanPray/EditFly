@@ -348,3 +348,4 @@ Acak	สุ่ม
 Masuk	เข้า
 Keluar	ออก
 Loop	วนซ้ำ
+Tanpa animasi	ไม่มีแอนิเมชัน

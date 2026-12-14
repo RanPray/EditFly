@@ -348,3 +348,4 @@ Acak	Rastgele
 Masuk	Giriş
 Keluar	Çıkış
 Loop	Döngü
+Tanpa animasi	Animasyonsuz

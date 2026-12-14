@@ -348,3 +348,4 @@ Acak	Случайно
 Masuk	Вход
 Keluar	Выход
 Loop	Цикл
+Tanpa animasi	Без анимации

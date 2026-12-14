@@ -348,3 +348,4 @@ Acak	Wiggle
 Masuk	In
 Keluar	Out
 Loop	Loop
+Tanpa animasi	No animation

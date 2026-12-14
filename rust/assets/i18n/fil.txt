@@ -348,3 +348,4 @@ Acak	Random
 Masuk	Pasok
 Keluar	Labas
 Loop	Loop
+Tanpa animasi	Walang animation

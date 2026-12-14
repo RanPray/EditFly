@@ -400,6 +400,8 @@ impl Project {
         }
         a.fade_out = false;
         b.fade_in = false;
+        // Effects stay on the piece before the cut only; the user adds them to other pieces themselves.
+        b.fx.clear();
         a.keys.retain(|k| k.t <= lt);
         b.keys = b.keys.iter().filter(|k| k.t >= lt).map(|k| Key { t: k.t - lt, ..*k }).collect();
         self.clips[i] = a;
@@ -585,8 +587,10 @@ mod tests {
         assert_eq!(p.at(4.0), Some((1, 1.0)));
         p.clips[1].speed = 2.0;
         assert_eq!(p.duration(), 5.5);
+        p.clips[1].fx.push(crate::fx::Fx::new(crate::fx::find("squash").unwrap()));
         assert!(p.split(1, 1.0));
         assert_eq!(p.clips.len(), 3);
+        assert!(p.clips[1].fx.len() == 1 && p.clips[2].fx.is_empty(), "effects stay on the first piece");
         assert_eq!(p.clips[1].src_out, 2.0);
         assert_eq!(p.clips[2].src_in, 2.0);
         assert!((p.duration() - 5.5).abs() < 1e-9);
